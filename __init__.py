@@ -12,6 +12,7 @@ from .motion_text_fx import GAPMotionTextFX
 from .ltx_director import GAPDirector
 from .ltx_director_guide import GAPDirectorGuide
 from .smart_timeline_planner import GAPSmartTimelinePlanner
+from .smart_timeline_router import GAPSmartTimelineRouter
 from .smart_timeline_supervisor import GAPSmartTimelineSupervisor
 from .smart_timeline_assembler import GAPSmartTimelineAssembler
 from comfy_api.latest import ComfyExtension, io
@@ -43,6 +44,7 @@ NODE_CLASS_MAPPINGS = {
     "GAPDirector": GAPDirector,
     "GAPDirectorGuide": GAPDirectorGuide,
     "GAPSmartTimelinePlanner": GAPSmartTimelinePlanner,
+    "GAPSmartTimelineRouter": GAPSmartTimelineRouter,
     "GAPSmartTimelineSupervisor": GAPSmartTimelineSupervisor,
     "GAPSmartTimelineAssembler": GAPSmartTimelineAssembler,
 }
@@ -62,6 +64,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "GAPDirector": "Geekatplay Timeline Director",
     "GAPDirectorGuide": "Geekatplay Director Guide",
     "GAPSmartTimelinePlanner": "Geekatplay Smart Timeline Planner",
+    "GAPSmartTimelineRouter": "Geekatplay Smart Timeline Router",
     "GAPSmartTimelineSupervisor": "Geekatplay Smart Timeline Supervisor",
     "GAPSmartTimelineAssembler": "Geekatplay Smart Timeline Assembler",
 }

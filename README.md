@@ -16,7 +16,7 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 - Media input is hardened for day-to-day use: the branded video loader uses safer upload and preview routes, and the audio loader falls back to silence instead of crashing on bad inputs.
 - PromptRelay safety checks were added so oversized text/video/audio attention masks fail early with explicit guidance instead of dying late after heavy model staging.
 - `install.bat` is workflow-oriented in this fork. It installs dependencies, ffmpeg, `ComfyUI-KJNodes`, and the bundled LTX 2.3 model layout used by the packaged example workflows.
-- The fork now includes smart timeline orchestration helpers: `GAPSmartTimelinePlanner`, `GAPSmartTimelineSupervisor`, and `GAPSmartTimelineAssembler` for mixed-mode planning, slot tracking, and clip stitching.
+- The fork now includes smart timeline orchestration helpers: `GAPSmartTimelinePlanner`, `GAPSmartTimelineRouter`, `GAPSmartTimelineSupervisor`, and `GAPSmartTimelineAssembler` for mixed-mode planning, lane handoff routing, slot tracking, and clip stitching.
 - Bundled workflow notes and local metadata are kept in sync with this package, including the `GUIDE_DATA` socket type and workflow `cnr_id` values.
 
 ## Why This Fork Is Better
@@ -31,6 +31,7 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 
 - A dedicated editorial toolchain for trimming, transitions, overlays, titles, freeze holds, speed ramps, and muxed export.
 - An experimental `GAPSmartTimelinePlanner` node that compiles mixed-mode t2v, i2v, v2v, and first/last-frame manifests before you wire the render lanes.
+- An experimental `GAPSmartTimelineRouter` node that breaks planner output into lane-specific shot contracts and a flat render queue for downstream branches.
 - An experimental `GAPSmartTimelineSupervisor` node that tracks which smart-timeline assembly slots are still missing rendered clips.
 - An experimental `GAPSmartTimelineAssembler` node that stitches pre-rendered smart-timeline segments back into one clip using the planner manifest.
 - Safer media-loading routes and more resilient workflow behavior around missing or invalid source files.
@@ -76,6 +77,7 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 
 - `GAPDirector`: visual prompt timeline editor.
 - `GAPSmartTimelinePlanner`: mixed-mode manifest compiler for t2v, i2v, v2v, and first/last-frame shot planning.
+- `GAPSmartTimelineRouter`: lane-specific export splitter for director, guide-video, and first/last-frame shot contracts.
 - `GAPSmartTimelineSupervisor`: slot-completion checker for rendered smart-timeline segment clips.
 - `GAPSmartTimelineAssembler`: assembles pre-rendered smart-timeline segment clips into one editorial timeline.
 - `GAPDirectorGuide`: guide-image application node for timeline data.
@@ -108,7 +110,7 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 - `example_workflows/Geekatplay Video Editor Suite - Full Edit Chain.json`
   Two source clips feed `GAPTransitionComposer`, then `GAPClipEditor`, then `GAPMotionTextFX`, then `GAPVideoExporter` for a longer editorial stack.
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Planner.json`
-  A mixed-mode planning canvas that compiles t2v, i2v, v2v, and first/last-frame segment manifests, then feeds the normalized plan into `GAPSmartTimelineAssembler` for stitching pre-rendered segment clips.
+  A mixed-mode planning canvas that compiles t2v, i2v, v2v, and first/last-frame segment manifests, routes lane-specific contracts through `GAPSmartTimelineRouter`, checks slot readiness with `GAPSmartTimelineSupervisor`, and then feeds the normalized plan into `GAPSmartTimelineAssembler` for stitching pre-rendered segment clips.
 - `example_workflows/Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`
   A compatibility-safe Director hub built from the fully expanded `LTX Director Example Workflow (Fixed)` canvas, with an in-canvas note that points you to the companion first/last-frame, custom-audio, and lip-sync workflows.
 - `example_workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`
@@ -148,6 +150,8 @@ The current fork already exposes most of the practical LTX 2.3 workflow surface:
   Use `GAPSmartTimelinePlanner` when you want one manifest that mixes t2v, i2v, v2v, and first/last-frame shots. It validates and normalizes mixed segments, exports Director-compatible data only when every segment can map to `GAPDirector`, and annotates assembly slots for `GAPSmartTimelineAssembler`.
 - Lane export contracts:
   The planner now also writes `timeline_plan.lane_exports` and `timeline_plan.render_queue`, so mixed timelines emit direct handoff contracts for Director shots, guide-video shots, and first/last-frame shots instead of leaving those branches as plain notes.
+- Mixed-mode routing:
+  Use `GAPSmartTimelineRouter` right after planning when you want those lane exports split into standalone node outputs instead of manually parsing JSON inside the workflow.
 - Mixed-mode supervision:
   Use `GAPSmartTimelineSupervisor` between planning and assembly when you want a quick answer to "which rendered segment slots are still missing" before you run `GAPSmartTimelineAssembler`.
 - Mixed-mode assembly:

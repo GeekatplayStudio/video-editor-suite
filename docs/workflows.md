@@ -67,11 +67,12 @@ Requirements:
 ### `Geekatplay Video Editor Suite - Smart Timeline Planner.json`
 
 Purpose:
-Provides a mixed-mode planning and assembly scratchpad for drafting one manifest across t2v, i2v, v2v, and first/last-frame shots, then feeding that manifest into `GAPSmartTimelineAssembler`.
+Provides a mixed-mode planning, routing, supervision, and assembly scratchpad for drafting one manifest across t2v, i2v, v2v, and first/last-frame shots, then feeding that manifest into `GAPSmartTimelineAssembler`.
 
 Use this workflow when:
 - You want one place to normalize prompts, durations, seeds, and asset references for a mixed-mode project.
 - You want the node to tell you whether the whole manifest can map into `GAPDirector` directly.
+- You want lane-specific contract outputs without manually opening `timeline_plan` JSON.
 - You want a lightweight debugging canvas before building a larger orchestration workflow.
 - You want a visible place to stitch the already rendered segment clips back together in planner order.
 - You want per-lane shot contracts inside `timeline_plan.lane_exports` so the render branches are easier to wire.

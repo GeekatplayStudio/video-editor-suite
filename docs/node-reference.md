@@ -93,6 +93,26 @@ Minimal manifest example:
 }
 ```
 
+### `GAPSmartTimelineRouter`
+
+Splits planner lane exports into standalone node outputs so downstream render branches can consume the right shot contracts without manual JSON parsing.
+
+Use it when:
+- You already have `timeline_plan` from `GAPSmartTimelinePlanner` and want lane-specific shot lists as direct node outputs.
+- You want to hand one JSON string to a Director lane, another to a guide-video lane, and another to a first/last-frame lane.
+- You want a readable `render_queue` summary that keeps assembly slot order visible in the canvas.
+
+Important controls:
+- `timeline_plan` or `timeline_plan_input` should come from `GAPSmartTimelinePlanner`.
+- This node expects planner manifests that already include `lane_exports`.
+
+Outputs:
+- `timeline_plan` passes the manifest through unchanged so it can keep flowing into supervision or assembly.
+- `director_shots`, `guide_video_shots`, and `first_last_frame_shots` are pretty-printed JSON arrays pulled from `timeline_plan.lane_exports`.
+- `render_queue` is the flattened execution order for all mixed-mode segments.
+- `director_count`, `guide_video_count`, and `first_last_frame_count` expose the current lane sizes.
+- `summary` lists every queued segment with its assembly slot, lane, mode, and first recommended workflow hint.
+
 ### `GAPSmartTimelineAssembler`
 
 Stitches pre-rendered smart-timeline segment clips back into one editorial clip using the normalized planner manifest.

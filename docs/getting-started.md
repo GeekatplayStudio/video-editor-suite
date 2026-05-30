@@ -147,10 +147,11 @@ These four workflows are the fastest way to confirm that `GAPLoadVideoUI`, `GAPC
 1. Open `Geekatplay Video Editor Suite - Smart Timeline Planner.json` when you want one manifest that mixes `t2v`, `i2v`, `v2v`, and `fflf` shots.
 2. Keep `strict_validation=false` while you are still drafting prompts, durations, and asset filenames.
 3. Read the `summary` output first. It tells you which shots can route into `GAPDirector` and which ones still need dedicated guide-video or first/last-frame lanes.
-4. Use `timeline_plan.lane_exports` and `timeline_plan.render_queue` as the normalized source of truth before you wire a larger orchestration graph.
-5. Render each segment through its own lane, then connect those clips into `GAPSmartTimelineSupervisor` and read `missing_image_slots` before you assemble.
-6. Pass the same `timeline_plan` on to `GAPSmartTimelineAssembler`, then feed rendered clips into `images_1` / `audio_1`, `images_2` / `audio_2`, and so on.
-7. Treat the current planner plus supervisor plus assembler path as orchestration and stitching only. It does not run the mixed render lanes internally yet.
+4. Feed the plan into `GAPSmartTimelineRouter` when you want `director_shots`, `guide_video_shots`, `first_last_frame_shots`, and `render_queue` split into standalone outputs.
+5. Use those router outputs as the normalized source of truth before you wire a larger orchestration graph.
+6. Render each segment through its own lane, then connect those clips into `GAPSmartTimelineSupervisor` and read `missing_image_slots` before you assemble.
+7. Pass the same `timeline_plan` on to `GAPSmartTimelineAssembler`, then feed rendered clips into `images_1` / `audio_1`, `images_2` / `audio_2`, and so on.
+8. Treat the current planner plus router plus supervisor plus assembler path as orchestration and stitching only. It does not run the mixed render lanes internally yet.
 
 ## Video-To-Video With Existing Nodes
 

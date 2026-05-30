@@ -1,8 +1,8 @@
 {
   "id": "e1fcb3a1-2f7d-4c6d-9a59-b1d14c308f6a",
   "revision": 0,
-  "last_node_id": 4,
-  "last_link_id": 2,
+  "last_node_id": 5,
+  "last_link_id": 3,
   "nodes": [
     {
       "id": 1,
@@ -13,7 +13,7 @@
       ],
       "size": [
         460,
-        300
+        320
       ],
       "flags": {},
       "order": 0,
@@ -23,7 +23,7 @@
       "title": "Geekatplay Smart Timeline Planner",
       "properties": {},
       "widgets_values": [
-        "1. Use this workflow to draft one JSON manifest for mixed-mode shots.\n2. Supported planning modes are t2v, i2v, v2v, and fflf.\n3. The planner normalizes durations, validates assets, and emits lane contracts in `timeline_plan.lane_exports`.\n4. Render each planned segment through its own lane, then connect those clips to Smart Timeline Supervisor and watch `missing_image_slots`.\n5. When the supervisor says assembly is ready, pass the same plan to Smart Timeline Assembler and connect the rendered clips to `images_1` / `audio_1`, `images_2` / `audio_2`, and so on.\n6. v2v and fflf still need dedicated render lanes before assembly.\n7. Use the assembler summary to confirm gap handling and slot order before moving into transitions, overlays, or export."
+        "1. Use this workflow to draft one JSON manifest for mixed-mode shots.\n2. Supported planning modes are t2v, i2v, v2v, and fflf.\n3. The planner normalizes durations, validates assets, and emits lane contracts in `timeline_plan.lane_exports`.\n4. Feed the plan into Smart Timeline Router to break out `director_shots`, `guide_video_shots`, `first_last_frame_shots`, and `render_queue`.\n5. Render each planned segment through its own lane, then connect those clips to Smart Timeline Supervisor and watch `missing_image_slots`.\n6. When the supervisor says assembly is ready, pass the same plan to Smart Timeline Assembler and connect the rendered clips to `images_1` / `audio_1`, `images_2` / `audio_2`, and so on.\n7. v2v and fflf still need dedicated render lanes before assembly.\n8. Use the assembler summary to confirm gap handling and slot order before moving into transitions, overlays, or export."
       ],
       "color": "#223",
       "bgcolor": "#335"
@@ -53,7 +53,9 @@
         {
           "name": "timeline_plan",
           "type": "STRING",
-          "links": null
+          "links": [
+            1
+          ]
         },
         {
           "name": "director_timeline_data",
@@ -113,15 +115,15 @@
       "bgcolor": "#000"
     },
     {
-      "id": 3,
-      "type": "GAPSmartTimelineSupervisor",
+      "id": 5,
+      "type": "GAPSmartTimelineRouter",
       "pos": [
         1040,
         100
       ],
       "size": [
         420,
-        300
+        320
       ],
       "flags": {},
       "order": 2,
@@ -139,6 +141,87 @@
           "type": "STRING",
           "links": [
             2
+          ]
+        },
+        {
+          "name": "director_shots",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_video_shots",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "first_last_frame_shots",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "render_queue",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "director_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "guide_video_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "first_last_frame_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineRouter"
+      },
+      "widgets_values": [
+        "{}"
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 3,
+      "type": "GAPSmartTimelineSupervisor",
+      "pos": [
+        1540,
+        100
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "timeline_plan_input",
+          "type": "STRING",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "timeline_plan",
+          "type": "STRING",
+          "links": [
+            3
           ]
         },
         {
@@ -187,7 +270,7 @@
       "id": 4,
       "type": "GAPSmartTimelineAssembler",
       "pos": [
-        1540,
+        2040,
         100
       ],
       "size": [
@@ -195,13 +278,13 @@
         320
       ],
       "flags": {},
-      "order": 3,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
           "name": "timeline_plan_input",
           "type": "STRING",
-          "link": 2
+          "link": 3
         }
       ],
       "outputs": [
@@ -252,12 +335,20 @@
       1,
       2,
       0,
-      3,
+      5,
       0,
       "STRING"
     ],
     [
       2,
+      5,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      3,
       3,
       0,
       4,

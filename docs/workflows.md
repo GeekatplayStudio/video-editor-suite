@@ -67,12 +67,18 @@ Requirements:
 ### `Geekatplay Video Editor Suite - Smart Timeline Planner.json`
 
 Purpose:
-Provides a mixed-mode planning, routing, supervision, and assembly scratchpad for drafting one manifest across t2v, i2v, v2v, and first/last-frame shots, then feeding that manifest into `GAPSmartTimelineAssembler`.
+Provides a mixed-mode planning, routing, contract-selection, bridging, guide-video prep, guide-video sequencing, first/last-frame guide prep, supervision, and assembly scratchpad for drafting one manifest across t2v, i2v, v2v, and first/last-frame shots, then feeding that manifest into `GAPSmartTimelineAssembler`.
 
 Use this workflow when:
 - You want one place to normalize prompts, durations, seeds, and asset references for a mixed-mode project.
 - You want the node to tell you whether the whole manifest can map into `GAPDirector` directly.
 - You want lane-specific contract outputs without manually opening `timeline_plan` JSON.
+- You want one routed shot contract exposed as lane-ready strings for a reusable render subgraph.
+- You want a Director-compatible shot converted into input values that match `GAPDirector` directly.
+- You want a guide-video or first/last-frame shot converted into reusable handoff values that match a non-Director lane.
+- You want a guide-video shot turned into a ready-made clip load pass that respects the planned duration and resolution.
+- You want a guide-video shot turned into automatically placed guide frames inside a reusable v2v latent lane.
+- You want a first/last-frame shot turned into a ready-made guide image batch plus insert frames for `GAPSequencer` or `GAPKeyframer`.
 - You want a lightweight debugging canvas before building a larger orchestration workflow.
 - You want a visible place to stitch the already rendered segment clips back together in planner order.
 - You want per-lane shot contracts inside `timeline_plan.lane_exports` so the render branches are easier to wire.
@@ -81,6 +87,21 @@ Use this workflow when:
 Requirements:
 - No checkpoints are required just to plan the manifest.
 - This first version does not render the mixed segments by itself; it validates and compiles the plan, then assembles pre-rendered segment clips you connect manually.
+
+### `Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`
+
+Purpose:
+Provides a focused guide-video LTX render lane that replaces the manual multi-image guide setup with `GAPSmartTimelineGuideVideoPrep` plus `GAPSmartTimelineGuideVideoSequencer`, while keeping the stable two-stage LTX sampling and decode path from the bundled guide workflows.
+
+Use this workflow when:
+- You already have one guide clip and want a reusable bundled path for motion-guided `v2v`-style shots.
+- You want the smart-timeline guide-video helper nodes wired into a real LTX lane instead of a planning-only scratchpad.
+- You want sampled guide frames spread automatically across the latent timeline without manual `insert_frame_n` widget work.
+- You want a workflow that can stand alone or serve as the downstream lane for `GAPSmartTimelinePlanner` guide-video contracts.
+
+Requirements:
+- Run `install.bat` first so the bundled LTX model pack and `ComfyUI-KJNodes` dependency are present.
+- Match `target_duration_frames` and `frame_rate` in `GAPSmartTimelineGuideVideoPrep` to the shot you intend to render, because the sequencer uses those values to spread guide frames across the latent timeline.
 
 ### `Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`
 

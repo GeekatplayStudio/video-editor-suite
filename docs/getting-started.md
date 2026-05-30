@@ -69,6 +69,10 @@ If you want to draft a mixed-mode manifest before building the generation graph,
 
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Planner.json`
 
+If you want a focused reusable guide-video lane for smart-timeline `v2v` shots, load:
+
+- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`
+
 If you want to start with a single-clip trim and export workflow, load:
 
 - `example_workflows/Geekatplay Video Editor Suite - Clip Editor Export.json`
@@ -139,8 +143,9 @@ These four workflows are the fastest way to confirm that `GAPLoadVideoUI`, `GAPC
 1. Open `Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json` when you want the compatibility-safe expanded Director canvas plus an in-canvas map to the companion LTX workflows.
 2. Open `LTX Director Example Workflow (Fixed).json` when you want the smaller Director-only canvas for text-to-video with timeline edits, prompt segments, and guide-image timing.
 3. Open `LTX I2V First Last Frame 2 Stage Workflow v6.json` or `LTX I2V First Last Frame 3 Stage Workflow v6.json` when you want a dedicated image-to-video, first/last-frame, or sparse multi-keyframe canvas.
-4. Open `LTX I2V FFLF Custom Audio Workflow - SUPPORTS LATEST COMFYUI VERSION - V3.json` when you want the standalone bundled custom-audio or audio-driven path.
-5. Move the output into the Geekatplay editor/export workflows after generation when you want a stable finishing pass with trims, transitions, overlays, titles, and export controls.
+4. Open `Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json` when you want the bundled reusable guide-video lane that already swaps the manual multi-image guide step for `GAPSmartTimelineGuideVideoPrep` plus `GAPSmartTimelineGuideVideoSequencer`.
+5. Open `LTX I2V FFLF Custom Audio Workflow - SUPPORTS LATEST COMFYUI VERSION - V3.json` when you want the standalone bundled custom-audio or audio-driven path.
+6. Move the output into the Geekatplay editor/export workflows after generation when you want a stable finishing pass with trims, transitions, overlays, titles, and export controls.
 
 ## Mixed-Mode Timeline Planning
 
@@ -148,19 +153,25 @@ These four workflows are the fastest way to confirm that `GAPLoadVideoUI`, `GAPC
 2. Keep `strict_validation=false` while you are still drafting prompts, durations, and asset filenames.
 3. Read the `summary` output first. It tells you which shots can route into `GAPDirector` and which ones still need dedicated guide-video or first/last-frame lanes.
 4. Feed the plan into `GAPSmartTimelineRouter` when you want `director_shots`, `guide_video_shots`, `first_last_frame_shots`, and `render_queue` split into standalone outputs.
-5. Use those router outputs as the normalized source of truth before you wire a larger orchestration graph.
-6. Render each segment through its own lane, then connect those clips into `GAPSmartTimelineSupervisor` and read `missing_image_slots` before you assemble.
-7. Pass the same `timeline_plan` on to `GAPSmartTimelineAssembler`, then feed rendered clips into `images_1` / `audio_1`, `images_2` / `audio_2`, and so on.
-8. Treat the current planner plus router plus supervisor plus assembler path as orchestration and stitching only. It does not run the mixed render lanes internally yet.
+5. Feed one router lane output into `GAPSmartTimelineContractSelector` when you want a reusable subgraph to consume one shot contract at a time.
+6. Feed the selected contract into `GAPSmartTimelineDirectorBridge` when you want `global_prompt`, `timeline_data`, `local_prompts`, `segment_lengths`, `guide_strength`, `duration_frames`, and size values named exactly the way `GAPDirector` expects them.
+7. Feed the selected contract into `GAPSmartTimelineHandoffBridge` when the shot belongs to the guide-video or first/last-frame lanes and you want handoff fields like `guide_video_path`, `first_frame_path`, `last_frame_path`, `target_duration_frames`, and `custom_width` / `custom_height` already flattened.
+8. Feed the handoff bridge outputs into `GAPSmartTimelineGuideVideoPrep` when the chosen shot belongs to the guide-video lane and you want a guide clip loaded with the planned duration, fps, and resolution.
+9. Feed the prepared guide clip into `GAPSmartTimelineGuideVideoSequencer` inside your v2v lane when you want sampled guide frames placed across the latent timeline automatically.
+10. Feed the handoff bridge outputs into `GAPSmartTimelineFirstLastGuidePrep` when the chosen shot belongs to the first/last-frame lane and you want a ready-made guide batch plus insert frames for `GAPSequencer` or `GAPKeyframer`.
+11. Use those router outputs as the normalized source of truth before you wire a larger orchestration graph.
+12. Render each segment through its own lane, then connect those clips into `GAPSmartTimelineSupervisor` and read `missing_image_slots` before you assemble.
+13. Pass the same `timeline_plan` on to `GAPSmartTimelineAssembler`, then feed rendered clips into `images_1` / `audio_1`, `images_2` / `audio_2`, and so on.
+14. Treat the current planner plus contract selector plus Director bridge plus handoff bridge plus guide-video prep plus guide-video sequencer plus first/last guide prep plus router plus supervisor plus assembler path as orchestration and stitching only. It does not run the mixed render lanes internally yet.
 
 ## Video-To-Video With Existing Nodes
 
-1. Open one of the guide-based first/last-frame workflows.
-2. Add `GAPLoadVideoUI` if you want to use a reference clip instead of still images.
-3. Load and trim the reference clip there.
-4. Feed that node's `IMAGE` output into `GAPSequencer` `multi_input` and use frame placement plus guide strength settings to decide whether the clip behaves like sparse guide frames or denser motion guidance.
+1. Open `Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json` when you want the ready-made bundled path.
+2. Load the reference clip in `GAPSmartTimelineGuideVideoPrep`.
+3. Match `target_duration_frames` and `frame_rate` to the shot you want to render.
+4. Let `GAPSmartTimelineGuideVideoSequencer` spread sampled guide frames across the latent timeline automatically.
 
-This repo does not ship a separate V2V-only workflow file because the stable path is already covered by `GAPLoadVideoUI` plus the existing guide-based LTX workflows.
+If you prefer to build it manually, the same stable path is `GAPLoadVideoUI` or `GAPSmartTimelineGuideVideoPrep` into a guide-driven LTX lane, then `GAPSmartTimelineGuideVideoSequencer` for automatic frame placement.
 
 ## Lip-Sync Expectations
 

@@ -1,8 +1,8 @@
 {
   "id": "e1fcb3a1-2f7d-4c6d-9a59-b1d14c308f6a",
   "revision": 0,
-  "last_node_id": 5,
-  "last_link_id": 3,
+  "last_node_id": 13,
+  "last_link_id": 17,
   "nodes": [
     {
       "id": 1,
@@ -12,8 +12,8 @@
         40
       ],
       "size": [
-        460,
-        320
+        520,
+        880
       ],
       "flags": {},
       "order": 0,
@@ -23,7 +23,7 @@
       "title": "Geekatplay Smart Timeline Planner",
       "properties": {},
       "widgets_values": [
-        "1. Use this workflow to draft one JSON manifest for mixed-mode shots.\n2. Supported planning modes are t2v, i2v, v2v, and fflf.\n3. The planner normalizes durations, validates assets, and emits lane contracts in `timeline_plan.lane_exports`.\n4. Feed the plan into Smart Timeline Router to break out `director_shots`, `guide_video_shots`, `first_last_frame_shots`, and `render_queue`.\n5. Render each planned segment through its own lane, then connect those clips to Smart Timeline Supervisor and watch `missing_image_slots`.\n6. When the supervisor says assembly is ready, pass the same plan to Smart Timeline Assembler and connect the rendered clips to `images_1` / `audio_1`, `images_2` / `audio_2`, and so on.\n7. v2v and fflf still need dedicated render lanes before assembly.\n8. Use the assembler summary to confirm gap handling and slot order before moving into transitions, overlays, or export."
+        "Smart Timeline Planner Scratchpad\n\n1. GAPSmartTimelinePlanner\n- Edit `timeline_json` to define `defaults` and the `segments` array.\n- Segment keys by mode: `t2v` uses `prompt`; `i2v` adds `image`; `v2v` adds `video`; `fflf` adds `first_frame` and `last_frame`.\n- Use `strict_validation=false` while drafting and turn it on when filenames and durations are final.\n\n2. GAPSmartTimelineRouter\n- `director_shots` is the Director-compatible lane.\n- `guide_video_shots` is the guide-video lane.\n- `first_last_frame_shots` is the first/last-frame lane.\n- `render_queue` is the final assembly order.\n\n3. Director Lane\n- The first GAPSmartTimelineContractSelector reads `director_shots`.\n- Set `selected_index` or `assembly_slot` to pick one Director shot.\n- GAPSmartTimelineDirectorBridge renames that contract into `GAPDirector` inputs: `global_prompt`, `timeline_data`, `local_prompts`, `segment_lengths`, `guide_strength`, `duration_frames`, `custom_width`, and `custom_height`.\n\n4. Guide-Video Lane\n- The second GAPSmartTimelineContractSelector reads `guide_video_shots`.\n- GAPSmartTimelineHandoffBridge exposes `guide_video_path`, prompt text, target duration, fps, and target resolution.\n- GAPSmartTimelineGuideVideoPrep loads the guide clip with those values.\n- GAPSmartTimelineGuideVideoSequencer is the next smart-timeline-friendly consumer: feed it the prep node `images` plus your LTX lane `positive`, `negative`, `vae`, and `latent` so it can spread sampled guide frames across the shot automatically.\n- If you need custom trims or crop settings, replace the prep node with a manual GAPLoadVideoUI lane and keep the new sequencer as the guide-placement step.\n\n5. First/Last-Frame Lane\n- The third GAPSmartTimelineContractSelector reads `first_last_frame_shots`.\n- GAPSmartTimelineHandoffBridge exposes `first_frame_path`, `last_frame_path`, duration, and target resolution.\n- GAPSmartTimelineFirstLastGuidePrep loads both images and emits `multi_input`, `insert_frame_1`, `insert_frame_2`, and strengths ready for GAPSequencer or GAPKeyframer.\n\n6. Supervision And Assembly\n- GAPSmartTimelineSupervisor always reads the original `timeline_plan`.\n- Watch `missing_image_slots`, `next_missing_slot`, and `ready_to_assemble` after you render real segment clips.\n- GAPSmartTimelineAssembler also reads the original `timeline_plan`; connect rendered clips to `images_1` / `audio_1`, `images_2` / `audio_2`, and so on using each segment's `assembly_slot`.\n\n7. Practical Rule\n- This workflow is an orchestration scratchpad. Planning, selection, bridge prep, supervision, and assembly happen here. The actual generation or conditioning lanes still run in their own graphs."
       ],
       "color": "#223",
       "bgcolor": "#335"
@@ -146,17 +146,23 @@
         {
           "name": "director_shots",
           "type": "STRING",
-          "links": null
+          "links": [
+            4
+          ]
         },
         {
           "name": "guide_video_shots",
           "type": "STRING",
-          "links": null
+          "links": [
+            6
+          ]
         },
         {
           "name": "first_last_frame_shots",
           "type": "STRING",
-          "links": null
+          "links": [
+            8
+          ]
         },
         {
           "name": "render_queue",
@@ -196,6 +202,980 @@
       "bgcolor": "#000"
     },
     {
+      "id": 6,
+      "type": "GAPSmartTimelineContractSelector",
+      "pos": [
+        1040,
+        470
+      ],
+      "size": [
+        420,
+        420
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contracts_json_input",
+          "type": "STRING",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "timeline_data",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_prompts",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_lengths",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_strength",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "workflow_handoff",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "recommended_workflows",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "mode",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "entrypoint",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "matched_index",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "assembly_slot",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "found",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineContractSelector"
+      },
+      "widgets_values": [
+        "[]",
+        "array index",
+        1,
+        0
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 7,
+      "type": "GAPSmartTimelineDirectorBridge",
+      "pos": [
+        1540,
+        470
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contract_json_input",
+          "type": "STRING",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "global_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "duration_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "timeline_data",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_prompts",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_lengths",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_strength",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "custom_width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "custom_height",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "negative_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "director_ready",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineDirectorBridge"
+      },
+      "widgets_values": [
+        "{}",
+        ""
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 8,
+      "type": "GAPSmartTimelineContractSelector",
+      "pos": [
+        1040,
+        930
+      ],
+      "size": [
+        420,
+        420
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contracts_json_input",
+          "type": "STRING",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "timeline_data",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_prompts",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_lengths",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_strength",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "workflow_handoff",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "recommended_workflows",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "mode",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "entrypoint",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "matched_index",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "assembly_slot",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "found",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineContractSelector"
+      },
+      "widgets_values": [
+        "[]",
+        "array index",
+        1,
+        0
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 9,
+      "type": "GAPSmartTimelineHandoffBridge",
+      "pos": [
+        1540,
+        930
+      ],
+      "size": [
+        420,
+        340
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contract_json_input",
+          "type": "STRING",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "workflow_handoff",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "negative_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_video_path",
+          "type": "STRING",
+          "links": [
+            13
+          ]
+        },
+        {
+          "name": "first_frame_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "last_frame_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "use_case",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "recommended_workflows",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "target_duration_frames",
+          "type": "INT",
+          "links": [
+            14
+          ]
+        },
+        {
+          "name": "target_duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "links": [
+            15
+          ]
+        },
+        {
+          "name": "custom_width",
+          "type": "INT",
+          "links": [
+            16
+          ]
+        },
+        {
+          "name": "custom_height",
+          "type": "INT",
+          "links": [
+            17
+          ]
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "mode",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "entrypoint",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "handoff_ready",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineHandoffBridge"
+      },
+      "widgets_values": [
+        "{}",
+        "",
+        ""
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 13,
+      "type": "GAPSmartTimelineGuideVideoPrep",
+      "pos": [
+        2040,
+        930
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "guide_video_path_input",
+          "type": "STRING",
+          "link": 13
+        },
+        {
+          "name": "target_duration_frames_input",
+          "type": "INT",
+          "link": 14
+        },
+        {
+          "name": "frame_rate_input",
+          "type": "FLOAT",
+          "link": 15
+        },
+        {
+          "name": "custom_width_input",
+          "type": "INT",
+          "link": 16
+        },
+        {
+          "name": "custom_height_input",
+          "type": "INT",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "frame_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "guide_video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineGuideVideoPrep"
+      },
+      "widgets_values": [
+        "",
+        24,
+        24.0,
+        0,
+        0,
+        "maintain aspect ratio"
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 10,
+      "type": "GAPSmartTimelineContractSelector",
+      "pos": [
+        1040,
+        1390
+      ],
+      "size": [
+        420,
+        420
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contracts_json_input",
+          "type": "STRING",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "timeline_data",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_prompts",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_lengths",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_strength",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "workflow_handoff",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "recommended_workflows",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "mode",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "entrypoint",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "matched_index",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "assembly_slot",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "found",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineContractSelector"
+      },
+      "widgets_values": [
+        "[]",
+        "array index",
+        1,
+        0
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 11,
+      "type": "GAPSmartTimelineHandoffBridge",
+      "pos": [
+        1540,
+        1390
+      ],
+      "size": [
+        420,
+        340
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contract_json_input",
+          "type": "STRING",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "workflow_handoff",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "negative_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "first_frame_path",
+          "type": "STRING",
+          "links": [
+            10
+          ]
+        },
+        {
+          "name": "last_frame_path",
+          "type": "STRING",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "use_case",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "recommended_workflows",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "target_duration_frames",
+          "type": "INT",
+          "links": [
+            12
+          ]
+        },
+        {
+          "name": "target_duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "custom_width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "custom_height",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "mode",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "entrypoint",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "handoff_ready",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineHandoffBridge"
+      },
+      "widgets_values": [
+        "{}",
+        "",
+        ""
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 12,
+      "type": "GAPSmartTimelineFirstLastGuidePrep",
+      "pos": [
+        2040,
+        1390
+      ],
+      "size": [
+        420,
+        280
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "first_frame_path_input",
+          "type": "STRING",
+          "link": 10
+        },
+        {
+          "name": "last_frame_path_input",
+          "type": "STRING",
+          "link": 11
+        },
+        {
+          "name": "target_duration_frames_input",
+          "type": "INT",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "multi_input",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "num_images",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "insert_frame_1",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "insert_frame_2",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "strength_1",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "strength_2",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineFirstLastGuidePrep"
+      },
+      "widgets_values": [
+        "",
+        "",
+        24,
+        0,
+        0,
+        1.0,
+        1.0
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
       "id": 3,
       "type": "GAPSmartTimelineSupervisor",
       "pos": [
@@ -207,7 +1187,7 @@
         300
       ],
       "flags": {},
-      "order": 3,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -278,7 +1258,7 @@
         320
       ],
       "flags": {},
-      "order": 4,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -346,6 +1326,118 @@
       3,
       0,
       "STRING"
+    ],
+    [
+      4,
+      5,
+      1,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      6,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      5,
+      2,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      8,
+      0,
+      9,
+      0,
+      "STRING"
+    ],
+    [
+      13,
+      9,
+      4,
+      13,
+      0,
+      "STRING"
+    ],
+    [
+      14,
+      9,
+      9,
+      13,
+      1,
+      "INT"
+    ],
+    [
+      15,
+      9,
+      11,
+      13,
+      2,
+      "FLOAT"
+    ],
+    [
+      16,
+      9,
+      12,
+      13,
+      3,
+      "INT"
+    ],
+    [
+      17,
+      9,
+      13,
+      13,
+      4,
+      "INT"
+    ],
+    [
+      8,
+      5,
+      3,
+      10,
+      0,
+      "STRING"
+    ],
+    [
+      9,
+      10,
+      0,
+      11,
+      0,
+      "STRING"
+    ],
+    [
+      10,
+      11,
+      5,
+      12,
+      0,
+      "STRING"
+    ],
+    [
+      11,
+      11,
+      6,
+      12,
+      1,
+      "STRING"
+    ],
+    [
+      12,
+      11,
+      9,
+      12,
+      2,
+      "INT"
     ],
     [
       3,

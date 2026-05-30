@@ -113,6 +113,129 @@ Outputs:
 - `director_count`, `guide_video_count`, and `first_last_frame_count` expose the current lane sizes.
 - `summary` lists every queued segment with its assembly slot, lane, mode, and first recommended workflow hint.
 
+### `GAPSmartTimelineContractSelector`
+
+Selects one routed shot contract at a time and breaks out the strings most downstream lane graphs need.
+
+Use it when:
+- You already have `director_shots`, `guide_video_shots`, or `first_last_frame_shots` from `GAPSmartTimelineRouter`.
+- You want one reusable subgraph to consume a single shot contract by array index or assembly slot.
+- You want Director-ready strings like `timeline_data`, `local_prompts`, `segment_lengths`, and `guide_strength` without hand-editing JSON.
+
+Important controls:
+- `contracts_json` or `contracts_json_input` should come from one router lane output.
+- `selection_mode` switches between choosing by one-based array position and choosing by `assembly_slot`.
+- `selected_index` is one-based so it lines up with the way users usually count shots in the timeline.
+
+Outputs:
+- `contract_json` is the full selected contract object.
+- `timeline_data`, `local_prompts`, `segment_lengths`, and `guide_strength` are the director-ready fields when the selected contract came from a Director-compatible lane.
+- `workflow_handoff` and `recommended_workflows` expose the downstream instructions for guide-video and first/last-frame lanes.
+- `segment_id`, `mode`, `entrypoint`, `matched_index`, `assembly_slot`, `duration_frames`, `duration_seconds`, `width`, `height`, and `seed` expose the most useful scalar fields directly.
+- `found` is `1` when a contract matched the selector settings, otherwise `0`.
+- `summary` gives a one-line identification string for quick canvas debugging.
+
+### `GAPSmartTimelineDirectorBridge`
+
+Converts one selected Director-compatible shot contract into directly wireable `GAPDirector` inputs.
+
+Use it when:
+- You already picked one contract with `GAPSmartTimelineContractSelector` and that contract should run through `GAPDirector`.
+- You want the contract fields renamed and flattened to match `GAPDirector` input names.
+- You want a quick compatibility check before wiring a reusable Director lane.
+
+Important controls:
+- `contract_json` or `contract_json_input` should come from `GAPSmartTimelineContractSelector` `contract_json`.
+- `global_prompt_override` lets you add persistent scene or character context on top of the selected shot without editing the planner contract itself.
+
+Outputs:
+- `global_prompt`, `duration_frames`, `duration_seconds`, `frame_rate`, `timeline_data`, `local_prompts`, `segment_lengths`, `guide_strength`, `custom_width`, and `custom_height` line up directly with `GAPDirector` inputs.
+- `negative_prompt` and `segment_id` are exposed for debugging or future lane-specific logic.
+- `director_ready` is `1` only when the selected contract points at `GAPDirector` and already contains timeline data.
+- `summary` reports the selected segment and whether the shot is Director-compatible.
+
+### `GAPSmartTimelineHandoffBridge`
+
+Converts one selected guide-video or first/last-frame contract into directly wireable handoff values for reusable lane subgraphs.
+
+Use it when:
+- You already picked one contract with `GAPSmartTimelineContractSelector` and that contract should run through a guide-video or first/last-frame lane.
+- You want `workflow_handoff` flattened into direct path, duration, and resolution outputs.
+- You want a quick compatibility check before wiring a reusable non-Director lane.
+
+Important controls:
+- `contract_json` or `contract_json_input` should come from `GAPSmartTimelineContractSelector` `contract_json`.
+- `prompt_override` and `negative_prompt_override` let you adjust the selected shot prompt without editing the planner contract.
+
+Outputs:
+- `workflow_handoff` passes through the original handoff object for debugging.
+- `prompt`, `negative_prompt`, `guide_video_path`, `first_frame_path`, `last_frame_path`, `use_case`, `target_duration_frames`, `target_duration_seconds`, `frame_rate`, `custom_width`, and `custom_height` are the fields most non-Director lane graphs need directly.
+- `recommended_workflows`, `segment_id`, `mode`, `entrypoint`, and `seed` stay available for lane routing and debugging.
+- `handoff_ready` is `1` only when the selected contract is a guide-video or first/last-frame shot with usable handoff assets.
+- `summary` reports the selected segment and whether the shot is ready for a non-Director lane.
+
+### `GAPSmartTimelineGuideVideoPrep`
+
+Loads the selected guide clip and emits a trimmed, resized guide-video batch using the smart-timeline handoff values.
+
+Use it when:
+- You already have `guide_video_path`, `target_duration_frames`, `frame_rate`, and size values from `GAPSmartTimelineHandoffBridge`.
+- You want a direct smart-timeline entrypoint into the existing guide-video lane without manually typing those values into `GAPLoadVideoUI`.
+- You want a lightweight preview or handoff clip before sending the shot into a guide-driven v2v branch.
+
+Important controls:
+- `guide_video_path` can come from a widget or from the bridge output.
+- `target_duration_frames`, `frame_rate`, `custom_width`, and `custom_height` can also be driven by the bridge.
+- `resize_method` mirrors the resize behavior used by `GAPLoadVideoUI`.
+
+Outputs:
+- `images`, `audio`, `duration`, and `frame_count` come directly from the wrapped guide-video load pass.
+- `guide_video_path` passes through the active path for debugging.
+- `summary` reports the selected path, target frame count, effective fps, and loaded output resolution.
+
+### `GAPSmartTimelineGuideVideoSequencer`
+
+Samples a prepared guide clip and applies those guide frames across an LTX latent timeline without manual per-frame widget wiring.
+
+Use it when:
+- You already have `images` from `GAPSmartTimelineGuideVideoPrep` or another batched guide-video source.
+- You want a reusable smart-timeline v2v lane that does not require hand-entering `insert_frame_n` values into `GAPSequencer`.
+- You want to cap the number of guide frames used while still spreading them across the planned shot duration.
+
+Important controls:
+- `guide_frames` should come from `GAPSmartTimelineGuideVideoPrep` `images`.
+- `target_duration_frames` can come from the prep node's handoff source so guide placement matches the planned shot length.
+- `max_guides` caps how many frames are sampled from the guide clip before they are applied to the latent timeline.
+- `sampling_mode` decides whether those sampled frames are taken from the start, end, or an even spread across the clip.
+- `guide_strength` applies one guide strength value to every sampled frame.
+
+Outputs:
+- `positive`, `negative`, and `latent` mirror the `GAPSequencer` / `GAPDirectorGuide` conditioning path and are ready to continue into the rest of the LTX lane.
+- `guides_used` reports how many source frames were actually applied after sampling and duplicate-position filtering.
+- `selected_frame_indices` reports the chosen source frame indices and their resulting insert positions.
+- `summary` reports the source clip size, effective guide count, sampling mode, and insert range.
+
+### `GAPSmartTimelineFirstLastGuidePrep`
+
+Loads the selected first and last frame assets and emits `GAPSequencer` / `GAPKeyframer`-ready guide inputs.
+
+Use it when:
+- You already have `first_frame_path`, `last_frame_path`, and duration values from `GAPSmartTimelineHandoffBridge`.
+- You want a direct image batch consumer for the first/last-frame lane instead of manually typing file paths into `GAPMultiImageLoader`.
+- You want the insert frames for the first and last guide generated automatically from the target shot duration.
+
+Important controls:
+- `first_frame_path` and `last_frame_path` can come from widgets or from the bridge outputs.
+- `target_duration_frames`, `custom_width`, and `custom_height` can also be driven by bridge outputs.
+- `first_strength` and `last_strength` control the default guide strengths for the two generated guide slots.
+
+Outputs:
+- `multi_input` is a two-image batch ready for `GAPSequencer` or `GAPKeyframer`.
+- `num_images` is always `2` for the first and last frame pair.
+- `insert_frame_1` is `0` and `insert_frame_2` is the final frame position derived from `target_duration_frames`.
+- `strength_1` and `strength_2` pass through the configured guide strengths.
+- `summary` reports the target duration, insert frames, and loaded output resolution.
+
 ### `GAPSmartTimelineAssembler`
 
 Stitches pre-rendered smart-timeline segment clips back into one editorial clip using the normalized planner manifest.

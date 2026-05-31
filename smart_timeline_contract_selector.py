@@ -1,4 +1,8 @@
 import json
+import logging
+
+
+log = logging.getLogger(__name__)
 
 
 class GAPSmartTimelineContractSelector:
@@ -89,6 +93,17 @@ class GAPSmartTimelineContractSelector:
         return json.dumps(value, indent=2)
 
     @staticmethod
+    def _contracts_preview(contracts, limit=3):
+        preview_items = []
+        for index, contract in enumerate(contracts[:limit], start=1):
+            preview_items.append(
+                f"{index}:{str(contract.get('mode', '')) or '?'}:{str(contract.get('segment_id', '')) or '?'}"
+            )
+        if len(contracts) > limit:
+            preview_items.append(f"...(+{len(contracts) - limit} more)")
+        return ", ".join(preview_items) if preview_items else "(empty)"
+
+    @staticmethod
     def _empty_result(summary):
         return (
             "{}",
@@ -138,18 +153,20 @@ class GAPSmartTimelineContractSelector:
         active_contracts = self._active_contracts_text(contracts_json, contracts_json_input)
         contracts = self._parse_contracts(active_contracts)
         matched_index, contract = self._match_contract(contracts, selection_mode, selected_index, assembly_slot)
+        contracts_preview = self._contracts_preview(contracts)
 
         if not contract:
             if selection_mode == "assembly slot":
                 summary = (
-                    f"Smart Timeline Contract Selector | no contract found for assembly_slot={assembly_slot} "
-                    f"in {len(contracts)} contracts"
+                    f"Smart Timeline Contract Selector | selection_mode=assembly slot | requested_slot={assembly_slot} "
+                    f"| contracts={len(contracts)} | preview={contracts_preview} | no contract found"
                 )
             else:
                 summary = (
-                    f"Smart Timeline Contract Selector | no contract found for selected_index={selected_index} "
-                    f"in {len(contracts)} contracts"
+                    f"Smart Timeline Contract Selector | selection_mode=array index | requested_index={selected_index} "
+                    f"| contracts={len(contracts)} | preview={contracts_preview} | no contract found"
                 )
+            log.warning("[SmartTimeline] %s", summary)
             return self._empty_result(summary)
 
         segment_id = str(contract.get("segment_id", ""))
@@ -169,9 +186,13 @@ class GAPSmartTimelineContractSelector:
         recommended_workflows = self._recommended_workflows_text(contract)
 
         summary = (
-            f"Smart Timeline Contract Selector | index={matched_index} | slot={matched_slot} | "
-            f"segment_id={segment_id or '(none)'} | mode={mode or '(unknown)'} | entrypoint={entrypoint or '(unknown)'}"
+            f"Smart Timeline Contract Selector | selection_mode={selection_mode} | requested_index={selected_index} "
+            f"| requested_slot={assembly_slot} | matched_index={matched_index} | contracts={len(contracts)} "
+            f"| slot={matched_slot} | segment_id={segment_id or '(none)'} | mode={mode or '(unknown)'} "
+            f"| entrypoint={entrypoint or '(unknown)'} | duration_frames={duration_frames} "
+            f"| duration_seconds={duration_seconds:.2f} | size={width}x{height} | seed={seed}"
         )
+        log.info("[SmartTimeline] %s", summary)
 
         return (
             self._dump_json(contract),

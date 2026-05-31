@@ -1,4 +1,8 @@
 import json
+import logging
+
+
+log = logging.getLogger(__name__)
 
 
 class GAPSmartTimelineDirectorBridge:
@@ -92,25 +96,37 @@ class GAPSmartTimelineDirectorBridge:
         if duration_frames > 0 and duration_seconds > 0:
             frame_rate = float(duration_frames / duration_seconds)
 
-        timeline_data = self._dump_json(contract.get("timeline_data", {}))
+        timeline_payload = contract.get("timeline_data", {})
+        timeline_data = self._dump_json(timeline_payload)
         local_prompts = str(contract.get("local_prompts", contract.get("prompt", "")) or "")
         segment_lengths = str(contract.get("segment_lengths", "") or "")
         guide_strength = str(contract.get("guide_strength", "") or "")
         custom_width = int(contract.get("width", 0) or 0)
         custom_height = int(contract.get("height", 0) or 0)
         negative_prompt = str(contract.get("negative_prompt", "") or "")
-        director_ready = int(entrypoint == "GAPDirector" and bool(contract.get("timeline_data")))
+        director_ready = int(entrypoint == "GAPDirector" and bool(timeline_payload))
+        timeline_segment_count = len(timeline_payload.get("segments", [])) if isinstance(timeline_payload, dict) else 0
+        global_prompt_value = str(global_prompt_override or "")
+
+        if entrypoint != "GAPDirector":
+            readiness_reason = f"entrypoint '{entrypoint or '(empty)'}' is not GAPDirector"
+        elif not timeline_segment_count:
+            readiness_reason = "timeline_data has no segments"
+        else:
+            readiness_reason = "ready"
 
         summary = (
             f"Smart Timeline Director Bridge | segment_id={segment_id or '(none)'} | mode={mode or '(unknown)'} | "
-            f"entrypoint={entrypoint or '(unknown)'} | director_ready={director_ready}"
+            f"entrypoint={entrypoint or '(unknown)'} | director_ready={director_ready} | "
+            f"reason={readiness_reason} | duration_frames={duration_frames} | duration_seconds={duration_seconds:.2f} "
+            f"| frame_rate={frame_rate:.2f} | size={custom_width}x{custom_height} | "
+            f"timeline_segments={timeline_segment_count} | global_prompt_override={'yes' if global_prompt_value else 'no'}"
         )
-        if not director_ready:
-            summary += " | selected contract is not a Director-compatible shot"
+        (log.info if director_ready else log.warning)("[SmartTimeline] %s", summary)
 
         return (
             self._dump_json(contract),
-            str(global_prompt_override or ""),
+            global_prompt_value,
             duration_frames,
             duration_seconds,
             frame_rate,

@@ -52,25 +52,29 @@ Requirements:
 ![Full Edit Chain Preview](assets/full-edit-chain.gif)
 
 Purpose:
-Two source clips are transitioned together, refined with `GAPClipEditor`, styled with `GAPMotionTextFX`, and exported with `GAPVideoExporter`.
+Two source clips are transitioned together, refined with `GAPClipEditor`, can optionally pick up an uploaded music bed through `GAPLoadAudioUI` plus `GAPAudioBedMixer`, are styled with `GAPMotionTextFX`, and are exported with `GAPVideoExporter`.
 
 This workflow is editorial only. `GAPMotionTextFX` overlays captions or titles on the existing frames; it does not send a text prompt into a video-generation model.
 
 Use this workflow when:
 - You want one example that demonstrates the longer editorial chain.
 - You want to trim or retime after the transition instead of before it.
+- You want to upload and trim a background music track directly in the workflow canvas.
 - You want a ready-made reference for multi-step clip finishing inside the suite.
 
 Requirements:
 - No extra checkpoints, VAEs, or text encoders are required.
+- Source videos and optional music can come from `ComfyUI/input` or from direct upload inside the loader nodes.
 
 ### `Geekatplay Video Editor Suite - Smart Timeline Planner.json`
 
 Purpose:
-Provides a mixed-mode planning, routing, contract-selection, bridging, guide-video prep, guide-video sequencing, first/last-frame guide prep, supervision, and assembly scratchpad for drafting one manifest across t2v, i2v, v2v, and first/last-frame shots, then feeding that manifest into `GAPSmartTimelineAssembler`.
+Provides a mixed-mode visual timeline planner plus routing, contract-selection, bridging, guide-video prep, guide-video sequencing, first/last-frame guide prep, supervision, and assembly canvas for drafting one manifest across t2v, i2v, v2v, and first/last-frame shots, then feeding that manifest into `GAPSmartTimelineAssembler`.
 
 Use this workflow when:
+- You want a single visible planner timeline where you can add text, image, video, and first/last-frame segments without editing raw JSON.
 - You want one place to normalize prompts, durations, seeds, and asset references for a mixed-mode project.
+- You want one Music Bed area with multiple timeline music tracks and optional per-shot speech audio attached to the plan before you start rendering downstream lanes.
 - You want the node to tell you whether the whole manifest can map into `GAPDirector` directly.
 - You want lane-specific contract outputs without manually opening `timeline_plan` JSON.
 - You want one routed shot contract exposed as lane-ready strings for a reusable render subgraph.
@@ -79,14 +83,45 @@ Use this workflow when:
 - You want a guide-video shot turned into a ready-made clip load pass that respects the planned duration and resolution.
 - You want a guide-video shot turned into automatically placed guide frames inside a reusable v2v latent lane.
 - You want a first/last-frame shot turned into a ready-made guide image batch plus insert frames for `GAPSequencer` or `GAPKeyframer`.
-- You want a lightweight debugging canvas before building a larger orchestration workflow.
+- You want a cleaner planning canvas before building a larger orchestration workflow.
 - You want a visible place to stitch the already rendered segment clips back together in planner order.
 - You want per-lane shot contracts inside `timeline_plan.lane_exports` so the render branches are easier to wire.
 - You want a supervisor stage that reports which assembly slots are still missing rendered segment clips.
 
 Requirements:
 - No checkpoints are required just to plan the manifest.
-- This first version does not render the mixed segments by itself; it validates and compiles the plan, then assembles pre-rendered segment clips you connect manually.
+- Queueing this workflow by itself is expected to finish quickly. It validates the mixed timeline and writes a supervisor summary text file into `ComfyUI/output/Geekatplay/VideoEditorSuite`.
+- This workflow does not render the mixed segments by itself; it plans, routes, and assembles, while the actual t2v/i2v/v2v/first-last renders still happen in their downstream lanes.
+- The planner node now lets you upload and stack multiple timeline music tracks plus per-shot speech audio directly from the node UI. Those tracks are exported into the normalized contracts instead of being dropped.
+
+### `Geekatplay Video Editor Suite - Smart Timeline Director Render.json`
+
+Purpose:
+Adds a real selected-shot Director render lane on top of the mixed-mode planner, trimmed down so the workflow focuses on one routed Director-compatible shot from `director_shots` and saves that shot as a video.
+
+Use this workflow when:
+- You want the planner UI, but you also want the currently selected Director-compatible shot to actually render.
+- You want one bundled example that proves `GAPSmartTimelineDirectorBridge` can drive a live `GAPSmartTimelineDirectorRender` path without showing the standalone `GAPDirector` timeline UI.
+- You want to iterate on one `t2v` or `i2v` shot from the mixed timeline before rendering the non-Director lanes separately.
+
+Requirements:
+- Run `install.bat` first so the bundled LTX model pack and `ComfyUI-KJNodes` dependency are present.
+- This workflow renders the currently selected Director-compatible shot, not the full stitched mixed timeline. Use the planner supervisor and assembler after rendering the lane clips.
+- Source of truth order in this workflow is `GAPSmartTimelinePlanner -> GAPSmartTimelineRouter -> GAPSmartTimelineContractSelector -> GAPSmartTimelineDirectorBridge -> GAPSmartTimelineDirectorRender`.
+- `GAPSmartTimelineDirectorRender` is a clean wrapper around `GAPDirector` for this exact workflow. It accepts only the bridge-fed active values plus render settings such as `epsilon`, `resize_method`, `divisible_by`, and `img_compression`.
+- Smart-timeline `negative_prompt` values now flow through the bridge into the render wrapper and drive the live negative conditioning branch instead of being dropped.
+- Smart-timeline audio tracks now also flow through the selected shot contract. If the payload contains timeline audio and the workflow already has an audio VAE connected, the wrapper automatically switches to the custom-audio path.
+- The planner's full mixed-timeline duration is not what drives this render lane. The selected contract's own duration, frame rate, size, prompt payload, and per-shot `timeline_data` are what the bridge passes into `GAPSmartTimelineDirectorRender`.
+
+### `Geekatplay Video Editor Suite - Smart Timeline Director Debug.json`
+
+Purpose:
+Provides a lightweight diagnostic canvas for the mixed-mode planner's Director lane. It stops before model loading and render sampling, then writes the timeline plan JSON plus router, selector, bridge, and supervisor summaries into `ComfyUI/output/Geekatplay/VideoEditorSuite`.
+
+Use this workflow when:
+- The render workflow finishes too quickly and you need to know whether `director_shots` is empty, the selector missed the intended contract, or the bridge marked the shot as not Director-ready.
+- You want to debug mixed-shot routing without paying the cost of the full LTX branch.
+- You want a smaller workflow to inspect before opening the render-capable example.
 
 ### `Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`
 
@@ -125,10 +160,12 @@ Loads a talking-head source clip and target audio, runs them through `GapLipSync
 Use this workflow when:
 - You already have a generated or edited source clip and now need stricter mouth-shape matching than the lighter audio-driven LTX path provides.
 - You want a Geekatplay-native bridge that uses `GAPLoadVideoUI`, `GAPLoadAudioUI`, and `GAPVideoExporter` instead of depending on VideoHelperSuite nodes.
+- You want to reuse the `speech_audio_path` coming out of `GAPSmartTimelineHandoffBridge` so a Smart Timeline shot can hand its narration straight into the lip-sync stage.
 
 Requirements:
 - Install `GeekatplayStudio/ComfyUI-LipSync-GAP` separately under `ComfyUI/custom_nodes`.
 - Run the LipSync GAP `install.bat` so the `GapLipSyncModelLoader` and `GapLipSyncSampler` nodes load and the `latentsync` model assets are present.
+- `GAPLoadAudioUI` now accepts linked `audio_input`, `start_time_input`, `end_time_input`, and `duration_input` overrides, so the bridge can drive the speech file path and segment-aligned trim window directly instead of making you reselect it manually.
 
 ## Bundled LTX Workflow Model Pack
 
@@ -184,8 +221,9 @@ This is the stable way to do V2V-style motion transfer in this fork without pret
 The bundled workflows are audio-ready, not a full phoneme lip-sync package:
 
 - `GAPLoadAudioUI`, `combined_audio`, and the LTX audio latent path give you a stable base for audio-driven shots.
+- `GAPSmartTimelinePlanner` can now carry one global music bed plus per-shot speech audio in its normalized contracts.
 - That is enough for narration-driven timing and for pipelines that need audio carried cleanly through generation and export.
-- If you need strict mouth-shape tracking to speech, install `GeekatplayStudio/ComfyUI-LipSync-GAP` and use `Geekatplay Video Editor Suite - LipSync GAP Bridge.json` as the post-generation stage.
+- If you need strict mouth-shape tracking to speech, install `GeekatplayStudio/ComfyUI-LipSync-GAP`, use `Geekatplay Video Editor Suite - LipSync GAP Bridge.json` as the post-generation stage, and feed it `speech_audio_path` from `GAPSmartTimelineHandoffBridge` when the shot came from Smart Timeline.
 
 ## Existing Legacy-Compatible Workflows
 

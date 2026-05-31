@@ -69,6 +69,14 @@ If you want to draft a mixed-mode manifest before building the generation graph,
 
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Planner.json`
 
+If you want that same mixed-mode planner surface to render the currently selected Director-compatible shot, load:
+
+- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Director Render.json`
+
+If that render workflow finishes too fast and you want planner-only diagnostics for the Director lane, load:
+
+- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Director Debug.json`
+
 If you want a focused reusable guide-video lane for smart-timeline `v2v` shots, load:
 
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`
@@ -150,19 +158,25 @@ These four workflows are the fastest way to confirm that `GAPLoadVideoUI`, `GAPC
 ## Mixed-Mode Timeline Planning
 
 1. Open `Geekatplay Video Editor Suite - Smart Timeline Planner.json` when you want one manifest that mixes `t2v`, `i2v`, `v2v`, and `fflf` shots.
-2. Keep `strict_validation=false` while you are still drafting prompts, durations, and asset filenames.
-3. Read the `summary` output first. It tells you which shots can route into `GAPDirector` and which ones still need dedicated guide-video or first/last-frame lanes.
-4. Feed the plan into `GAPSmartTimelineRouter` when you want `director_shots`, `guide_video_shots`, `first_last_frame_shots`, and `render_queue` split into standalone outputs.
-5. Feed one router lane output into `GAPSmartTimelineContractSelector` when you want a reusable subgraph to consume one shot contract at a time.
-6. Feed the selected contract into `GAPSmartTimelineDirectorBridge` when you want `global_prompt`, `timeline_data`, `local_prompts`, `segment_lengths`, `guide_strength`, `duration_frames`, and size values named exactly the way `GAPDirector` expects them.
-7. Feed the selected contract into `GAPSmartTimelineHandoffBridge` when the shot belongs to the guide-video or first/last-frame lanes and you want handoff fields like `guide_video_path`, `first_frame_path`, `last_frame_path`, `target_duration_frames`, and `custom_width` / `custom_height` already flattened.
-8. Feed the handoff bridge outputs into `GAPSmartTimelineGuideVideoPrep` when the chosen shot belongs to the guide-video lane and you want a guide clip loaded with the planned duration, fps, and resolution.
-9. Feed the prepared guide clip into `GAPSmartTimelineGuideVideoSequencer` inside your v2v lane when you want sampled guide frames placed across the latent timeline automatically.
-10. Feed the handoff bridge outputs into `GAPSmartTimelineFirstLastGuidePrep` when the chosen shot belongs to the first/last-frame lane and you want a ready-made guide batch plus insert frames for `GAPSequencer` or `GAPKeyframer`.
-11. Use those router outputs as the normalized source of truth before you wire a larger orchestration graph.
-12. Render each segment through its own lane, then connect those clips into `GAPSmartTimelineSupervisor` and read `missing_image_slots` before you assemble.
-13. Pass the same `timeline_plan` on to `GAPSmartTimelineAssembler`, then feed rendered clips into `images_1` / `audio_1`, `images_2` / `audio_2`, and so on.
-14. Treat the current planner plus contract selector plus Director bridge plus handoff bridge plus guide-video prep plus guide-video sequencer plus first/last guide prep plus router plus supervisor plus assembler path as orchestration and stitching only. It does not run the mixed render lanes internally yet.
+2. Open `Geekatplay Video Editor Suite - Smart Timeline Director Render.json` instead when you want the planner to render the currently selected Director-compatible shot directly.
+3. Open `Geekatplay Video Editor Suite - Smart Timeline Director Debug.json` when the render workflow finishes too fast and you need the planner, router, selector, bridge, and supervisor summaries written out as debug files.
+4. Use the planner node's built-in timeline UI to add Text, Image, Video, and First/Last segments instead of editing raw `timeline_json` first.
+5. Set the planner-wide `FPS`, size, default seconds, and guide defaults in the top settings row, then click each segment block to edit its prompt, duration, asset paths, and optional speech audio.
+6. Use the planner node's `Music Bed` section when you want one background track carried through the Smart Timeline contracts.
+7. Keep `strict_validation=false` while you are still drafting prompts, durations, asset filenames, and audio references.
+8. Read the `summary` output first. It tells you which shots can route into `GAPDirector`, how many timeline audio tracks were exported, and which ones still need dedicated guide-video or first/last-frame lanes.
+9. Feed the plan into `GAPSmartTimelineRouter` when you want `director_shots`, `guide_video_shots`, `first_last_frame_shots`, and `render_queue` split into standalone outputs.
+10. Feed one router lane output into `GAPSmartTimelineContractSelector` when you want a reusable subgraph to consume one shot contract at a time.
+11. Feed the selected contract into `GAPSmartTimelineDirectorBridge` when you want `global_prompt`, `timeline_data`, `local_prompts`, `segment_lengths`, `guide_strength`, `duration_frames`, and size values named exactly the way `GAPDirector` expects them.
+12. Feed the selected contract into `GAPSmartTimelineHandoffBridge` when the shot belongs to the guide-video or first/last-frame lanes and you want handoff fields like `guide_video_path`, `first_frame_path`, `last_frame_path`, `target_duration_frames`, `speech_audio_path`, and `custom_width` / `custom_height` already flattened.
+13. Feed the handoff bridge outputs into `GAPSmartTimelineGuideVideoPrep` when the chosen shot belongs to the guide-video lane and you want a guide clip loaded with the planned duration, fps, and resolution.
+14. Feed the prepared guide clip into `GAPSmartTimelineGuideVideoSequencer` inside your v2v lane when you want sampled guide frames placed across the latent timeline automatically.
+15. Feed the handoff bridge outputs into `GAPSmartTimelineFirstLastGuidePrep` when the chosen shot belongs to the first/last-frame lane and you want a ready-made guide batch plus insert frames for `GAPSequencer` or `GAPKeyframer`.
+16. Use those router outputs as the normalized source of truth before you wire a larger orchestration graph.
+17. Render each segment through its own lane, then connect those clips into `GAPSmartTimelineSupervisor` and read `missing_image_slots` before you assemble.
+18. Pass the same `timeline_plan` on to `GAPSmartTimelineAssembler`, then feed rendered clips into `images_1` / `audio_1`, `images_2` / `audio_2`, and so on.
+19. When a shot needs exact lip-sync after generation, feed `speech_audio_path` from `GAPSmartTimelineHandoffBridge` into `GAPLoadAudioUI.audio_input` inside the bundled LipSync GAP bridge workflow.
+20. Treat the current planner plus contract selector plus Director bridge plus handoff bridge plus guide-video prep plus guide-video sequencer plus first/last guide prep plus router plus supervisor plus assembler path as orchestration and stitching only. It does not run the mixed render lanes internally yet.
 
 ## Video-To-Video With Existing Nodes
 

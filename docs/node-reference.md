@@ -42,21 +42,27 @@ Use it when:
 - You want to know whether the whole manifest can collapse into `GAPDirector` today or whether some segments still need dedicated v2v or first/last-frame branches.
 
 Important controls:
-- `timeline_json` is the source manifest. It accepts either a top-level object with `defaults` and `segments`, or a raw array of segment objects.
+- The built-in timeline UI is the main control surface. Use its add, move, delete, and segment-edit controls when you want a cleaner mixed-mode planning workflow.
+- The planner UI exposes a `Music Bed` section with multiple timeline music tracks plus per-shot `Speech Audio` fields. Those music cues become timeline audio, and shot speech audio stays attached to the selected contract for audio-driven timing or a later lip-sync pass.
+- `timeline_json` is still the underlying source manifest. It accepts either a top-level object with `defaults` and `segments`, or a raw array of segment objects.
 - `frame_rate`, `default_width`, `default_height`, and `default_segment_seconds` supply fallback values when the JSON omits them.
 - `strict_validation` switches between note-only planning and hard validation failures.
 - `timeline_json_input` lets another node feed the manifest in as a string.
 
 Outputs:
 - `timeline_plan` is the normalized JSON manifest with frame ranges, execution lanes, validation notes per segment, plus grouped `lane_exports` and a flat `render_queue` for downstream render lanes.
+- `timeline_plan.audio_tracks` contains the normalized music and speech tracks that the planner exported.
 - `director_timeline_data`, `local_prompts`, `segment_lengths`, and `guide_strength` are only populated when every segment is compatible with `GAPDirector` today.
 - `summary` is a human-readable routing report intended for quick debugging inside ComfyUI.
 
 Behavior note:
 - `t2v` and `i2v` segments can be compiled into `GAPDirector`-compatible timeline data.
 - `v2v` and `fflf` segments are planned and validated here, but this first version does not render them internally; they still need their own guide-video or first/last-frame lane downstream.
+- The planner UI writes back into `timeline_json`, so advanced users can still inspect or override the raw manifest when needed.
 - The normalized plan also includes `assembly_slot` per segment plus top-level `assembly_export_ready` metadata for `GAPSmartTimelineAssembler`.
 - `timeline_plan.lane_exports.director_shots`, `guide_video_shots`, and `first_last_frame_shots` are standalone shot contracts intended to be rendered individually and then sent into `GAPSmartTimelineAssembler`.
+- Global music becomes `audioSegments` in Director-ready timeline payloads, and per-shot speech audio is clipped into the selected shot contract automatically.
+- When a shot includes speech audio, the planner also marks that contract as LipSync-ready and adds the bundled LipSync GAP bridge to its recommended workflows.
 
 Minimal manifest example:
 
@@ -68,10 +74,23 @@ Minimal manifest example:
 		"duration_seconds": 2.0,
 		"guide_strength": 0.85
 	},
+	"music_tracks": [
+		{
+			"audio": "background_music.mp3",
+			"gain": 0.35
+		},
+		{
+			"audio": "impact_hit.wav",
+			"start_seconds": 3.0,
+			"duration_seconds": 1.2,
+			"gain": 0.9
+		}
+	],
 	"segments": [
 		{
 			"mode": "t2v",
-			"prompt": "wide establishing shot of a rainy neon street"
+			"prompt": "wide establishing shot of a rainy neon street",
+			"speech_audio": "narration.wav"
 		},
 		{
 			"mode": "i2v",
@@ -154,6 +173,25 @@ Outputs:
 - `director_ready` is `1` only when the selected contract points at `GAPDirector` and already contains timeline data.
 - `summary` reports the selected segment and whether the shot is Director-compatible.
 
+### `GAPSmartTimelineDirectorRender`
+
+Wraps `GAPDirector` for the single-shot smart-timeline render path so the canvas only shows the active bridge-fed render controls.
+
+Use it when:
+- You already have one Director-ready contract flattened by `GAPSmartTimelineDirectorBridge`.
+- You want to render that selected shot without exposing the standalone `GAPDirector` timeline editor widgets on the canvas.
+- You want the same render behavior as `GAPDirector`, but with the workflow surface reduced to the values that actually drive the render.
+
+Important controls:
+- Feed `global_prompt_input`, `negative_prompt_input`, `duration_frames_input`, `duration_seconds_input`, `timeline_data_input`, `local_prompts_input`, `segment_lengths_input`, `frame_rate_input`, `guide_strength_input`, `custom_width_input`, and `custom_height_input` from `GAPSmartTimelineDirectorBridge`.
+- `epsilon`, `use_custom_audio`, `resize_method`, `divisible_by`, and `img_compression` remain local render controls on this wrapper node.
+- If the incoming `timeline_data_input` already contains `audioSegments` and an `audio_vae` is connected, the wrapper auto-enables the custom-audio path so planned music and speech tracks make it to the rendered output.
+
+Outputs:
+- `model`, `positive`, `video_latent`, `audio_latent`, `guide_data`, `frame_rate`, and `combined_audio` mirror `GAPDirector` exactly.
+- `negative` carries a real negative conditioning branch built from `negative_prompt_input`, so smart-timeline negative prompts can actually steer the render instead of falling back to a zeroed positive branch.
+- The node validates that the selected shot already contains usable `timeline_data` and then calls `GAPDirector` internally.
+
 ### `GAPSmartTimelineHandoffBridge`
 
 Converts one selected guide-video or first/last-frame contract into directly wireable handoff values for reusable lane subgraphs.
@@ -173,6 +211,7 @@ Outputs:
 - `recommended_workflows`, `segment_id`, `mode`, `entrypoint`, and `seed` stay available for lane routing and debugging.
 - `handoff_ready` is `1` only when the selected contract is a guide-video or first/last-frame shot with usable handoff assets.
 - `summary` reports the selected segment and whether the shot is ready for a non-Director lane.
+- `speech_audio_path`, `speech_trim_start_seconds`, `speech_gain`, and `lipsync_audio_ready` expose the selected shot's narration track so it can drive `GAPLoadAudioUI` or the bundled LipSync GAP bridge without retyping the file path. Use `speech_audio_path -> audio_input`, `speech_trim_start_seconds -> start_time_input`, and `target_duration_seconds -> duration_input` when you want the speech load range to match the selected segment automatically.
 
 ### `GAPSmartTimelineGuideVideoPrep`
 
@@ -374,10 +413,13 @@ Interactive audio loader with trim controls.
 Use it when:
 - You need a standalone audio source for a workflow.
 - You want a safer loader that falls back to silence instead of hard-failing.
+- You want another node to feed the audio path dynamically instead of picking it from the widget dropdown.
+- You want visible upload and trim controls for a background music bed in an editorial workflow.
 
 Important controls:
 - `audio` can be an audio file or a video file with an audio stream.
 - `start_time`, `end_time`, and `duration` trim the loaded waveform.
+- `audio_input` is an optional linked override for the file path. Use it when a planner contract or another bridge node already knows which speech or narration file should be loaded.
 
 Behavior note:
 - Missing or undecodable files return one second of silence so the workflow can continue.
@@ -399,6 +441,27 @@ Outputs:
 - The active text string that was measured.
 
 ## Editing And Export Nodes
+
+### `GAPAudioBedMixer`
+
+Mixes one base soundtrack with one uploaded music bed and fits the result to the target clip length.
+
+Use it when:
+- You want to add background music to an editorial workflow without leaving ComfyUI.
+- You want the music upload and trim controls to stay on-canvas through `GAPLoadAudioUI`.
+- You want the final soundtrack length locked to the edited clip instead of the raw music file length.
+
+Important controls:
+- `frame_count` and `frame_rate` define the target output duration.
+- `music_start_frame` offsets the music bed on the output timeline.
+- `music_end_frame=0` means the bed can keep running until the output clip ends.
+- `base_audio_gain` keeps the original clip audio at full level, lowers it, or mutes it.
+- `music_gain` controls the bed level.
+- `playback_mode` decides whether short music clips stop naturally or loop.
+
+Usage note:
+- Pair it with `GAPLoadAudioUI` when you want direct upload plus trim controls for the music bed.
+- The bundled `Geekatplay Video Editor Suite - Full Edit Chain.json` now uses this path for optional background music.
 
 ### `GAPClipEditor`
 

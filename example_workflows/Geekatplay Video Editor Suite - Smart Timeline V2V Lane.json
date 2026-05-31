@@ -402,7 +402,33 @@
       "flags": {},
       "order": 5,
       "mode": 0,
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "guide_video_path_input",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "target_duration_frames_input",
+          "type": "INT",
+          "link": null
+        },
+        {
+          "name": "frame_rate_input",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "custom_width_input",
+          "type": "INT",
+          "link": null
+        },
+        {
+          "name": "custom_height_input",
+          "type": "INT",
+          "link": null
+        }
+      ],
       "outputs": [
         {
           "name": "images",
@@ -494,6 +520,11 @@
           "name": "guide_frames",
           "type": "IMAGE",
           "link": 1047
+        },
+        {
+          "name": "target_duration_frames_input",
+          "type": "INT",
+          "link": null
         }
       ],
       "outputs": [
@@ -567,7 +598,7 @@
       "title": "Smart Timeline V2V Note",
       "properties": {},
       "widgets_values": [
-        "Use this workflow when you already have one guide video clip and want LTX to follow its motion.\n\n1. Load the guide clip in GAPSmartTimelineGuideVideoPrep.\n2. Match target_duration_frames and frame_rate to the shot you want to render.\n3. GAPSmartTimelineGuideVideoSequencer will sample frames automatically and spread them across the latent timeline.\n4. Lower guide_strength or max_guides if the motion feels too rigid.\n\nThis is the reusable v2v lane that the Smart Timeline planner guide-video branch is meant to feed."
+        "Use this workflow when you already have one guide video clip and want LTX to follow its motion.\n\n1. Load the guide clip in GAPSmartTimelineGuideVideoPrep.\n2. Match target_duration_frames and frame_rate to the shot you want to render.\n3. GAPSmartTimelineGuideVideoSequencer will sample frames automatically and spread them across the latent timeline.\n4. Lower guide_strength or max_guides if the motion feels too rigid.\n5. When you come from the Smart Timeline planner, paste or wire the guide-video handoff values directly from GAPSmartTimelineHandoffBridge.\n\nThis is the reusable v2v lane that the Smart Timeline planner guide-video branch is meant to feed. Speech audio remains a separate downstream handoff for the LipSync bridge if you need exact mouth-sync later."
       ],
       "color": "#223",
       "bgcolor": "#335"

@@ -12,6 +12,7 @@ import comfy.utils
 
 PREVIEW_ROUTE = "/gap_video_suite/preview"
 UPLOAD_ROUTE = "/gap_video_suite/upload_chunk"
+UPLOAD_ASSET_ROUTE = "/gap_video_suite/upload_asset"
 
 
 def _input_dir() -> Path:
@@ -80,6 +81,23 @@ async def upload_chunk(request):
     if chunk_index == total_chunks - 1:
         return web.json_response({"name": filename})
     return web.json_response({"status": "ok"})
+
+
+@PromptServer.instance.routes.post(UPLOAD_ASSET_ROUTE)
+async def upload_asset(request):
+    post = await request.post()
+    file = post.get("file")
+
+    if file is None or not hasattr(file, "file"):
+        raise web.HTTPBadRequest(text="Missing upload file")
+
+    filename = _safe_upload_name(getattr(file, "filename", ""))
+    file_path = _input_dir() / filename
+
+    with open(file_path, "wb") as output:
+        output.write(file.file.read())
+
+    return web.json_response({"name": filename})
 
 
 class GAPLoadVideoUI:

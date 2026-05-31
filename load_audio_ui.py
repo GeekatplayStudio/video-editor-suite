@@ -67,7 +67,11 @@ class GAPLoadAudioUI:
                 "duration": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 100000.0, "step": 0.01}),
             },
             "optional": {
-                "audioUI": ("AUDIO_UI",)
+                "audioUI": ("AUDIO_UI",),
+                "audio_input": ("STRING", {"forceInput": True}),
+                "start_time_input": ("FLOAT", {"forceInput": True}),
+                "end_time_input": ("FLOAT", {"forceInput": True}),
+                "duration_input": ("FLOAT", {"forceInput": True}),
             }
         }
 
@@ -84,37 +88,71 @@ class GAPLoadAudioUI:
         # where our fallback silence logic can handle the missing file gracefully.
         return True
     
-    def load_audio(self, audio, start_time, end_time, duration, **kwargs):
+    def load_audio(
+        self,
+        audio,
+        start_time,
+        end_time,
+        duration,
+        audio_input=None,
+        start_time_input=None,
+        end_time_input=None,
+        duration_input=None,
+        **kwargs,
+    ):
+        active_audio = str(audio_input or "").strip() or audio
+
+        effective_start_time = float(start_time_input if start_time_input is not None else start_time or 0.0)
+        if end_time_input is not None:
+            effective_end_time = float(end_time_input or 0.0)
+        elif duration_input is not None:
+            effective_end_time = effective_start_time + max(0.0, float(duration_input or 0.0))
+        elif float(end_time or 0.0) > 0.0:
+            effective_end_time = float(end_time)
+        elif float(duration or 0.0) > 0.0:
+            effective_end_time = effective_start_time + max(0.0, float(duration or 0.0))
+        else:
+            effective_end_time = 0.0
+
         # Determine the annotated file path if a file is actually selected
         # We wrap this in a try/except because get_annotated_filepath can fail if 
         # the input string is malformed or doesn't follow expected paths.
         try:
-            audio_path = folder_paths.get_annotated_filepath(audio) if audio != "none" else ""
+            audio_path = folder_paths.get_annotated_filepath(active_audio) if active_audio != "none" else ""
         except:
             audio_path = ""
+
+        if active_audio != "none" and (not audio_path or not os.path.exists(audio_path)):
+            if os.path.exists(active_audio):
+                audio_path = active_audio
+            else:
+                input_audio_path = os.path.join(folder_paths.get_input_directory(), active_audio)
+                if os.path.exists(input_audio_path):
+                    audio_path = input_audio_path
         
         # --- FALLBACK LOGIC ---
         # If the file is 'none' or doesn't exist on disk, provide 1 second of silence
-        if audio == "none" or not audio_path or not os.path.exists(audio_path):
-            missing_info = audio if audio != "none" else "None selected"
+        if active_audio == "none" or not audio_path or not os.path.exists(audio_path):
+            missing_info = active_audio if active_audio != "none" else "None selected"
             print(f"!!! [GAPLoadAudioUI] Warning: Audio file '{missing_info}' not found. Outputting 1 second of silence.")
             
             sample_rate = 44100
-            # 1 second of silence (stereo) -> shape [channels, time]
-            waveform = torch.zeros((2, 44100))
+            requested_duration = max(1.0, effective_end_time - effective_start_time, float(duration_input or duration or 0.0))
+            silence_samples = max(1, int(round(requested_duration * sample_rate)))
+            waveform = torch.zeros((2, silence_samples))
         else:
             try:
                 waveform, sample_rate = load_audio_file(audio_path)
             except Exception as e:
                 # If decoding fails for any reason, fallback to silence rather than crashing the workflow
-                print(f"!!! [GAPLoadAudioUI] Error decoding {audio}: {e}. Falling back to silence.")
+                print(f"!!! [GAPLoadAudioUI] Error decoding {active_audio}: {e}. Falling back to silence.")
                 sample_rate = 44100
                 waveform = torch.zeros((2, 44100))
 
         # Convert seconds to frames
-        start_frame = int(start_time * sample_rate)
-        if end_time > 0:
-            end_frame = int(end_time * sample_rate)
+        start_frame = int(max(0.0, effective_start_time) * sample_rate)
+        if effective_end_time > 0:
+            end_frame = int(max(effective_end_time, effective_start_time) * sample_rate)
             # Ensure the end_frame does not exceed the actual audio length
             end_frame = min(end_frame, waveform.shape[1])
         else:

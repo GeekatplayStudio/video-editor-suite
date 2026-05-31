@@ -36,6 +36,30 @@ GuideData = io.Custom("GUIDE_DATA")
 LTX_PROMPT_RELAY_SCALED_FRAME_PAD = 2
 
 
+def _active_string(value, override=None) -> str:
+    if isinstance(override, str) and override.strip():
+        return override
+    return str(value or "")
+
+
+def _active_int(value, override=None) -> int:
+    if override is not None:
+        try:
+            return int(override)
+        except Exception:
+            pass
+    return int(value)
+
+
+def _active_float(value, override=None) -> float:
+    if override is not None:
+        try:
+            return float(override)
+        except Exception:
+            pass
+    return float(value)
+
+
 def _load_image_tensor(seg: dict) -> torch.Tensor:
     """Decode an image from the ComfyUI input folder (if imageFile provided) or fallback to base64
     to a ComfyUI-style image tensor of shape [1, H, W, 3], float32 in [0, 1]."""
@@ -251,6 +275,10 @@ def _build_combined_audio(timeline_data_str: str, duration_frames: int, frame_ra
 
             # Extract the correct segment of the audio
             clip_waveform = waveform[:, start_sample_src:end_sample_src]
+
+            gain = _coerce_float(seg.get("gain", 1.0), 1.0)
+            if gain != 1.0:
+                clip_waveform = clip_waveform * float(gain)
 
             # Position onto the timeline
             start_sample_dst = int(start_frames / frame_rate * target_sr)
@@ -474,17 +502,33 @@ class GAPDirector(io.ComfyNode):
                     "global_prompt", multiline=True, default="",
                     tooltip="Conditions the entire video. Anchors persistent characters, objects, and scene context.",
                 ),
+                io.String.Input(
+                    "global_prompt_input", multiline=True, default="", optional=True,
+                    tooltip="Optional linked override for global_prompt.",
+                ),
                 io.Int.Input(
                     "duration_frames", default=120, min=1, max=10000, step=1,
                     tooltip="Total timeline length in pixel-space frames. Used by the editor for visual scale only.",
+                ),
+                io.Int.Input(
+                    "duration_frames_input", default=0, min=0, max=10000, step=1, optional=True,
+                    tooltip="Optional linked override for duration_frames.",
                 ),
                 io.Float.Input(
                     "duration_seconds", default=5, min=0.1, max=1000.0, step=0.01,
                     tooltip="Total timeline duration in seconds (computed/synced from frames).",
                 ),
+                io.Float.Input(
+                    "duration_seconds_input", default=0.0, min=0.0, max=1000.0, step=0.01, optional=True,
+                    tooltip="Optional linked override for duration_seconds.",
+                ),
                 io.String.Input(
                     "timeline_data", default="",
                     tooltip="JSON state of the timeline editor (auto-managed; do not edit by hand).",
+                ),
+                io.String.Input(
+                    "timeline_data_input", default="", optional=True,
+                    tooltip="Optional linked override for timeline_data.",
                 ),
                 io.Boolean.Input(
                     "use_custom_audio", default=False, optional=True,
@@ -495,8 +539,16 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Auto-populated from the timeline editor.",
                 ),
                 io.String.Input(
+                    "local_prompts_input", multiline=True, default="", optional=True,
+                    tooltip="Optional linked override for local_prompts.",
+                ),
+                io.String.Input(
                     "segment_lengths", default="",
                     tooltip="Auto-populated from the timeline editor (pixel-space frame counts).",
+                ),
+                io.String.Input(
+                    "segment_lengths_input", default="", optional=True,
+                    tooltip="Optional linked override for segment_lengths.",
                 ),
                 io.Float.Input(
                     "epsilon", default=0.001, min=0.0001, max=0.99, step=0.0001,
@@ -506,6 +558,10 @@ class GAPDirector(io.ComfyNode):
                     "frame_rate", default=24, min=1, max=240, step=1, optional=True,
                     tooltip="Frames per second — only affects how time is displayed in the timeline editor when time_units is set to 'seconds'.",
                 ),
+                io.Float.Input(
+                    "frame_rate_input", default=0.0, min=0.0, max=240.0, step=1, optional=True,
+                    tooltip="Optional linked override for frame_rate.",
+                ),
                 io.Combo.Input(
                     "display_mode", options=["frames", "seconds"], default="seconds", optional=True,
                     tooltip="Display the ruler, segment ranges, length input, and total in frames or seconds. Internal storage is always pixel-space frames.",
@@ -514,13 +570,25 @@ class GAPDirector(io.ComfyNode):
                     "guide_strength", default="",
                     tooltip="Auto-populated from the timeline editor (comma-separated guide strengths for image segments).",
                 ),
+                io.String.Input(
+                    "guide_strength_input", default="", optional=True,
+                    tooltip="Optional linked override for guide_strength.",
+                ),
                 io.Int.Input(
                     "custom_width", default=0, min=0, max=8192, step=1, optional=True,
                     tooltip="Target output width for all image segments. Set to 0 to use the original image width.",
                 ),
                 io.Int.Input(
+                    "custom_width_input", default=0, min=0, max=8192, step=1, optional=True,
+                    tooltip="Optional linked override for custom_width.",
+                ),
+                io.Int.Input(
                     "custom_height", default=0, min=0, max=8192, step=1, optional=True,
                     tooltip="Target output height for all image segments. Set to 0 to use the original image height.",
+                ),
+                io.Int.Input(
+                    "custom_height_input", default=0, min=0, max=8192, step=1, optional=True,
+                    tooltip="Optional linked override for custom_height.",
                 ),
                 io.Combo.Input(
                     "resize_method",
@@ -555,7 +623,38 @@ class GAPDirector(io.ComfyNode):
                 frame_rate=24, display_mode="seconds",
                 custom_width=768, custom_height=512, resize_method="maintain aspect ratio",
                 divisible_by=32, img_compression=0, audio_vae=None, optional_latent=None,
-                use_custom_audio=False) -> io.NodeOutput:
+            use_custom_audio=False, global_prompt_input=None, duration_frames_input=None,
+            duration_seconds_input=None, timeline_data_input=None, local_prompts_input=None,
+            segment_lengths_input=None, frame_rate_input=None, guide_strength_input=None,
+            custom_width_input=None, custom_height_input=None) -> io.NodeOutput:
+
+        global_prompt = _active_string(global_prompt, global_prompt_input)
+        duration_frames = max(1, _active_int(duration_frames, duration_frames_input))
+        duration_seconds = max(0.1, _active_float(duration_seconds, duration_seconds_input))
+        timeline_data = _active_string(timeline_data, timeline_data_input)
+        local_prompts = _active_string(local_prompts, local_prompts_input)
+        segment_lengths = _active_string(segment_lengths, segment_lengths_input)
+        frame_rate = max(1.0, _active_float(frame_rate, frame_rate_input))
+        guide_strength = _active_string(guide_strength, guide_strength_input)
+        custom_width = max(0, _active_int(custom_width, custom_width_input))
+        custom_height = max(0, _active_int(custom_height, custom_height_input))
+        effective_timeline_segments = 0
+        try:
+            effective_timeline_segments = len(json.loads(timeline_data or "{}").get("segments", []))
+        except Exception:
+            effective_timeline_segments = 0
+
+        log.info(
+            "[SmartTimeline] GAPDirector start | duration_frames=%d | duration_seconds=%.2f | frame_rate=%.2f | size=%dx%d | timeline_segments=%d | global_prompt_chars=%d | local_prompts_chars=%d",
+            duration_frames,
+            duration_seconds,
+            frame_rate,
+            custom_width,
+            custom_height,
+            effective_timeline_segments,
+            len(global_prompt),
+            len(local_prompts),
+        )
 
         # --- Build guide_data from image segments FIRST (to derive output dimensions) ---
         guide_data = {"images": [], "insert_frames": [], "strengths": [], "frame_rate": frame_rate}

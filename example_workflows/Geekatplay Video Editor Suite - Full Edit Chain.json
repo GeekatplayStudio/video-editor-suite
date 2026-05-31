@@ -1,8 +1,8 @@
 ﻿{
   "id": "6b8b362b-f957-4d48-9d50-7573305db59f",
   "revision": 0,
-  "last_node_id": 7,
-  "last_link_id": 10,
+  "last_node_id": 9,
+  "last_link_id": 14,
   "nodes": [
     {
       "id": 1,
@@ -12,18 +12,18 @@
         60
       ],
       "size": [
-        390,
-        180
+        460,
+        240
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "Geekatplay Full Edit Chain",
+      "title": "Geekatplay Full Edit Chain - No Timeline",
       "properties": {},
       "widgets_values": [
-          "1. Load two source clips with GAPLoadVideoUI.\n2. Blend them with GAPTransitionComposer.\n3. Use GAPClipEditor to trim, retime, or loop the combined sequence.\n4. Add titles or freeze inserts with GAPMotionTextFX.\n5. Export the final result with GAPVideoExporter.\n6. This is an editorial workflow only: text entered in GAPMotionTextFX is burned in as an overlay on the existing frames and does not drive text-to-video generation.\n7. No extra checkpoints, VAEs, or text encoders are required for this workflow. Put source videos in ComfyUI/input or upload them directly in GAPLoadVideoUI. Use the bundled LTX Director workflows when you want prompt-driven generation."
+        "1. Load two source clips with GAPLoadVideoUI.\n2. Blend them with GAPTransitionComposer.\n3. Use GAPClipEditor to trim, retime, or loop the combined sequence.\n4. Optional: upload a music bed in GAPLoadAudioUI, use its preview trim UI to set the source range, then mix it with GAPAudioBedMixer.\n5. Add titles or freeze inserts with GAPMotionTextFX.\n6. Export the final result with GAPVideoExporter.\n7. There is no timeline node in this workflow. This file is editorial only.\n8. Text entered in GAPMotionTextFX is burned in as an overlay on the existing frames and does not drive text-to-video generation.\n9. No extra checkpoints, VAEs, or text encoders are required for this workflow. Put source videos or music in ComfyUI/input or upload them directly in the loader nodes.\n10. If you want a timeline workflow, open Geekatplay Video Editor Suite - Smart Timeline Planner.json or Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json instead."
       ],
       "color": "#223",
       "bgcolor": "#335"
@@ -283,7 +283,7 @@
           "name": "audio",
           "type": "AUDIO",
           "links": [
-            8
+            12
           ]
         },
         {
@@ -294,7 +294,9 @@
         {
           "name": "frame_count",
           "type": "INT",
-          "links": null
+          "links": [
+            11
+          ]
         }
       ],
       "properties": {
@@ -319,6 +321,165 @@
       "bgcolor": "#000"
     },
     {
+      "id": 8,
+      "type": "GAPLoadAudioUI",
+      "pos": [
+        1490,
+        100
+      ],
+      "size": [
+        390,
+        378
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio_input",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "start_time_input",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "end_time_input",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "duration_input",
+          "type": "FLOAT",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            13
+          ]
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPLoadAudioUI"
+      },
+      "widgets_values": [
+        "none",
+        0,
+        0,
+        0,
+        null,
+        null,
+        ""
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 9,
+      "type": "GAPAudioBedMixer",
+      "pos": [
+        1910,
+        100
+      ],
+      "size": [
+        330,
+        220
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "frame_rate",
+          "type": "INT",
+          "link": null
+        },
+        {
+          "name": "frame_count",
+          "type": "INT",
+          "link": 11
+        },
+        {
+          "name": "music_start_frame",
+          "type": "INT",
+          "link": null
+        },
+        {
+          "name": "music_end_frame",
+          "type": "INT",
+          "link": null
+        },
+        {
+          "name": "base_audio_gain",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "music_gain",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "playback_mode",
+          "type": "COMBO",
+          "link": null
+        },
+        {
+          "name": "base_audio",
+          "type": "AUDIO",
+          "link": 12
+        },
+        {
+          "name": "music_audio",
+          "type": "AUDIO",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            14
+          ]
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPAudioBedMixer"
+      },
+      "widgets_values": [
+        24,
+        1,
+        0,
+        0,
+        1,
+        0.35,
+        "trim"
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
       "id": 6,
       "type": "GAPMotionTextFX",
       "pos": [
@@ -330,7 +491,7 @@
         560
       ],
       "flags": {},
-      "order": 5,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -341,7 +502,7 @@
         {
           "name": "audio",
           "type": "AUDIO",
-          "link": 8
+          "link": 14
         }
       ],
       "outputs": [
@@ -411,7 +572,7 @@
         310
       ],
       "flags": {},
-      "order": 6,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -517,14 +678,6 @@
       "IMAGE"
     ],
     [
-      8,
-      5,
-      1,
-      6,
-      1,
-      "AUDIO"
-    ],
-    [
       9,
       6,
       0,
@@ -537,6 +690,38 @@
       6,
       1,
       7,
+      1,
+      "AUDIO"
+    ],
+    [
+      11,
+      5,
+      3,
+      9,
+      1,
+      "INT"
+    ],
+    [
+      12,
+      5,
+      1,
+      9,
+      7,
+      "AUDIO"
+    ],
+    [
+      13,
+      8,
+      0,
+      9,
+      8,
+      "AUDIO"
+    ],
+    [
+      14,
+      9,
+      0,
+      6,
       1,
       "AUDIO"
     ]

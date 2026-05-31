@@ -1,0 +1,899 @@
+{
+  "id": "ba9da993-55c2-448e-b765-97a27907f245",
+  "revision": 0,
+  "last_node_id": 52,
+  "last_link_id": 94,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        60,
+        40
+      ],
+      "size": [
+        560,
+        520
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Geekatplay Smart Timeline Director Debug - NO RENDER",
+      "properties": {},
+      "widgets_values": [
+        "Smart Timeline Director Debug - NO RENDER\n\nThis workflow never renders video. It only writes debug files so you can inspect the Director lane inputs.\n\nIt writes:\n- the full timeline plan JSON\n- router summary\n- contract selector summary\n- selected contract JSON\n- Director bridge summary\n- supervisor summary\n\nIf the selector says no contract found, change selection_mode or pick a Director-compatible t2v/i2v shot. If the bridge says director_ready=0, the selected shot belongs in a non-Director lane. If audio-related handoff looks wrong, recheck the planner Music Bed Upload Music and trim settings plus the selected shot's Speech Audio fields before rerunning. Open the separate Director Render workflow when you want actual video output."
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 2,
+      "type": "GAPSmartTimelinePlanner",
+      "pos": [
+        540,
+        60
+      ],
+      "size": [
+        1240,
+        1180
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "timeline_json_input",
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "timeline_plan",
+          "type": "STRING",
+          "links": [
+            1,
+            94
+          ]
+        },
+        {
+          "name": "director_timeline_data",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_prompts",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_lengths",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_strength",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelinePlanner"
+      },
+      "widgets_values": [
+        "{\n  \"defaults\": {\n    \"width\": 768,\n    \"height\": 512,\n    \"duration_seconds\": 2.0,\n    \"guide_strength\": 0.85\n  },\n  \"segments\": [\n    {\n      \"mode\": \"t2v\",\n      \"prompt\": \"wide establishing shot of a rainy neon street\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"mode\": \"i2v\",\n      \"prompt\": \"camera pushes into the storefront\",\n      \"image\": \"reference_storefront.png\",\n      \"duration_seconds\": 2.0,\n      \"guide_strength\": 0.9\n    },\n    {\n      \"mode\": \"v2v\",\n      \"prompt\": \"keep the dancer silhouette and amplify stage lighting\",\n      \"video\": \"guide_dancer.mp4\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"mode\": \"fflf\",\n      \"prompt\": \"sunrise over the canyon\",\n      \"first_frame\": \"canyon_start.png\",\n      \"last_frame\": \"canyon_end.png\",\n      \"duration_seconds\": 2.0\n    }\n  ]\n}",
+        24,
+        768,
+        512,
+        2,
+        false
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 5,
+      "type": "GAPSmartTimelineRouter",
+      "pos": [
+        620,
+        1290
+      ],
+      "size": [
+        420,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "timeline_plan_input",
+          "type": "STRING",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "timeline_plan",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "director_shots",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "guide_video_shots",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "first_last_frame_shots",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "render_queue",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "director_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "guide_video_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "first_last_frame_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": [
+            90
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineRouter"
+      },
+      "widgets_values": [
+        "{}"
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 6,
+      "type": "GAPSmartTimelineContractSelector",
+      "pos": [
+        1080,
+        1290
+      ],
+      "size": [
+        420,
+        420
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contracts_json_input",
+          "type": "STRING",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": [
+            5,
+            93
+          ]
+        },
+        {
+          "name": "timeline_data",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_prompts",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_lengths",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_strength",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "workflow_handoff",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "recommended_workflows",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "mode",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "entrypoint",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "matched_index",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "assembly_slot",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "found",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": [
+            91
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineContractSelector"
+      },
+      "widgets_values": [
+        "[]",
+        "array index",
+        1,
+        0
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 7,
+      "type": "GAPSmartTimelineDirectorBridge",
+      "pos": [
+        1540,
+        1290
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contract_json_input",
+          "type": "STRING",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "global_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "duration_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "timeline_data",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_prompts",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_lengths",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_strength",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "custom_width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "custom_height",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "negative_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "director_ready",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": [
+            92
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineDirectorBridge"
+      },
+      "widgets_values": [
+        "{}",
+        ""
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 3,
+      "type": "GAPSmartTimelineSupervisor",
+      "pos": [
+        2000,
+        1290
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "timeline_plan_input",
+          "type": "STRING",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "timeline_plan",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": [
+            18
+          ]
+        },
+        {
+          "name": "missing_image_slots",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "missing_audio_slots",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "next_missing_slot",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "ready_to_assemble",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "image_completion_ratio",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineSupervisor"
+      },
+      "widgets_values": [
+        "{}"
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 14,
+      "type": "GAPTextExporter",
+      "pos": [
+        2480,
+        1290
+      ],
+      "size": [
+        360,
+        160
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "relative_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPTextExporter"
+      },
+      "widgets_values": [
+        "",
+        "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_planner_summary",
+        "txt"
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 48,
+      "type": "GAPTextExporter",
+      "pos": [
+        2480,
+        1490
+      ],
+      "size": [
+        360,
+        160
+      ],
+      "flags": {},
+      "order": 34,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 90
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "relative_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPTextExporter"
+      },
+      "widgets_values": [
+        "",
+        "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_router_summary",
+        "txt"
+      ],
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Export Router Summary"
+    },
+    {
+      "id": 49,
+      "type": "GAPTextExporter",
+      "pos": [
+        2480,
+        1690
+      ],
+      "size": [
+        360,
+        160
+      ],
+      "flags": {},
+      "order": 35,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 91
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "relative_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPTextExporter"
+      },
+      "widgets_values": [
+        "",
+        "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_contract_selector_summary",
+        "txt"
+      ],
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Export Selector Summary"
+    },
+    {
+      "id": 50,
+      "type": "GAPTextExporter",
+      "pos": [
+        2480,
+        1890
+      ],
+      "size": [
+        360,
+        160
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 92
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "relative_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPTextExporter"
+      },
+      "widgets_values": [
+        "",
+        "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_director_bridge_summary",
+        "txt"
+      ],
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Export Bridge Summary"
+    },
+    {
+      "id": 51,
+      "type": "GAPTextExporter",
+      "pos": [
+        2480,
+        2090
+      ],
+      "size": [
+        360,
+        160
+      ],
+      "flags": {},
+      "order": 37,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 93
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "relative_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPTextExporter"
+      },
+      "widgets_values": [
+        "",
+        "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_selected_contract",
+        "json"
+      ],
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Export Selected Contract JSON"
+    },
+    {
+      "id": 52,
+      "type": "GAPTextExporter",
+      "pos": [
+        2480,
+        2290
+      ],
+      "size": [
+        360,
+        160
+      ],
+      "flags": {},
+      "order": 38,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 94
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "relative_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPTextExporter"
+      },
+      "widgets_values": [
+        "",
+        "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_plan",
+        "json"
+      ],
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Export Timeline Plan JSON"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      5,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      5,
+      1,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      6,
+      0,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      18,
+      3,
+      1,
+      14,
+      0,
+      "STRING"
+    ],
+    [
+      90,
+      5,
+      8,
+      48,
+      0,
+      "STRING"
+    ],
+    [
+      91,
+      6,
+      18,
+      49,
+      0,
+      "STRING"
+    ],
+    [
+      92,
+      7,
+      14,
+      50,
+      0,
+      "STRING"
+    ],
+    [
+      93,
+      6,
+      0,
+      51,
+      0,
+      "STRING"
+    ],
+    [
+      94,
+      2,
+      0,
+      52,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9085173501577287,
+      "offset": [
+        68.07216575611864,
+        31.377901945706032
+      ]
+    }
+  },
+  "version": 0.4
+}

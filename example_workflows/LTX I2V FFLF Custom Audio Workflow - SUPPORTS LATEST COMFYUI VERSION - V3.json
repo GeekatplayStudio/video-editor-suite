@@ -173,10 +173,10 @@
         "cnr_id": "comfyui-geekatplay-video-editor-suite",
         "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
         "Node name for S&R": "GAPSequencer",
-        "num_images": 0,
+        "num_images": 2,
         "insert_frame_1": 0,
         "strength_1": 1,
-        "insert_frame_2": 0,
+        "insert_frame_2": -1,
         "strength_2": 1,
         "insert_frame_3": 0,
         "strength_3": 1,
@@ -430,13 +430,13 @@
         "insert_percent_50": 0
       },
       "widgets_values": [
-        0,
+        2,
         "frames",
         24,
         0,
         0,
         1,
-        0,
+        -1,
         0,
         1,
         0,
@@ -1173,7 +1173,28 @@
       "flags": {},
       "order": 3,
       "mode": 0,
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "audio_input",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "start_time_input",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "end_time_input",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "duration_input",
+          "type": "FLOAT",
+          "link": null
+        }
+      ],
       "outputs": [
         {
           "name": "audio",
@@ -1195,10 +1216,10 @@
         "Node name for S&R": "GAPLoadAudioUI"
       },
       "widgets_values": [
-        "audio.wav",
+        "none",
         0,
-        25,
-        25,
+        0,
+        0,
         null,
         null,
         ""
@@ -3324,10 +3345,10 @@
               "cnr_id": "comfyui-geekatplay-video-editor-suite",
               "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
               "Node name for S&R": "GAPSequencer",
-              "num_images": 0,
+              "num_images": 2,
               "insert_frame_1": 0,
               "strength_1": 1,
-              "insert_frame_2": 0,
+              "insert_frame_2": -1,
               "strength_2": 1,
               "insert_frame_3": 0,
               "strength_3": 1,
@@ -5198,7 +5219,7 @@
               "Node name for S&R": "PrimitiveBoolean"
             },
             "widgets_values": [
-              false
+              true
             ],
             "color": "#222",
             "bgcolor": "#000"
@@ -7327,7 +7348,7 @@
               "Node name for S&R": "PrimitiveBoolean"
             },
             "widgets_values": [
-              false
+              true
             ],
             "color": "#222",
             "bgcolor": "#000"

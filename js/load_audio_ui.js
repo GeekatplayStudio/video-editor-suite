@@ -7,6 +7,7 @@ app.registerExtension({
         if (nodeData.name === "GAPLoadAudioUI") {
             const onNodeCreated = nodeType.prototype.onNodeCreated;
             const onDrawBackground = nodeType.prototype.onDrawBackground;
+            const onRemoved = nodeType.prototype.onRemoved;
             
             // --- V1 LiteGraph Image Preview Hider ---
             nodeType.prototype.onDrawBackground = function (ctx) {
@@ -257,6 +258,8 @@ app.registerExtension({
                     const startWidget = node.widgets && node.widgets.find(w => w.name === "start_time");
                     const endWidget = node.widgets && node.widgets.find(w => w.name === "end_time");
                     const durationWidget = node.widgets && node.widgets.find(w => w.name === "duration");
+                    node._linkedAudioPath = "";
+                    node._linkedAudioPoll = null;
                     
                     let duration = 0;
                     let dragging = null;
@@ -300,13 +303,52 @@ app.registerExtension({
                         };
                     }
                     
-                    if (audioWidget) {
-                        const updateAudio = () => {
-                            if (!audioWidget.value || audioWidget.value === "none") {
-                                playerTitle.textContent = "No audio selected";
+                    const getLinkedInputValue = (slotName) => {
+                        const inputIndex = node.inputs ? node.inputs.findIndex((input) => input.name === slotName && input.link) : -1;
+                        if (inputIndex === -1) return "";
+
+                        try {
+                            if (typeof node.getInputData === "function") {
+                                const linkedValue = node.getInputData(inputIndex);
+                                if (typeof linkedValue === "string" && linkedValue.trim()) {
+                                    return linkedValue.trim();
+                                }
+                            }
+                        } catch (error) {
+                        }
+
+                        const inputSlot = node.inputs?.[inputIndex];
+                        const link = inputSlot?.link != null ? app.graph?.links?.[inputSlot.link] : null;
+                        if (!link) return "";
+                        const sourceNode = app.graph?.getNodeById?.(link.origin_id);
+                        if (!sourceNode?.widgets) return "";
+                        const sourceWidget = sourceNode.widgets.find((widget) => {
+                            if (typeof widget?.value !== "string") return false;
+                            return ["value", "text", "string", "audio_input", "speech_audio_path"].includes(String(widget.name || "").toLowerCase())
+                                || widget.type === "STRING";
+                        });
+                        return typeof sourceWidget?.value === "string" ? sourceWidget.value.trim() : "";
+                    };
+
+                    const getResolvedAudioSource = () => {
+                        const linkedAudio = getLinkedInputValue("audio_input");
+                        if (linkedAudio) {
+                            return { path: linkedAudio, linked: true };
+                        }
+                        const widgetAudio = typeof audioWidget?.value === "string" ? audioWidget.value.trim() : "";
+                        return { path: widgetAudio, linked: false };
+                    };
+
+                    const updateAudio = (resolvedSource = getResolvedAudioSource()) => {
+                            if (!resolvedSource.path || resolvedSource.path === "none") {
+                                playerTitle.textContent = node.inputs?.find((input) => input.name === "audio_input" && input.link)
+                                    ? "Waiting for linked audio"
+                                    : "No audio selected";
+                                audioEl.removeAttribute("src");
+                                audioEl.load();
                                 return;
                             }
-                            let filename = audioWidget.value;
+                            let filename = resolvedSource.path;
                             let subfolder = "";
                             if (filename.includes("/") || filename.includes("\\")) {
                                 const sep = filename.includes("/") ? "/" : "\\";
@@ -314,17 +356,32 @@ app.registerExtension({
                                 filename = parts.pop();
                                 subfolder = parts.join("/");
                             }
-                            playerTitle.textContent = filename;
+                            playerTitle.textContent = resolvedSource.linked ? `Linked: ${filename}` : filename;
                             audioEl.src = api.apiURL(`/view?filename=${encodeURIComponent(filename)}&type=input&subfolder=${encodeURIComponent(subfolder)}`);
                         };
+
+                        const refreshActiveAudio = () => {
+                            const resolvedSource = getResolvedAudioSource();
+                            if (resolvedSource.path === node._linkedAudioPath) {
+                                return;
+                            }
+                            const hadPreviousSource = Boolean(node._linkedAudioPath);
+                            node._linkedAudioPath = resolvedSource.path;
+                            if (!node._initializing && (resolvedSource.path || hadPreviousSource)) {
+                                node._should_reset_trim = true;
+                            }
+                            updateAudio(resolvedSource);
+                        };
+
                         audioWidget.callback = function() {
                             // If user manually changes the dropdown, flag for trim reset
                             if (!node._initializing) {
                                 node._should_reset_trim = true;
                             }
-                            updateAudio();
+                            refreshActiveAudio();
                         };
-                        updateAudio();
+                        refreshActiveAudio();
+                        node._linkedAudioPoll = window.setInterval(refreshActiveAudio, 250);
                     }
 
                     container.ondragover = (e) => {
@@ -517,6 +574,17 @@ app.registerExtension({
                 }, 100);
                 return r;
             }
+
+            nodeType.prototype.onRemoved = function () {
+                if (this._linkedAudioPoll) {
+                    window.clearInterval(this._linkedAudioPoll);
+                    this._linkedAudioPoll = null;
+                }
+                if (onRemoved) {
+                    return onRemoved.apply(this, arguments);
+                }
+                return undefined;
+            };
         }
     }
 });

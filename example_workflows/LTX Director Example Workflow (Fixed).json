@@ -1377,6 +1377,56 @@
           "shape": 7,
           "type": "LATENT",
           "link": null
+        },
+        {
+          "name": "global_prompt_input",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "duration_frames_input",
+          "type": "INT",
+          "link": null
+        },
+        {
+          "name": "duration_seconds_input",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "timeline_data_input",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "local_prompts_input",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "segment_lengths_input",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "frame_rate_input",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "guide_strength_input",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "custom_width_input",
+          "type": "INT",
+          "link": null
+        },
+        {
+          "name": "custom_height_input",
+          "type": "INT",
+          "link": null
         }
       ],
       "outputs": [

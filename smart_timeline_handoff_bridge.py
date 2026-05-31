@@ -36,6 +36,10 @@ class GAPSmartTimelineHandoffBridge:
         "STRING",
         "INT",
         "STRING",
+        "STRING",
+        "FLOAT",
+        "FLOAT",
+        "INT",
     )
     RETURN_NAMES = (
         "contract_json",
@@ -58,6 +62,10 @@ class GAPSmartTimelineHandoffBridge:
         "entrypoint",
         "handoff_ready",
         "summary",
+        "speech_audio_path",
+        "speech_trim_start_seconds",
+        "speech_gain",
+        "lipsync_audio_ready",
     )
     FUNCTION = "build_handoff_inputs"
     CATEGORY = "Geekatplay Studio/Video Editor Suite"
@@ -129,6 +137,10 @@ class GAPSmartTimelineHandoffBridge:
         mode = str(contract.get("mode", ""))
         entrypoint = str(contract.get("entrypoint", ""))
         handoff_ready = int(mode in {"v2v", "fflf"} and bool(guide_video_path or first_frame_path or last_frame_path))
+        speech_audio_path = str(contract.get("speech_audio", workflow_handoff.get("speech_audio", "")) or "")
+        speech_trim_start = int(contract.get("speech_trim_start", workflow_handoff.get("speech_trim_start", 0)) or 0)
+        speech_gain = float(contract.get("speech_gain", workflow_handoff.get("speech_gain", 1.0)) or 1.0)
+        lipsync_audio_ready = int(bool(contract.get("lipsync_audio_ready", speech_audio_path)))
 
         summary = (
             f"Smart Timeline Handoff Bridge | segment_id={segment_id or '(none)'} | mode={mode or '(unknown)'} | "
@@ -136,6 +148,8 @@ class GAPSmartTimelineHandoffBridge:
         )
         if not handoff_ready:
             summary += " | selected contract is not a guide-video or first/last-frame handoff shot"
+        if speech_audio_path:
+            summary += " | speech audio available for audio-driven timing or LipSync GAP"
 
         return (
             self._dump_json(contract),
@@ -158,4 +172,8 @@ class GAPSmartTimelineHandoffBridge:
             entrypoint,
             handoff_ready,
             summary,
+            speech_audio_path,
+            float(speech_trim_start / frame_rate) if frame_rate > 0 else 0.0,
+            speech_gain,
+            lipsync_audio_ready,
         )

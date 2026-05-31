@@ -23,7 +23,7 @@
       "title": "LipSync GAP Bridge",
       "properties": {},
       "widgets_values": [
-        "# Geekatplay LipSync GAP Bridge\n\nUse this workflow after you already have a talking-head or face-visible source clip.\n\n**Required add-on**\n- Install `GeekatplayStudio/ComfyUI-LipSync-GAP` into `ComfyUI/custom_nodes`.\n- Run its `install.bat` so `ComfyUI/models/latentsync/latentsync_unet.pt`, the Whisper checkpoint, and `latentsync/weights/face_landmarker.task` are available.\n\n**How to use it**\n1. Load the source video in `GAPLoadVideoUI`.\n2. Load the target speech or narration in `GAPLoadAudioUI`.\n3. Select a standard SD 1.5 compatible checkpoint in `CheckpointLoaderSimple`; the workflow only uses its VAE output for the LipSync GAP loader.\n4. Tune `GapLipSyncModelLoader` precision and Whisper size if needed.\n5. Keep `frame_rate` aligned to the source clip and export with `GAPVideoExporter`.\n\nThis bridge stays separate from the LTX generation lanes on purpose. It is the post-generation stage when you need exact mouth motion rather than the lighter audio-driven LTX path."
+        "# Geekatplay LipSync GAP Bridge\n\nUse this workflow after you already have a talking-head or face-visible source clip.\n\n**Required add-on**\n- Install `GeekatplayStudio/ComfyUI-LipSync-GAP` into `ComfyUI/custom_nodes`.\n- Run its `install.bat` so `ComfyUI/models/latentsync/latentsync_unet.pt`, the Whisper checkpoint, and `latentsync/weights/face_landmarker.task` are available.\n\n**How to use it**\n1. Load the source video in `GAPLoadVideoUI`.\n2. Load the target speech or narration in `GAPLoadAudioUI`, or feed the planner handoff `speech_audio_path` into its `audio_input`.\n3. When you come from Smart Timeline handoff, wire `speech_trim_start_seconds` into `start_time_input` and `target_duration_seconds` into `duration_input` so the loader matches the full selected segment before you fine-tune trim.\n4. Trim the narration in `GAPLoadAudioUI` only if you want to lip-sync a subsection of the take.\n5. Select a standard SD 1.5 compatible checkpoint in `CheckpointLoaderSimple`; the workflow only uses its VAE output for the LipSync GAP loader.\n6. Tune `GapLipSyncModelLoader` precision and Whisper size if needed.\n7. Keep `frame_rate` aligned to the source clip and export with `GAPVideoExporter`.\n\nThis bridge stays separate from the LTX generation lanes on purpose. It is the post-generation stage when you need exact mouth motion rather than the lighter audio-driven LTX path."
       ],
       "color": "#323",
       "bgcolor": "#535"
@@ -195,7 +195,28 @@
       "flags": {},
       "order": 4,
       "mode": 0,
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "audio_input",
+          "type": "STRING",
+          "link": null
+        },
+        {
+          "name": "start_time_input",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "end_time_input",
+          "type": "FLOAT",
+          "link": null
+        },
+        {
+          "name": "duration_input",
+          "type": "FLOAT",
+          "link": null
+        }
+      ],
       "outputs": [
         {
           "name": "audio",
@@ -216,10 +237,10 @@
         "Node name for S&R": "GAPLoadAudioUI"
       },
       "widgets_values": [
-        "audio.wav",
+        "none",
         0,
-        25,
-        25,
+        0,
+        0,
         null,
         null,
         ""

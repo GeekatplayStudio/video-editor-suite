@@ -1,9 +1,26 @@
 import json
+import os
 
+import folder_paths
 import torch
 
 
 MAX_SMART_TIMELINE_SEGMENTS = 12
+
+
+def _resolve_summary_output_path(filename_prefix: str) -> tuple[str, str]:
+    full_output_folder, filename, counter, subfolder, _ = folder_paths.get_save_image_path(
+        filename_prefix,
+        folder_paths.get_output_directory(),
+        1,
+        1,
+    )
+    os.makedirs(full_output_folder, exist_ok=True)
+
+    output_filename = f"{filename}_{counter:05d}.txt"
+    output_path = os.path.join(full_output_folder, output_filename)
+    relative_path = os.path.join(subfolder, output_filename) if subfolder else output_filename
+    return output_path, relative_path.replace("\\", "/")
 
 
 class GAPSmartTimelineSupervisor:
@@ -34,6 +51,7 @@ class GAPSmartTimelineSupervisor:
         "image_completion_ratio",
     )
     FUNCTION = "inspect_timeline"
+    OUTPUT_NODE = True
     CATEGORY = "Geekatplay Studio/Video Editor Suite"
 
     @staticmethod
@@ -131,9 +149,26 @@ class GAPSmartTimelineSupervisor:
                 f"Audio is optional. Missing audio slots will assemble with silence: {', '.join(str(slot) for slot in missing_audio_slots)}"
             )
 
+        summary_lines.append(
+            "This supervisor run is planning-only. It validates the mixed timeline and writes a summary file, but it does not render segment video by itself."
+        )
+        summary_lines.append(
+            "Use GAPSmartTimelineDirectorBridge -> GAPDirector for director-compatible shots, or run the guide-video / first-last-frame downstream lane workflows and then feed the rendered segment clips back into GAPSmartTimelineAssembler."
+        )
+
+        summary_text = "\n".join(summary_lines)
+
+        try:
+            output_path, relative_path = _resolve_summary_output_path("Geekatplay/VideoEditorSuite/smart_timeline_supervisor")
+            with open(output_path, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(summary_text)
+            summary_text = f"{summary_text}\nSummary output: {relative_path}"
+        except Exception as exc:
+            summary_text = f"{summary_text}\nSummary output write failed: {exc}"
+
         return (
             active_plan,
-            "\n".join(summary_lines),
+            summary_text,
             ",".join(str(slot) for slot in missing_image_slots),
             ",".join(str(slot) for slot in missing_audio_slots),
             next_missing_slot,

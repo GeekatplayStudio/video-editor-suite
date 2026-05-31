@@ -290,10 +290,17 @@ class GAPSmartTimelineDirectorRender:
             timeline_text, timeline_payload, segments = self._parse_timeline_payload(timeline_data_input)
             derived_duration_frames = max(1, self._derive_duration_frames(segments))
 
-        duration_frames = max(1, self._coerce_int(duration_frames_input, derived_duration_frames))
-
-        raw_frame_rate = self._coerce_float(frame_rate_input, plan_render["frame_rate"] if using_full_plan else 0.0)
-        raw_duration_seconds = self._coerce_float(duration_seconds_input, plan_render["duration_seconds"] if using_full_plan else 0.0)
+        if using_full_plan:
+            # When the full planner manifest is Director-compatible, the planner values are the
+            # source of truth. Do not let the selected-shot bridge links collapse the render back
+            # to one segment's duration or prompt bundle.
+            duration_frames = max(1, int(plan_render["duration_frames"]))
+            raw_frame_rate = self._coerce_float(plan_render["frame_rate"], 0.0)
+            raw_duration_seconds = self._coerce_float(plan_render["duration_seconds"], 0.0)
+        else:
+            duration_frames = max(1, self._coerce_int(duration_frames_input, derived_duration_frames))
+            raw_frame_rate = self._coerce_float(frame_rate_input, 0.0)
+            raw_duration_seconds = self._coerce_float(duration_seconds_input, 0.0)
 
         if raw_frame_rate <= 0.0 and raw_duration_seconds > 0.0:
             raw_frame_rate = float(duration_frames / raw_duration_seconds)
@@ -303,13 +310,22 @@ class GAPSmartTimelineDirectorRender:
             raw_duration_seconds = float(duration_frames / frame_rate)
         duration_seconds = max(0.1, raw_duration_seconds)
 
-        global_prompt = str(global_prompt_input or (plan_render["global_prompt"] if using_full_plan else ""))
-        negative_prompt = str(negative_prompt_input or (plan_render["negative_prompt"] if using_full_plan else "")).strip()
-        local_prompts = str(local_prompts_input or "").strip() or (plan_render["local_prompts"] if using_full_plan else self._derive_local_prompts(segments))
-        segment_lengths = str(segment_lengths_input or "").strip() or (plan_render["segment_lengths"] if using_full_plan else self._derive_segment_lengths(segments))
-        guide_strength = str(guide_strength_input or (plan_render["guide_strength"] if using_full_plan else ""))
-        custom_width = max(0, self._coerce_int(custom_width_input, plan_render["custom_width"] if using_full_plan else 0))
-        custom_height = max(0, self._coerce_int(custom_height_input, plan_render["custom_height"] if using_full_plan else 0))
+        if using_full_plan:
+            global_prompt = str(plan_render["global_prompt"] or "")
+            negative_prompt = str(plan_render["negative_prompt"] or "").strip()
+            local_prompts = str(plan_render["local_prompts"] or "").strip() or self._derive_local_prompts(segments)
+            segment_lengths = str(plan_render["segment_lengths"] or "").strip() or self._derive_segment_lengths(segments)
+            guide_strength = str(plan_render["guide_strength"] or "")
+            custom_width = max(0, int(plan_render["custom_width"] or 0))
+            custom_height = max(0, int(plan_render["custom_height"] or 0))
+        else:
+            global_prompt = str(global_prompt_input or "")
+            negative_prompt = str(negative_prompt_input or "").strip()
+            local_prompts = str(local_prompts_input or "").strip() or self._derive_local_prompts(segments)
+            segment_lengths = str(segment_lengths_input or "").strip() or self._derive_segment_lengths(segments)
+            guide_strength = str(guide_strength_input or "")
+            custom_width = max(0, self._coerce_int(custom_width_input, 0))
+            custom_height = max(0, self._coerce_int(custom_height_input, 0))
         has_audio_segments = self._has_audio_segments(timeline_payload)
         effective_use_custom_audio = bool(use_custom_audio or (audio_vae is not None and has_audio_segments))
 

@@ -871,6 +871,12 @@ function buildPlannerJson(state) {
     };
 
     const segments = orderedSegments.map((segment) => {
+        const negativePrompt = String(segment.negative_prompt || "").trim();
+        const speechAudio = String(segment.speech_audio || "").trim();
+        const imagePath = String(segment.image || "").trim();
+        const videoPath = String(segment.video || "").trim();
+        const firstFramePath = String(segment.first_frame || "").trim();
+        const lastFramePath = String(segment.last_frame || "").trim();
         const output = {
             id: segment.id,
             mode: segment.mode,
@@ -879,12 +885,12 @@ function buildPlannerJson(state) {
             duration_seconds: Number(framesToSeconds(segment.length, state.frame_rate).toFixed(3)),
         };
 
-        if (segment.negative_prompt.trim()) output.negative_prompt = segment.negative_prompt.trim();
+        if (negativePrompt) output.negative_prompt = negativePrompt;
         if (segment.seed !== "") {
             const seedValue = Number(segment.seed);
             if (Number.isFinite(seedValue)) output.seed = seedValue;
         }
-        if (segment.speech_audio.trim()) output.speech_audio = segment.speech_audio.trim();
+        if (speechAudio) output.speech_audio = speechAudio;
         if (segment.speech_trim_start > 0) {
             output.speech_trim_start_seconds = Number(framesToSeconds(segment.speech_trim_start, state.frame_rate).toFixed(3));
         }
@@ -892,15 +898,15 @@ function buildPlannerJson(state) {
             output.speech_gain = Number(segment.speech_gain.toFixed(2));
         }
         if (segment.mode === "i2v") {
-            if (segment.image.trim()) output.image = segment.image.trim();
+            if (imagePath) output.image = imagePath;
             if (Math.abs(segment.guide_strength - state.default_guide_strength) > 0.0001) {
                 output.guide_strength = Number(segment.guide_strength.toFixed(2));
             }
         }
-        if (segment.mode === "v2v" && segment.video.trim()) output.video = segment.video.trim();
+        if (segment.mode === "v2v" && videoPath) output.video = videoPath;
         if (segment.mode === "fflf") {
-            if (segment.first_frame.trim()) output.first_frame = segment.first_frame.trim();
-            if (segment.last_frame.trim()) output.last_frame = segment.last_frame.trim();
+            if (firstFramePath) output.first_frame = firstFramePath;
+            if (lastFramePath) output.last_frame = lastFramePath;
         }
         return output;
     });
@@ -1912,6 +1918,9 @@ class SmartTimelinePlannerEditor {
             last_frame: "",
             guide_strength: this.state.default_guide_strength,
             seed: "",
+            speech_audio: "",
+            speech_trim_start: 0,
+            speech_gain: 1.0,
         };
     }
 

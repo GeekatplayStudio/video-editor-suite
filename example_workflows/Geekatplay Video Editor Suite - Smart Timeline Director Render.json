@@ -1195,7 +1195,9 @@
                                                     },
                                          "link":  46
                                      }
-                                                         "links":  null
+                                 ],
+                      "outputs":  [
+                                      {
                                           "name":  "VIDEO",
                                           "type":  "VIDEO",
                                           "links":  [

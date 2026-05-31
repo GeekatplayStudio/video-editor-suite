@@ -2,7 +2,7 @@
     "id":  "ba9da993-55c2-448e-b765-97a27907f245",
     "revision":  0,
     "last_node_id":  47,
-    "last_link_id":  96,
+    "last_link_id":  98,
     "nodes":  [
                   {
                       "id":  1,
@@ -31,7 +31,7 @@
 
                                      },
                       "widgets_values":  [
-                                         "Smart Timeline Planner -\u003e Director Render\n\nSource of truth in this workflow:\n1. GAPSmartTimelinePlanner stores the mixed timeline and selected segment.\n2. GAPSmartTimelineRouter exposes only the Director-compatible contracts.\n3. GAPSmartTimelineContractSelector takes the first routed Director contract. The planner now promotes the selected Director-compatible shot to the front of that list.\n4. GAPSmartTimelineDirectorBridge turns that one selected contract into plain Director shot values.\n5. GAPSmartTimelineDirectorRender consumes those bridge-linked values directly and calls GAPDirector internally, so the confusing standalone Director prompt, timeline, duration, and size widgets are no longer on the canvas.\n\nPlanner audio reminder:\n- Use the planner node itself for Upload Music, inline music trimming, and per-shot Speech Audio controls.\n- This workflow renders only the selected Director-compatible visual shot; audio metadata stays available for downstream assembly or the separate LipSync bridge.\n\nImportant: this workflow renders one selected Director shot, not the full stitched smart timeline. Use Smart Timeline Director Debug.json when the render finishes too fast or you need to see why no Director contract was selected. Use Smart Timeline V2V Lane.json for guide-video shots."
+                                         "Smart Timeline Planner -\u003e Director Render\n\nSource of truth in this workflow:\n1. GAPSmartTimelinePlanner stores the mixed timeline and selected segment.\n2. GAPSmartTimelineRouter exposes only the Director-compatible contracts.\n3. GAPSmartTimelineContractSelector takes the first routed Director contract. The planner now promotes the selected Director-compatible shot to the front of that list.\n4. GAPSmartTimelineDirectorBridge turns that one selected contract into plain Director shot values.\n5. GAPSmartTimelineDirectorRender now also reads the full planner manifest. When every segment is Director-compatible (`t2v` / `i2v`), it renders the whole planner timeline with the full planned duration and timeline audio. If the plan includes `v2v` or `fflf`, it falls back to the selected Director-compatible shot.\n\nPlanner audio reminder:\n- Use the planner node itself for Upload Music, inline music trimming, and per-shot Speech Audio controls.\n- The final CreateVideo node now uses GAPSmartTimelineDirectorRender.combined_audio, so the saved render keeps planner music when the Director path is active.\n\nImportant: mixed-mode plans with guide-video or first/last-frame shots still need their downstream lane renders plus Smart Timeline Assembler for the final stitched timeline. Use Smart Timeline Director Debug.json when the render finishes too fast or you need to see why no Director contract was selected. Use Smart Timeline V2V Lane.json for guide-video shots."
                                      ],
                       "color":  "#223",
                       "bgcolor":  "#335"
@@ -64,7 +64,8 @@
                                           "name":  "timeline_plan",
                                           "type":  "STRING",
                                           "links":  [
-                                                        1
+                                                        1,
+                                                        97
                                                     ]
                                       },
                                       {
@@ -1184,7 +1185,7 @@
                                          "name":  "audio",
                                          "shape":  7,
                                          "type":  "AUDIO",
-                                         "link":  27
+                                         "link":  98
                                      },
                                      {
                                          "name":  "fps",
@@ -1194,9 +1195,7 @@
                                                     },
                                          "link":  46
                                      }
-                                 ],
-                      "outputs":  [
-                                      {
+                                                         "links":  null
                                           "name":  "VIDEO",
                                           "type":  "VIDEO",
                                           "links":  [
@@ -1425,6 +1424,11 @@
                                          "link":  null
                                      },
                                      {
+                                         "name":  "timeline_plan_input",
+                                         "type":  "STRING",
+                                         "link":  97
+                                     },
+                                     {
                                          "name":  "global_prompt_input",
                                          "type":  "STRING",
                                          "link":  80
@@ -1532,7 +1536,9 @@
                                       {
                                           "name":  "combined_audio",
                                           "type":  "AUDIO",
-                                          "links":  null
+                                          "links":  [
+                                                        98
+                                                    ]
                                       },
                                       {
                                           "name":  "negative",
@@ -2396,6 +2402,14 @@
                       "STRING"
                   ],
                   [
+                      97,
+                      2,
+                      0,
+                      32,
+                      4,
+                      "STRING"
+                  ],
+                  [
                       2,
                       5,
                       0,
@@ -2572,9 +2586,9 @@
                       "IMAGE"
                   ],
                   [
-                      27,
-                      26,
-                      0,
+                      98,
+                      32,
+                      6,
                       27,
                       1,
                       "AUDIO"

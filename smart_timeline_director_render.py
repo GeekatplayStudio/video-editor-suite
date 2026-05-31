@@ -1,10 +1,17 @@
 import json
 import logging
+import os
 
 from .ltx_director import GAPDirector
 
 
 log = logging.getLogger(__name__)
+
+
+def _looks_like_data_uri(value):
+    if not isinstance(value, str):
+        return False
+    return value.startswith("data:") or value.startswith("/view?")
 
 
 class GAPSmartTimelineDirectorRender:
@@ -26,6 +33,7 @@ class GAPSmartTimelineDirectorRender:
             "optional": {
                 "audio_vae": ("VAE",),
                 "optional_latent": ("LATENT",),
+                "timeline_plan_input": ("STRING", {"forceInput": True}),
                 "global_prompt_input": ("STRING", {"forceInput": True}),
                 "negative_prompt_input": ("STRING", {"forceInput": True}),
                 "duration_frames_input": ("INT", {"forceInput": True}),
@@ -86,6 +94,126 @@ class GAPSmartTimelineDirectorRender:
         return timeline_text, payload, segments
 
     @classmethod
+    def _parse_timeline_plan(cls, timeline_plan_input):
+        plan_text = str(timeline_plan_input or "").strip()
+        if not plan_text:
+            return "", None
+
+        try:
+            payload = json.loads(plan_text)
+        except Exception as exc:
+            raise ValueError(f"Smart Timeline Director Render: invalid timeline_plan_input JSON - {exc}") from exc
+
+        if isinstance(payload, list):
+            payload = {"segments": payload}
+        if not isinstance(payload, dict):
+            raise ValueError("Smart Timeline Director Render: timeline_plan_input must be a JSON object.")
+
+        return plan_text, payload
+
+    @staticmethod
+    def _build_director_segment(segment):
+        mode = str(segment.get("mode", "") or "").strip().lower()
+        director_type = str(segment.get("director_type", "image" if mode == "i2v" else "text") or "text").strip().lower()
+        director_segment = {
+            "id": str(segment.get("id", "") or "segment"),
+            "start": max(0, int(segment.get("start", 0) or 0)),
+            "length": max(1, int(segment.get("length", segment.get("duration_frames", 1)) or 1)),
+            "prompt": str(segment.get("prompt", "") or ""),
+            "type": director_type,
+        }
+
+        if director_type == "image":
+            image_path = str(segment.get("image", "") or "").strip()
+            if image_path:
+                if _looks_like_data_uri(image_path):
+                    director_segment["imageB64"] = image_path
+                else:
+                    director_segment["imageFile"] = image_path
+
+        return director_segment
+
+    @staticmethod
+    def _build_audio_segment(track):
+        payload = {
+            "id": str(track.get("id", "") or "audio"),
+            "kind": str(track.get("kind", "music") or "music"),
+            "start": max(0, int(track.get("start", 0) or 0)),
+            "length": max(1, int(track.get("length", 1) or 1)),
+            "trimStart": max(0, int(track.get("trim_start", track.get("trimStart", 0)) or 0)),
+            "gain": float(track.get("gain", 1.0) or 1.0),
+        }
+
+        label = str(track.get("label", "") or "").strip()
+        if label:
+            payload["label"] = label
+
+        segment_id = str(track.get("segment_id", track.get("segmentId", "")) or "").strip()
+        if segment_id:
+            payload["segmentId"] = segment_id
+
+        asset = str(track.get("audio", track.get("asset", "")) or "").strip()
+        if asset:
+            if _looks_like_data_uri(asset):
+                payload["audioB64"] = asset
+            else:
+                payload["audioFile"] = asset
+                payload["fileName"] = os.path.basename(asset)
+
+        return payload
+
+    @classmethod
+    def _director_payload_from_plan(cls, timeline_plan_payload):
+        if not isinstance(timeline_plan_payload, dict):
+            return None
+        if not bool(timeline_plan_payload.get("director_export_ready", False)):
+            return None
+        if timeline_plan_payload.get("blocking_issues"):
+            return None
+
+        plan_segments = timeline_plan_payload.get("segments", [])
+        if not isinstance(plan_segments, list) or not plan_segments:
+            return None
+
+        director_segments = []
+        image_guide_strengths = []
+        for segment in plan_segments:
+            if not isinstance(segment, dict):
+                return None
+            mode = str(segment.get("mode", "") or "").strip().lower()
+            if mode not in {"t2v", "i2v"}:
+                return None
+            director_segments.append(cls._build_director_segment(segment))
+            if mode == "i2v":
+                image_guide_strengths.append(f"{float(segment.get('guide_strength', 1.0) or 1.0):.2f}")
+
+        audio_tracks = timeline_plan_payload.get("audio_tracks", [])
+        if not isinstance(audio_tracks, list):
+            audio_tracks = []
+        audio_segments = [cls._build_audio_segment(track) for track in audio_tracks if isinstance(track, dict)]
+
+        defaults = timeline_plan_payload.get("defaults", {}) if isinstance(timeline_plan_payload.get("defaults"), dict) else {}
+        timeline_payload = {
+            "segments": director_segments,
+            "audioSegments": audio_segments,
+        }
+        return {
+            "timeline_text": json.dumps(timeline_payload, indent=2),
+            "timeline_payload": timeline_payload,
+            "segments": director_segments,
+            "duration_frames": max(1, int(timeline_plan_payload.get("duration_frames", cls._derive_duration_frames(director_segments)) or cls._derive_duration_frames(director_segments))),
+            "duration_seconds": float(timeline_plan_payload.get("duration_seconds", 0.0) or 0.0),
+            "frame_rate": float(timeline_plan_payload.get("frame_rate", 0.0) or 0.0),
+            "global_prompt": str(defaults.get("prompt", "") or ""),
+            "negative_prompt": str(defaults.get("negative_prompt", "") or "").strip(),
+            "local_prompts": " | ".join(str(segment.get("prompt", "") or "").strip() for segment in plan_segments if str(segment.get("prompt", "") or "").strip()),
+            "segment_lengths": ",".join(str(max(1, int(segment.get("length", 1) or 1))) for segment in plan_segments),
+            "guide_strength": ",".join(image_guide_strengths),
+            "custom_width": max(0, int(defaults.get("width", 0) or 0)),
+            "custom_height": max(0, int(defaults.get("height", 0) or 0)),
+        }
+
+    @classmethod
     def _derive_duration_frames(cls, segments):
         latest_end = 0
         for segment in segments:
@@ -136,6 +264,7 @@ class GAPSmartTimelineDirectorRender:
         img_compression,
         audio_vae=None,
         optional_latent=None,
+        timeline_plan_input=None,
         global_prompt_input=None,
         negative_prompt_input=None,
         duration_frames_input=None,
@@ -148,13 +277,23 @@ class GAPSmartTimelineDirectorRender:
         custom_width_input=None,
         custom_height_input=None,
     ):
-        timeline_text, timeline_payload, segments = self._parse_timeline_payload(timeline_data_input)
+        _plan_text, timeline_plan_payload = self._parse_timeline_plan(timeline_plan_input)
+        plan_render = self._director_payload_from_plan(timeline_plan_payload)
+        using_full_plan = plan_render is not None
 
-        derived_duration_frames = max(1, self._derive_duration_frames(segments))
+        if using_full_plan:
+            timeline_text = plan_render["timeline_text"]
+            timeline_payload = plan_render["timeline_payload"]
+            segments = plan_render["segments"]
+            derived_duration_frames = max(1, int(plan_render["duration_frames"]))
+        else:
+            timeline_text, timeline_payload, segments = self._parse_timeline_payload(timeline_data_input)
+            derived_duration_frames = max(1, self._derive_duration_frames(segments))
+
         duration_frames = max(1, self._coerce_int(duration_frames_input, derived_duration_frames))
 
-        raw_frame_rate = self._coerce_float(frame_rate_input, 0.0)
-        raw_duration_seconds = self._coerce_float(duration_seconds_input, 0.0)
+        raw_frame_rate = self._coerce_float(frame_rate_input, plan_render["frame_rate"] if using_full_plan else 0.0)
+        raw_duration_seconds = self._coerce_float(duration_seconds_input, plan_render["duration_seconds"] if using_full_plan else 0.0)
 
         if raw_frame_rate <= 0.0 and raw_duration_seconds > 0.0:
             raw_frame_rate = float(duration_frames / raw_duration_seconds)
@@ -164,20 +303,21 @@ class GAPSmartTimelineDirectorRender:
             raw_duration_seconds = float(duration_frames / frame_rate)
         duration_seconds = max(0.1, raw_duration_seconds)
 
-        global_prompt = str(global_prompt_input or "")
-        negative_prompt = str(negative_prompt_input or "").strip()
-        local_prompts = str(local_prompts_input or "").strip() or self._derive_local_prompts(segments)
-        segment_lengths = str(segment_lengths_input or "").strip() or self._derive_segment_lengths(segments)
-        guide_strength = str(guide_strength_input or "")
-        custom_width = max(0, self._coerce_int(custom_width_input, 0))
-        custom_height = max(0, self._coerce_int(custom_height_input, 0))
+        global_prompt = str(global_prompt_input or (plan_render["global_prompt"] if using_full_plan else ""))
+        negative_prompt = str(negative_prompt_input or (plan_render["negative_prompt"] if using_full_plan else "")).strip()
+        local_prompts = str(local_prompts_input or "").strip() or (plan_render["local_prompts"] if using_full_plan else self._derive_local_prompts(segments))
+        segment_lengths = str(segment_lengths_input or "").strip() or (plan_render["segment_lengths"] if using_full_plan else self._derive_segment_lengths(segments))
+        guide_strength = str(guide_strength_input or (plan_render["guide_strength"] if using_full_plan else ""))
+        custom_width = max(0, self._coerce_int(custom_width_input, plan_render["custom_width"] if using_full_plan else 0))
+        custom_height = max(0, self._coerce_int(custom_height_input, plan_render["custom_height"] if using_full_plan else 0))
         has_audio_segments = self._has_audio_segments(timeline_payload)
         effective_use_custom_audio = bool(use_custom_audio or (audio_vae is not None and has_audio_segments))
 
         log.info(
-            "[SmartTimeline] GAPSmartTimelineDirectorRender | duration_frames=%d | duration_seconds=%.2f | "
+            "[SmartTimeline] GAPSmartTimelineDirectorRender | source=%s | duration_frames=%d | duration_seconds=%.2f | "
             "frame_rate=%.2f | size=%dx%d | timeline_segments=%d | timeline_audio_segments=%d | use_custom_audio=%s | "
             "local_prompts_chars=%d | negative_prompt_chars=%d",
+            "full_plan" if using_full_plan else "selected_contract",
             duration_frames,
             duration_seconds,
             frame_rate,

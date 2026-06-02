@@ -24,6 +24,7 @@ from .smart_timeline_contract_selector import GAPSmartTimelineContractSelector
 from .smart_timeline_router import GAPSmartTimelineRouter
 from .smart_timeline_supervisor import GAPSmartTimelineSupervisor
 from .smart_timeline_assembler import GAPSmartTimelineAssembler
+from .int_math import GAPIntAffine
 from comfy_api.latest import ComfyExtension, io
 from typing_extensions import override
 
@@ -65,6 +66,7 @@ NODE_CLASS_MAPPINGS = {
     "GAPSmartTimelineRouter": GAPSmartTimelineRouter,
     "GAPSmartTimelineSupervisor": GAPSmartTimelineSupervisor,
     "GAPSmartTimelineAssembler": GAPSmartTimelineAssembler,
+    "GAPIntAffine": GAPIntAffine,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -94,6 +96,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "GAPSmartTimelineRouter": "Geekatplay Smart Timeline Router",
     "GAPSmartTimelineSupervisor": "Geekatplay Smart Timeline Supervisor",
     "GAPSmartTimelineAssembler": "Geekatplay Smart Timeline Assembler",
+    "GAPIntAffine": "Geekatplay Int Affine",
 }
 
 WEB_DIRECTORY = "./js"

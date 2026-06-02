@@ -87,7 +87,7 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 
 - `GAPDirector`: visual prompt timeline editor.
 - `GAPSmartTimelineDirectorBridge`: converts a selected Director contract into directly wireable `GAPDirector` input values.
-- `GAPSmartTimelineDirectorRender`: bridge-driven single-shot Director render wrapper that hides the standalone `GAPDirector` editor controls.
+- `GAPSmartTimelineDirectorRender`: bridge-driven Director render wrapper that hides the standalone `GAPDirector` editor controls and now keeps all Director-compatible (`t2v` / `i2v`) segments from the planner timeline instead of collapsing to only the first selected shot.
 - `GAPSmartTimelineGuideVideoPrep`: loads guide-video references using smart-timeline handoff values and emits ready-to-wire clip outputs.
 - `GAPSmartTimelineGuideVideoSequencer`: samples prepared guide-video frames and applies them directly to an LTX latent timeline.
 - `GAPSmartTimelineFirstLastGuidePrep`: loads first/last-frame references and emits guide batches plus insert frames for `GAPSequencer` or `GAPKeyframer`.
@@ -100,6 +100,7 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 - `GAPDirectorGuide`: guide-image application node for timeline data.
 - `GAPSequencer`: guide-frame sequencing across a latent timeline.
 - `GAPKeyframer`: in-place frame replacement for keyframe workflows.
+- `GAPIntAffine`: small integer affine helper for bundled workflow frame-count math without external math packs.
 - `GAPMultiImageLoader`: gallery-driven multi-image loading.
 
 ### Media Loading And Utility
@@ -130,11 +131,15 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Planner.json`
   A mixed-mode visual planning canvas that lets you add text, image, video, and first/last-frame segments on one planner timeline, then drills into routed shots with `GAPSmartTimelineContractSelector`, converts Director-compatible shots with `GAPSmartTimelineDirectorBridge`, converts non-Director shots with `GAPSmartTimelineHandoffBridge`, prepares guide clips with `GAPSmartTimelineGuideVideoPrep`, points the guide-video lane at `GAPSmartTimelineGuideVideoSequencer`, prepares first/last-frame guide batches with `GAPSmartTimelineFirstLastGuidePrep`, routes lane-specific contracts through `GAPSmartTimelineRouter`, checks slot readiness with `GAPSmartTimelineSupervisor`, and then feeds the normalized plan into `GAPSmartTimelineAssembler` for stitching pre-rendered segment clips. Queueing the planner alone is expected to finish quickly and write a summary text file; it is not a full render workflow by itself.
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Director Render.json`
-  A slimmer render-capable companion to the planner workflow that focuses only on the currently selected Director-compatible shot and then sends that shot through `GAPSmartTimelineDirectorBridge`, `GAPSmartTimelineDirectorRender`, and `SaveVideo`. In that workflow, the selected contract values remain the active source of prompt, duration, frame rate, size, and timeline data, but the standalone `GAPDirector` editor widgets are hidden behind the wrapper node.
+  A slimmer render-capable companion to the planner workflow that sends routed Director-compatible contracts through `GAPSmartTimelineDirectorBridge`, `GAPSmartTimelineDirectorRender`, and `SaveVideo`. The wrapper keeps the standalone `GAPDirector` editor widgets hidden while preserving multi-segment text prompts for Director-compatible timeline segments.
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Director Debug.json`
   A small diagnostic workflow that skips the heavy render branch and only writes the planner, router, selector, bridge, and supervisor state to text or JSON files so you can see exactly why a selected shot does or does not qualify for `GAPDirector`.
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`
   A focused guide-video LTX lane that replaces the manual multi-image guide setup with `GAPSmartTimelineGuideVideoPrep` plus `GAPSmartTimelineGuideVideoSequencer`, while keeping the stable two-stage LTX render path for reusable v2v shots.
+- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json`
+  A focused first/last-frame Smart Timeline lane that routes one `fflf` contract through `GAPSmartTimelineHandoffBridge`, `GAPSmartTimelineFirstLastGuidePrep`, and the bundled LTX first/last-frame render path.
+- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Unified Render.json`
+  A single Smart Timeline canvas that keeps the working Director render path, adds an in-canvas `Use FFLF Lane` toggle, and routes either the Director output or the first/last-frame lane into one shared `SaveVideo` preview branch.
 - `example_workflows/Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`
   A compatibility-safe Director hub built from the fully expanded `LTX Director Example Workflow (Fixed)` canvas, with an in-canvas note that points you to the companion first/last-frame, custom-audio, and lip-sync workflows.
 - `example_workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`
@@ -162,9 +167,11 @@ Bundled workflow refresh note: these JSON files were refreshed to the current lo
 
 - If you only want editorial tools, start with the four Geekatplay editor/export demo workflows. They do not need checkpoints, VAEs, or text encoders.
 - If you want the compatibility-safe bundled LTX entry point, start with `Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`. It keeps the full expanded Director canvas and points to the companion workflows for the other modes.
-- If you want the mixed timeline planner to actually render the currently selected Director-compatible shot, start with `Geekatplay Video Editor Suite - Smart Timeline Director Render.json`.
+- If you want one Smart Timeline render canvas for both Director-compatible shots and first/last-frame shots, start with `Geekatplay Video Editor Suite - Smart Timeline Unified Render.json` and turn on `Use FFLF Lane` only when the selected shot is `fflf`.
+- If you want the mixed timeline planner to actually render all Director-compatible (`t2v` / `i2v`) segments on the Director lane, start with `Geekatplay Video Editor Suite - Smart Timeline Director Render.json`.
 - If that render workflow finishes too fast or produces no video, run `Geekatplay Video Editor Suite - Smart Timeline Director Debug.json` first and inspect the exported router, selector, bridge, contract, and plan files in `ComfyUI/output/Geekatplay/VideoEditorSuite`.
 - If you want a focused reusable guide-video render lane for smart-timeline `v2v` shots, start with `Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`.
+- If you want a focused reusable first/last-frame render lane for smart-timeline `fflf` shots, start with `Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json`.
 - If you want timeline-driven LTX generation on a smaller canvas, use the other bundled LTX workflows after running `install.bat` so the required models and `ComfyUI-KJNodes` dependency land in the correct places.
 - The copied LTX workflows still include in-canvas FAQ notes so you can confirm every expected filename directly inside ComfyUI.
 - `GAPDirector` now runs a PromptRelay preflight safety check before large timeline jobs so oversized video or audio attention masks fail early with guidance instead of trying to allocate huge penalty matrices.

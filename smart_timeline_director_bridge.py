@@ -96,9 +96,10 @@ class GAPSmartTimelineDirectorBridge:
         if duration_frames > 0 and duration_seconds > 0:
             frame_rate = float(duration_frames / duration_seconds)
 
+        contract_prompt = str(contract.get("global_prompt", contract.get("prompt", "")) or "").strip()
         timeline_payload = contract.get("timeline_data", {})
         timeline_data = self._dump_json(timeline_payload)
-        local_prompts = str(contract.get("local_prompts", contract.get("prompt", "")) or "")
+        local_prompts = str(contract.get("local_prompts", contract_prompt) or "")
         segment_lengths = str(contract.get("segment_lengths", "") or "")
         guide_strength = str(contract.get("guide_strength", "") or "")
         custom_width = int(contract.get("width", 0) or 0)
@@ -106,7 +107,8 @@ class GAPSmartTimelineDirectorBridge:
         negative_prompt = str(contract.get("negative_prompt", "") or "")
         director_ready = int(entrypoint == "GAPDirector" and bool(timeline_payload))
         timeline_segment_count = len(timeline_payload.get("segments", [])) if isinstance(timeline_payload, dict) else 0
-        global_prompt_value = str(global_prompt_override or "")
+        global_prompt_override_value = str(global_prompt_override or "").strip()
+        global_prompt_value = global_prompt_override_value or contract_prompt
 
         if entrypoint != "GAPDirector":
             readiness_reason = f"entrypoint '{entrypoint or '(empty)'}' is not GAPDirector"
@@ -120,7 +122,8 @@ class GAPSmartTimelineDirectorBridge:
             f"entrypoint={entrypoint or '(unknown)'} | director_ready={director_ready} | "
             f"reason={readiness_reason} | duration_frames={duration_frames} | duration_seconds={duration_seconds:.2f} "
             f"| frame_rate={frame_rate:.2f} | size={custom_width}x{custom_height} | "
-            f"timeline_segments={timeline_segment_count} | global_prompt_override={'yes' if global_prompt_value else 'no'}"
+            f"timeline_segments={timeline_segment_count} | global_prompt_source="
+            f"{'override' if global_prompt_override_value else 'contract' if contract_prompt else 'empty'}"
         )
         (log.info if director_ready else log.warning)("[SmartTimeline] %s", summary)
 

@@ -1,8 +1,8 @@
 ﻿{
   "id": "6b8b362b-f957-4d48-9d50-7573305db59f",
   "revision": 0,
-  "last_node_id": 9,
-  "last_link_id": 14,
+  "last_node_id": 11,
+  "last_link_id": 17,
   "nodes": [
     {
       "id": 1,
@@ -618,6 +618,98 @@
       ],
       "color": "#322",
       "bgcolor": "#533"
+    },
+    {
+      "id": 10,
+      "type": "CreateVideo",
+      "pos": [
+        2330,
+        900
+      ],
+      "size": [
+        210,
+        80
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 15
+        },
+        {
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": 16
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.19.3",
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        24
+      ],
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Create Preview Video"
+    },
+    {
+      "id": 11,
+      "type": "SaveVideo",
+      "pos": [
+        2580,
+        810
+      ],
+      "size": [
+        680,
+        470
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 17
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.19.3",
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/Geekatplay_Full_Edit_Chain_Preview",
+        "auto",
+        "auto"
+      ],
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Preview / Save Video"
     }
   ],
   "links": [
@@ -724,6 +816,30 @@
       6,
       1,
       "AUDIO"
+    ],
+    [
+      15,
+      6,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      16,
+      6,
+      1,
+      10,
+      1,
+      "AUDIO"
+    ],
+    [
+      17,
+      10,
+      0,
+      11,
+      0,
+      "VIDEO"
     ]
   ],
   "groups": [],

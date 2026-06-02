@@ -97,21 +97,21 @@ Requirements:
 ### `Geekatplay Video Editor Suite - Smart Timeline Director Render.json`
 
 Purpose:
-Adds a real selected-shot Director render lane on top of the mixed-mode planner, trimmed down so the workflow focuses on one routed Director-compatible shot from `director_shots` and saves that shot as a video.
+Adds a real Director render lane on top of the mixed-mode planner, trimmed down so the workflow renders the Director-compatible (`t2v` / `i2v`) timeline content and saves it as a video.
 
 Use this workflow when:
-- You want the planner UI, but you also want the currently selected Director-compatible shot to actually render.
+- You want the planner UI and want all Director-compatible (`t2v` / `i2v`) segments to render on the Director lane even when the full plan also contains non-Director segments.
 - You want one bundled example that proves `GAPSmartTimelineDirectorBridge` can drive a live `GAPSmartTimelineDirectorRender` path without showing the standalone `GAPDirector` timeline UI.
-- You want to iterate on one `t2v` or `i2v` shot from the mixed timeline before rendering the non-Director lanes separately.
+- You want to iterate on Director lane output while still rendering `v2v` and `fflf` shots in their dedicated lanes.
 
 Requirements:
 - Run `install.bat` first so the bundled LTX model pack and `ComfyUI-KJNodes` dependency are present.
-- This workflow renders the currently selected Director-compatible shot, not the full stitched mixed timeline. Use the planner supervisor and assembler after rendering the lane clips.
+- This workflow renders Director-compatible timeline segments on the Director lane. Non-Director (`v2v` / `fflf`) segments still belong in their dedicated lanes, then get stitched with the planner supervisor and assembler.
 - Source of truth order in this workflow is `GAPSmartTimelinePlanner -> GAPSmartTimelineRouter -> GAPSmartTimelineContractSelector -> GAPSmartTimelineDirectorBridge -> GAPSmartTimelineDirectorRender`.
 - `GAPSmartTimelineDirectorRender` is a clean wrapper around `GAPDirector` for this exact workflow. It accepts only the bridge-fed active values plus render settings such as `epsilon`, `resize_method`, `divisible_by`, and `img_compression`.
 - Smart-timeline `negative_prompt` values now flow through the bridge into the render wrapper and drive the live negative conditioning branch instead of being dropped.
 - Smart-timeline audio tracks now also flow through the selected shot contract. If the payload contains timeline audio and the workflow already has an audio VAE connected, the wrapper automatically switches to the custom-audio path.
-- The planner's full mixed-timeline duration is not what drives this render lane. The selected contract's own duration, frame rate, size, prompt payload, and per-shot `timeline_data` are what the bridge passes into `GAPSmartTimelineDirectorRender`.
+- The bridge now falls back to the selected contract prompt when no manual global prompt override is set, so text prompts are not dropped on selected `t2v`/`i2v` contracts.
 
 ### `Geekatplay Video Editor Suite - Smart Timeline Director Debug.json`
 
@@ -137,6 +137,34 @@ Use this workflow when:
 Requirements:
 - Run `install.bat` first so the bundled LTX model pack and `ComfyUI-KJNodes` dependency are present.
 - Match `target_duration_frames` and `frame_rate` in `GAPSmartTimelineGuideVideoPrep` to the shot you intend to render, because the sequencer uses those values to spread guide frames across the latent timeline.
+
+### `Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json`
+
+Purpose:
+Provides a focused first/last-frame Smart Timeline render lane that feeds one routed `fflf` contract through `GAPSmartTimelineHandoffBridge`, `GAPSmartTimelineFirstLastGuidePrep`, and the bundled LTX first/last-frame sampling path.
+
+Use this workflow when:
+- You want one reusable bundled lane for Smart Timeline first/last-frame shots without keeping the Director render wrapper on the canvas.
+- You want the selected `fflf` contract to drive prompt, duration, and first/last reference images directly into the render path.
+- You want a dedicated lane that stays compatible with the existing Smart Timeline planner and handoff contract format.
+
+Requirements:
+- Run `install.bat` first so the bundled LTX model pack and `ComfyUI-KJNodes` dependency are present.
+- Use this workflow when the selected Smart Timeline shot is `fflf`; the Director render workflow is still Director-only for actual rendering.
+
+### `Geekatplay Video Editor Suite - Smart Timeline Unified Render.json`
+
+Purpose:
+Provides one Smart Timeline render canvas that preserves the working Director render path, adds a manual `Use FFLF Lane` toggle, and routes either the Director output or the first/last-frame lane into one shared `SaveVideo` preview branch.
+
+Use this workflow when:
+- You want to stay on one Smart Timeline canvas instead of switching between the Director render workflow and the dedicated FFLF lane workflow.
+- You want Director-compatible `t2v` and `i2v` shots to keep using the existing Director render path.
+- You want first/last-frame shots to render on the same canvas by turning on `Use FFLF Lane` before queueing.
+
+Requirements:
+- Leave `Use FFLF Lane` off for Director-compatible shots and turn it on only when the selected planner shot is `fflf`.
+- This unified workflow ends at `SaveVideo` preview/save. For the full Director mux export path, keep using `Geekatplay Video Editor Suite - Smart Timeline Director Render.json`.
 
 ### `Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`
 

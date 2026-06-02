@@ -1,8 +1,8 @@
 {
     "id":  "ba9da993-55c2-448e-b765-97a27907f245",
     "revision":  0,
-    "last_node_id":  47,
-    "last_link_id":  98,
+    "last_node_id":  48,
+    "last_link_id":  102,
     "nodes":  [
                   {
                       "id":  1,
@@ -31,7 +31,7 @@
 
                                      },
                       "widgets_values":  [
-                                         "Smart Timeline Planner -\u003e Director Render\n\nSource of truth in this workflow:\n1. GAPSmartTimelinePlanner stores the mixed timeline and selected segment.\n2. GAPSmartTimelineRouter exposes only the Director-compatible contracts.\n3. GAPSmartTimelineContractSelector takes the first routed Director contract. The planner now promotes the selected Director-compatible shot to the front of that list.\n4. GAPSmartTimelineDirectorBridge turns that one selected contract into plain Director shot values.\n5. GAPSmartTimelineDirectorRender now also reads the full planner manifest. When every segment is Director-compatible (`t2v` / `i2v`), it renders the whole planner timeline with the full planned duration and timeline audio. If the plan includes `v2v` or `fflf`, it falls back to the selected Director-compatible shot.\n\nPlanner audio reminder:\n- Use the planner node itself for Upload Music, inline music trimming, and per-shot Speech Audio controls.\n- The final CreateVideo node now uses GAPSmartTimelineDirectorRender.combined_audio, so the saved render keeps planner music when the Director path is active.\n\nImportant: mixed-mode plans with guide-video or first/last-frame shots still need their downstream lane renders plus Smart Timeline Assembler for the final stitched timeline. Use Smart Timeline Director Debug.json when the render finishes too fast or you need to see why no Director contract was selected. Use Smart Timeline V2V Lane.json for guide-video shots."
+                                         "Smart Timeline Planner -\u003e Director Render\n\nSource of truth in this workflow:\n1. GAPSmartTimelinePlanner stores the mixed timeline and selected segment.\n2. GAPSmartTimelineRouter exposes only the Director-compatible contracts.\n3. GAPSmartTimelineContractSelector takes the first routed Director contract. The planner now promotes the selected Director-compatible shot to the front of that list.\n4. GAPSmartTimelineDirectorBridge turns that one selected contract into plain Director shot values.\n5. GAPSmartTimelineDirectorRender now also reads the full planner manifest. When every segment is Director-compatible (`t2v` / `i2v`), it renders the whole planner timeline with the full planned duration and timeline audio. If the plan includes `v2v` or `fflf`, it falls back to the selected Director-compatible shot.\n\nPlanner audio reminder:\n- Use the planner node itself for Upload Music, inline music trimming, and per-shot Speech Audio controls.\n- The final CreateVideo node now uses GAPSmartTimelineDirectorRender.combined_audio, so the saved render keeps planner music when the Director path is active.\n\nImportant: mixed-mode plans with guide-video or first/last-frame shots still need their downstream lane renders plus Smart Timeline Assembler for the final stitched timeline. Use Smart Timeline Director Debug.json when the render finishes too fast or you need to see why no Director contract was selected. Use Smart Timeline V2V Lane.json for guide-video shots. Use Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json for first/last-frame shots."
                                      ],
                       "color":  "#223",
                       "bgcolor":  "#335"
@@ -1179,13 +1179,13 @@
                                      {
                                          "name":  "images",
                                          "type":  "IMAGE",
-                                         "link":  26
+                                         "link":  99
                                      },
                                      {
                                          "name":  "audio",
                                          "shape":  7,
                                          "type":  "AUDIO",
-                                         "link":  98
+                                         "link":  100
                                      },
                                      {
                                          "name":  "fps",
@@ -1193,7 +1193,7 @@
                                          "widget":  {
                                                         "name":  "fps"
                                                     },
-                                         "link":  46
+                                         "link":  101
                                      }
                                  ],
                       "outputs":  [
@@ -1201,7 +1201,7 @@
                                           "name":  "VIDEO",
                                           "type":  "VIDEO",
                                           "links":  [
-                                                        34
+                                                        102
                                                     ]
                                       }
                                   ],
@@ -1348,14 +1348,14 @@
                   },
                   {
                       "id":  31,
-                      "type":  "SaveVideo",
+                      "type":  "GAPVideoExporter",
                       "pos":  [
                                   6010,
                                   740
                               ],
                       "size":  [
-                                   680,
-                                   470
+                                   340,
+                                   310
                                ],
                       "flags":  {
 
@@ -1364,9 +1364,71 @@
                       "mode":  0,
                       "inputs":  [
                                      {
+                                         "name":  "images",
+                                         "type":  "IMAGE",
+                                         "link":  26
+                                     },
+                                     {
+                                         "name":  "audio",
+                                         "type":  "AUDIO",
+                                         "link":  98
+                                     }
+                                 ],
+                      "outputs":  [
+                                      {
+                                          "name":  "file_path",
+                                          "type":  "STRING",
+                                          "links":  null
+                                      },
+                                      {
+                                          "name":  "relative_path",
+                                          "type":  "STRING",
+                                          "links":  null
+                                      }
+                                  ],
+                      "properties":  {
+                                         "cnr_id":  "comfyui-geekatplay-video-editor-suite",
+                                         "ver":  "3b65410c1ce684663a3dfa6fb073588c35275d83",
+                                         "Node name for S\u0026R":  "GAPVideoExporter"
+                                     },
+                      "widgets_values":  [
+                                             24,
+                                             "Geekatplay/VideoEditorSuite/smart_timeline_director_render",
+                                             "mp4",
+                                             "auto",
+                                             "auto",
+                                             "medium",
+                                             18,
+                                             "",
+                                             "auto",
+                                             "192k",
+                                             true
+                                         ],
+                      "color":  "#322",
+                      "bgcolor":  "#533",
+                      "title":  "Export Director Timeline with Music"
+                  },
+                  {
+                      "id":  48,
+                      "type":  "SaveVideo",
+                      "pos":  [
+                                  6270,
+                                  1080
+                              ],
+                      "size":  [
+                                   680,
+                                   470
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  34,
+                      "mode":  0,
+                      "inputs":  [
+                                     {
                                          "name":  "video",
                                          "type":  "VIDEO",
-                                         "link":  34
+                                         "link":  102
                                      }
                                  ],
                       "outputs":  [
@@ -1378,13 +1440,13 @@
                                          "Node name for S\u0026R":  "SaveVideo"
                                      },
                       "widgets_values":  [
-                                             "video/Smart_Timeline_Director_Render",
+                                             "video/Smart_Timeline_Director_Render_Preview",
                                              "auto",
                                              "auto"
                                          ],
                       "color":  "#222",
                       "bgcolor":  "#000",
-                      "title":  "Save Selected Director Shot"
+                      "title":  "Preview / Save Director Render"
                   },
                   {
                       "id":  32,
@@ -1532,14 +1594,15 @@
                                           "type":  "FLOAT",
                                           "links":  [
                                                         45,
-                                                        46
+                                                        101
                                                     ]
                                       },
                                       {
                                           "name":  "combined_audio",
                                           "type":  "AUDIO",
                                           "links":  [
-                                                        98
+                                                        98,
+                                                        100
                                                     ]
                                       },
                                       {
@@ -2583,12 +2646,28 @@
                       26,
                       25,
                       0,
+                      31,
+                      0,
+                      "IMAGE"
+                  ],
+                  [
+                      99,
+                      25,
+                      0,
                       27,
                       0,
                       "IMAGE"
                   ],
                   [
                       98,
+                      32,
+                      6,
+                      31,
+                      1,
+                      "AUDIO"
+                  ],
+                  [
+                      100,
                       32,
                       6,
                       27,
@@ -2642,14 +2721,6 @@
                       24,
                       1,
                       "CONDITIONING"
-                  ],
-                  [
-                      34,
-                      27,
-                      0,
-                      31,
-                      0,
-                      "VIDEO"
                   ],
                   [
                       35,
@@ -2740,7 +2811,7 @@
                       "FLOAT"
                   ],
                   [
-                      46,
+                      101,
                       32,
                       5,
                       27,
@@ -2754,6 +2825,14 @@
                       19,
                       4,
                       "GUIDE_DATA"
+                  ],
+                  [
+                      102,
+                      27,
+                      0,
+                      48,
+                      0,
+                      "VIDEO"
                   ],
                   [
                       48,

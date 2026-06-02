@@ -40,6 +40,7 @@ class GAPSmartTimelineHandoffBridge:
         "FLOAT",
         "FLOAT",
         "INT",
+        "INT",
     )
     RETURN_NAMES = (
         "contract_json",
@@ -66,6 +67,7 @@ class GAPSmartTimelineHandoffBridge:
         "speech_trim_start_seconds",
         "speech_gain",
         "lipsync_audio_ready",
+        "target_duration_seconds_int",
     )
     FUNCTION = "build_handoff_inputs"
     CATEGORY = "Geekatplay Studio/Video Editor Suite"
@@ -125,6 +127,7 @@ class GAPSmartTimelineHandoffBridge:
         target_duration_frames = int(workflow_handoff.get("target_duration_frames", contract.get("duration_frames", 0)) or 0)
         target_duration_seconds = float(contract.get("duration_seconds", 0.0) or 0.0)
         frame_rate = float(target_duration_frames / target_duration_seconds) if target_duration_frames > 0 and target_duration_seconds > 0 else 0.0
+        target_duration_seconds_int = max(1, int(round(target_duration_seconds))) if target_duration_seconds > 0 else 0
 
         target_resolution = workflow_handoff.get("target_resolution", {})
         if not isinstance(target_resolution, dict):
@@ -176,4 +179,5 @@ class GAPSmartTimelineHandoffBridge:
             float(speech_trim_start / frame_rate) if frame_rate > 0 else 0.0,
             speech_gain,
             lipsync_audio_ready,
+            target_duration_seconds_int,
         )

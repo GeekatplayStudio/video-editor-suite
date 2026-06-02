@@ -8,6 +8,10 @@ from .ltx_director import GAPDirector
 log = logging.getLogger(__name__)
 
 
+IMAGE_GUIDE_FALLBACK_PROMPT = "guided motion following the reference image"
+TIMELINE_FALLBACK_PROMPT = "cinematic scene with natural motion"
+
+
 def _looks_like_data_uri(value):
     if not isinstance(value, str):
         return False
@@ -112,6 +116,47 @@ class GAPSmartTimelineDirectorRender:
         return plan_text, payload
 
     @staticmethod
+    def _lane_count(lane_exports, key):
+        if not isinstance(lane_exports, dict):
+            return 0
+        entries = lane_exports.get(key, [])
+        return len(entries) if isinstance(entries, list) else 0
+
+    @classmethod
+    def _non_director_lane_error(cls, timeline_plan_payload):
+        if not isinstance(timeline_plan_payload, dict):
+            return ""
+
+        lane_exports = timeline_plan_payload.get("lane_exports", {})
+        director_count = cls._lane_count(lane_exports, "director_shots")
+        if director_count > 0:
+            return ""
+
+        first_last_count = cls._lane_count(lane_exports, "first_last_frame_shots")
+        if first_last_count > 0:
+            return (
+                "Smart Timeline Director Render only renders Director-compatible t2v/i2v shots. "
+                "This plan currently routes to the first/last-frame lane. "
+                "Use GAPSmartTimelinePlanner's first_last_frame_shots output with "
+                "GAPSmartTimelineHandoffBridge + GAPSmartTimelineFirstLastGuidePrep, then continue in "
+                "Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json. "
+                "The raw generic alternatives are LTX I2V First Last Frame 2 Stage Workflow v6.json and "
+                "LTX I2V First Last Frame 3 Stage Workflow v6.json."
+            )
+
+        guide_video_count = cls._lane_count(lane_exports, "guide_video_shots")
+        if guide_video_count > 0:
+            return (
+                "Smart Timeline Director Render only renders Director-compatible t2v/i2v shots. "
+                "This plan currently routes to the guide-video lane. "
+                "Use GAPSmartTimelinePlanner's guide_video_shots output with "
+                "GAPSmartTimelineHandoffBridge + GAPSmartTimelineGuideVideoPrep, then continue in "
+                "Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json."
+            )
+
+        return ""
+
+    @staticmethod
     def _build_director_segment(segment):
         mode = str(segment.get("mode", "") or "").strip().lower()
         director_type = str(segment.get("director_type", "image" if mode == "i2v" else "text") or "text").strip().lower()
@@ -166,26 +211,27 @@ class GAPSmartTimelineDirectorRender:
     def _director_payload_from_plan(cls, timeline_plan_payload):
         if not isinstance(timeline_plan_payload, dict):
             return None
-        if not bool(timeline_plan_payload.get("director_export_ready", False)):
-            return None
-        if timeline_plan_payload.get("blocking_issues"):
-            return None
 
         plan_segments = timeline_plan_payload.get("segments", [])
         if not isinstance(plan_segments, list) or not plan_segments:
             return None
 
+        director_source_segments = []
         director_segments = []
         image_guide_strengths = []
         for segment in plan_segments:
             if not isinstance(segment, dict):
-                return None
+                continue
             mode = str(segment.get("mode", "") or "").strip().lower()
             if mode not in {"t2v", "i2v"}:
-                return None
+                continue
+            director_source_segments.append(segment)
             director_segments.append(cls._build_director_segment(segment))
             if mode == "i2v":
                 image_guide_strengths.append(f"{float(segment.get('guide_strength', 1.0) or 1.0):.2f}")
+
+        if not director_segments:
+            return None
 
         audio_tracks = timeline_plan_payload.get("audio_tracks", [])
         if not isinstance(audio_tracks, list):
@@ -206,8 +252,8 @@ class GAPSmartTimelineDirectorRender:
             "frame_rate": float(timeline_plan_payload.get("frame_rate", 0.0) or 0.0),
             "global_prompt": str(defaults.get("prompt", "") or ""),
             "negative_prompt": str(defaults.get("negative_prompt", "") or "").strip(),
-            "local_prompts": " | ".join(str(segment.get("prompt", "") or "").strip() for segment in plan_segments if str(segment.get("prompt", "") or "").strip()),
-            "segment_lengths": ",".join(str(max(1, int(segment.get("length", 1) or 1))) for segment in plan_segments),
+            "local_prompts": " | ".join(str(segment.get("prompt", "") or "").strip() for segment in director_source_segments if str(segment.get("prompt", "") or "").strip()),
+            "segment_lengths": ",".join(str(max(1, int(segment.get("length", 1) or 1))) for segment in director_source_segments),
             "guide_strength": ",".join(image_guide_strengths),
             "custom_width": max(0, int(defaults.get("width", 0) or 0)),
             "custom_height": max(0, int(defaults.get("height", 0) or 0)),
@@ -234,6 +280,58 @@ class GAPSmartTimelineDirectorRender:
             if prompt:
                 prompts.append(prompt)
         return " | ".join(prompts)
+
+    @staticmethod
+    def _split_local_prompts(local_prompts):
+        text = str(local_prompts or "")
+        if not text:
+            return []
+        return [part.strip() for part in text.split("|")]
+
+    @classmethod
+    def _resolve_local_prompts(cls, segments, global_prompt, local_prompts):
+        if not isinstance(segments, list) or not segments:
+            return str(local_prompts or "").strip()
+
+        provided_prompts = cls._split_local_prompts(local_prompts)
+        global_fallback = str(global_prompt or "").strip()
+        image_only = all(
+            str(segment.get("type", segment.get("director_type", "text")) or "").strip().lower() == "image"
+            for segment in segments
+            if isinstance(segment, dict)
+        )
+        neutral_fallback = IMAGE_GUIDE_FALLBACK_PROMPT if image_only else TIMELINE_FALLBACK_PROMPT
+
+        resolved_prompts = []
+        for index, segment in enumerate(segments, start=1):
+            if not isinstance(segment, dict):
+                continue
+
+            segment_prompt = str(segment.get("prompt", "") or "").strip()
+            provided_prompt = provided_prompts[index - 1] if index - 1 < len(provided_prompts) else ""
+            prompt = segment_prompt or provided_prompt
+
+            if prompt:
+                resolved_prompts.append(prompt)
+                continue
+
+            if global_fallback:
+                resolved_prompts.append(global_fallback)
+                log.warning("[SmartTimeline] Segment %d prompt was blank; using the global prompt as fallback.", index)
+                continue
+
+            if resolved_prompts:
+                resolved_prompts.append(resolved_prompts[-1])
+                log.warning("[SmartTimeline] Segment %d prompt was blank; reusing the previous segment prompt.", index)
+                continue
+
+            resolved_prompts.append(neutral_fallback)
+            log.warning(
+                "[SmartTimeline] Segment %d prompt was blank and no global prompt was provided; using a neutral fallback prompt.",
+                index,
+            )
+
+        return " | ".join(resolved_prompts)
 
     @classmethod
     def _derive_segment_lengths(cls, segments):
@@ -287,6 +385,9 @@ class GAPSmartTimelineDirectorRender:
             segments = plan_render["segments"]
             derived_duration_frames = max(1, int(plan_render["duration_frames"]))
         else:
+            lane_error = self._non_director_lane_error(timeline_plan_payload)
+            if lane_error:
+                raise ValueError(lane_error)
             timeline_text, timeline_payload, segments = self._parse_timeline_payload(timeline_data_input)
             derived_duration_frames = max(1, self._derive_duration_frames(segments))
 
@@ -313,7 +414,7 @@ class GAPSmartTimelineDirectorRender:
         if using_full_plan:
             global_prompt = str(plan_render["global_prompt"] or "")
             negative_prompt = str(plan_render["negative_prompt"] or "").strip()
-            local_prompts = str(plan_render["local_prompts"] or "").strip() or self._derive_local_prompts(segments)
+            local_prompts = self._resolve_local_prompts(segments, global_prompt, plan_render["local_prompts"])
             segment_lengths = str(plan_render["segment_lengths"] or "").strip() or self._derive_segment_lengths(segments)
             guide_strength = str(plan_render["guide_strength"] or "")
             custom_width = max(0, int(plan_render["custom_width"] or 0))
@@ -321,7 +422,7 @@ class GAPSmartTimelineDirectorRender:
         else:
             global_prompt = str(global_prompt_input or "")
             negative_prompt = str(negative_prompt_input or "").strip()
-            local_prompts = str(local_prompts_input or "").strip() or self._derive_local_prompts(segments)
+            local_prompts = self._resolve_local_prompts(segments, global_prompt, local_prompts_input)
             segment_lengths = str(segment_lengths_input or "").strip() or self._derive_segment_lengths(segments)
             guide_strength = str(guide_strength_input or "")
             custom_width = max(0, self._coerce_int(custom_width_input, 0))

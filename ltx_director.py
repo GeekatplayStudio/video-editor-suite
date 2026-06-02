@@ -60,6 +60,13 @@ def _active_float(value, override=None) -> float:
     return float(value)
 
 
+def _coerce_float(value, fallback=0.0) -> float:
+    try:
+        return float(value)
+    except Exception:
+        return float(fallback)
+
+
 def _load_image_tensor(seg: dict) -> torch.Tensor:
     """Decode an image from the ComfyUI input folder (if imageFile provided) or fallback to base64
     to a ComfyUI-style image tensor of shape [1, H, W, 3], float32 in [0, 1]."""
@@ -187,6 +194,29 @@ def _build_combined_audio(timeline_data_str: str, duration_frames: int, frame_ra
     """Parses timeline JSON, loads/trims audio directly from memory using PyAV, 
     and aligns to a global timeline yielding ComfyUI's format.
     Output length explicitly mimics the timeline's duration_frames length."""
+    def resolve_audio_path(audio_ref: str) -> str:
+        active_audio = str(audio_ref or "").strip()
+        if not active_audio:
+            return ""
+
+        try:
+            annotated_path = folder_paths.get_annotated_filepath(active_audio)
+        except Exception:
+            annotated_path = ""
+
+        if annotated_path and os.path.exists(annotated_path):
+            return annotated_path
+        if os.path.isabs(active_audio) and os.path.exists(active_audio):
+            return active_audio
+
+        input_audio_path = os.path.join(folder_paths.get_input_directory(), active_audio)
+        if os.path.exists(input_audio_path):
+            return input_audio_path
+        if os.path.exists(active_audio):
+            return active_audio
+
+        return ""
+
     target_sr = 44100
     total_samples = max(1, int(math.ceil(duration_frames / frame_rate * target_sr)))
     empty_audio = {"waveform": torch.zeros((1, 2, total_samples), dtype=torch.float32), "sample_rate": target_sr}
@@ -208,7 +238,7 @@ def _build_combined_audio(timeline_data_str: str, duration_frames: int, frame_ra
     for seg in audio_segs:
         buffer = None
         if seg.get("audioFile"):
-            file_path = os.path.join(folder_paths.get_input_directory(), seg["audioFile"])
+            file_path = resolve_audio_path(seg["audioFile"])
             if os.path.exists(file_path):
                 with open(file_path, "rb") as f:
                     buffer = _io.BytesIO(f.read())

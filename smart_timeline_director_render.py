@@ -55,7 +55,7 @@ class GAPSmartTimelineDirectorRender:
     RETURN_TYPES = ("MODEL", "CONDITIONING", "LATENT", "LATENT", "GUIDE_DATA", "FLOAT", "AUDIO", "CONDITIONING")
     RETURN_NAMES = ("model", "positive", "video_latent", "audio_latent", "guide_data", "frame_rate", "combined_audio", "negative")
     FUNCTION = "render"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _coerce_int(value, default=0):

@@ -52,7 +52,7 @@ class GAPSmartTimelineSupervisor:
     )
     FUNCTION = "inspect_timeline"
     OUTPUT_NODE = True
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _active_plan_text(timeline_plan, timeline_plan_input=None):

@@ -11,7 +11,7 @@ class GAPDirectorGuide(LTXVAddGuide):
         return io.Schema(
             node_id="GAPDirectorGuide",
             display_name="Geekatplay Director Guide",
-            category="Geekatplay Studio/Video Editor Suite",
+            category="Geekatplay Studio - Vladimir Chopine/Video Editor Suite",
             description=(
                 "Applies guide images from the Geekatplay Timeline Director at the frame positions "
                 "and strengths defined on the timeline. Connect guide_data from the timeline node."

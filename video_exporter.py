@@ -248,7 +248,7 @@ class GAPVideoExporter:
     RETURN_NAMES = ("file_path", "relative_path")
     FUNCTION = "export_video"
     OUTPUT_NODE = True
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     def export_video(
         self,

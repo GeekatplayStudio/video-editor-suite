@@ -159,7 +159,7 @@ class GAPSmartTimelinePlanner:
         "summary",
     )
     FUNCTION = "plan_timeline"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _active_timeline_text(timeline_json, timeline_json_input=None):

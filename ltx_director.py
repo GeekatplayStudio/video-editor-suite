@@ -517,7 +517,7 @@ class GAPDirector(io.ComfyNode):
         return io.Schema(
             node_id="GAPDirector",
             display_name="Geekatplay Timeline Director",
-            category="Geekatplay Studio/Video Editor Suite",
+            category="Geekatplay Studio - Vladimir Chopine/Video Editor Suite",
             description=(
                 "Same as Prompt Relay Encode, but local prompts and segment lengths are edited "
                 "visually as draggable blocks on a timeline. The duration_frames input only sets the "

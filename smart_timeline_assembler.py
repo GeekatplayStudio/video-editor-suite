@@ -58,7 +58,7 @@ class GAPSmartTimelineAssembler:
     RETURN_TYPES = ("IMAGE", "AUDIO", "FLOAT", "INT", "STRING")
     RETURN_NAMES = ("images", "audio", "duration", "frame_count", "summary")
     FUNCTION = "assemble_timeline"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _active_plan_text(timeline_plan, timeline_plan_input=None):

@@ -54,7 +54,7 @@ class GAPSequencer(LTXVAddGuide):
         return io.Schema(
             node_id="GAPSequencer",
             display_name="Geekatplay Sequencer",
-            category="Geekatplay Studio/Video Editor Suite",
+            category="Geekatplay Studio - Vladimir Chopine/Video Editor Suite",
             description="Add multiple guide images at specified frame indices or seconds with strengths. Number of widgets is dynamically configured.",
             inputs=inputs,
             outputs=[

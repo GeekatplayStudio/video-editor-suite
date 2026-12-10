@@ -26,7 +26,7 @@ class GAPMultiImageLoader:
     RETURN_TYPES = ("IMAGE",) * 51
     RETURN_NAMES = ("multi_output",) + tuple(f"image_{i+1}" for i in range(50))
     FUNCTION = "load_images"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     def resize_image(self, image, width, height, resize_method="keep proportion", interpolation="nearest", multiple_of=0):
         MAX_RESOLUTION = 8192

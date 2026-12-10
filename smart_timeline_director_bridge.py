@@ -53,7 +53,7 @@ class GAPSmartTimelineDirectorBridge:
         "summary",
     )
     FUNCTION = "build_director_inputs"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _active_contract_text(contract_json, contract_json_input=None):

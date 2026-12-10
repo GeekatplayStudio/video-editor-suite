@@ -4,7 +4,7 @@ import torch
 from comfy_extras.nodes_lt import LTXVAddGuide
 
 
-class GAPSmartTimelineGuideVideoSequencer(LTXVAddGuide):
+class GAPSmartTimelineGuideVideoSequencer:
     @classmethod
     def INPUT_TYPES(cls):
         return {
@@ -35,7 +35,7 @@ class GAPSmartTimelineGuideVideoSequencer(LTXVAddGuide):
     RETURN_TYPES = ("CONDITIONING", "CONDITIONING", "LATENT", "INT", "STRING", "STRING")
     RETURN_NAMES = ("positive", "negative", "latent", "guides_used", "selected_frame_indices", "summary")
     FUNCTION = "apply_guides"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _active_int(value, override=None):
@@ -144,8 +144,8 @@ class GAPSmartTimelineGuideVideoSequencer(LTXVAddGuide):
                 continue
 
             image = guide_frames[source_index : source_index + 1]
-            image_1, encoded = self.encode(vae, latent_width, latent_height, image, scale_factors)
-            frame_idx, latent_idx = self.get_latent_index(
+            image_1, encoded = LTXVAddGuide.encode(vae, latent_width, latent_height, image, scale_factors)
+            frame_idx, latent_idx = LTXVAddGuide.get_latent_index(
                 positive,
                 latent_length,
                 len(image_1),
@@ -159,7 +159,7 @@ class GAPSmartTimelineGuideVideoSequencer(LTXVAddGuide):
                     "Reduce target_duration_frames or shorten the guide clip."
                 )
 
-            positive, negative, latent_image, noise_mask = self.append_keyframe(
+            positive, negative, latent_image, noise_mask = LTXVAddGuide.append_keyframe(
                 positive,
                 negative,
                 frame_idx,

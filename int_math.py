@@ -14,7 +14,7 @@ class GAPIntAffine:
     RETURN_TYPES = ("INT",)
     RETURN_NAMES = ("INT",)
     FUNCTION = "apply"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     def apply(self, multiplier, offset, a=None):
         base_value = int(a or 0)

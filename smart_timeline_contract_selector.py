@@ -63,7 +63,7 @@ class GAPSmartTimelineContractSelector:
         "summary",
     )
     FUNCTION = "select_contract"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _active_contracts_text(contracts_json, contracts_json_input=None):

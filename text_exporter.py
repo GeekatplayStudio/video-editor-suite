@@ -37,7 +37,7 @@ class GAPTextExporter:
     RETURN_NAMES = ("file_path", "relative_path")
     FUNCTION = "export_text"
     OUTPUT_NODE = True
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     def export_text(self, text, filename_prefix, extension):
         output_path, relative_path = _resolve_text_output_path(str(filename_prefix or "Geekatplay/VideoEditorSuite/text_output"), str(extension or "txt"))

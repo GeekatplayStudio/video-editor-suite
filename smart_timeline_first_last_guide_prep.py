@@ -40,7 +40,7 @@ class GAPSmartTimelineFirstLastGuidePrep:
         "summary",
     )
     FUNCTION = "prepare_guides"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _active_string(value, override=None):

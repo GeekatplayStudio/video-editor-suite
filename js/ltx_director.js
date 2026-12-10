@@ -970,7 +970,7 @@ class TimelineEditor {
     helpBtn.title = "Help / Documentation";
     helpBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      window.open("https://github.com/Geekatplay Studio/Video Editor Suite/Geekatplay Studio/Video Editor Suite-ComfyUI", "_blank");
+      window.open("https://github.com/GeekatplayStudio/video-editor-suite", "_blank");
     });
 
     const btnGroup = document.createElement("div");

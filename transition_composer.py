@@ -38,7 +38,7 @@ class GAPTransitionComposer:
     RETURN_TYPES = ("IMAGE", "AUDIO", "FLOAT", "INT")
     RETURN_NAMES = ("images", "audio", "duration", "frame_count")
     FUNCTION = "compose_transition"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _ensure_image_batch(images: torch.Tensor) -> torch.Tensor:

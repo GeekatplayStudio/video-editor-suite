@@ -36,7 +36,7 @@ class GAPAudioBedMixer:
     RETURN_TYPES = ("AUDIO", "FLOAT")
     RETURN_NAMES = ("audio", "duration")
     FUNCTION = "mix_audio"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _normalize_audio(audio: dict | None, target_rate: int) -> torch.Tensor | None:

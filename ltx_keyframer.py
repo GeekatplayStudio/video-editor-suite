@@ -38,7 +38,7 @@ class GAPKeyframer(io.ComfyNode):
         return io.Schema(
             node_id="GAPKeyframer",
             display_name="Geekatplay Keyframer",
-            category="Geekatplay Studio/Video Editor Suite",
+            category="Geekatplay Studio - Vladimir Chopine/Video Editor Suite",
             description="Replaces video latent frames with the encoded input images. Number of widgets is dynamically configured.",
             inputs=inputs,
             outputs=[

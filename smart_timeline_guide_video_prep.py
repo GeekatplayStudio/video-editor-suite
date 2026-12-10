@@ -25,7 +25,7 @@ class GAPSmartTimelineGuideVideoPrep:
     RETURN_TYPES = ("IMAGE", "AUDIO", "FLOAT", "INT", "STRING", "STRING")
     RETURN_NAMES = ("images", "audio", "duration", "frame_count", "guide_video_path", "summary")
     FUNCTION = "prepare_guide_video"
-    CATEGORY = "Geekatplay Studio/Video Editor Suite"
+    CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
     @staticmethod
     def _active_string(value, override=None):

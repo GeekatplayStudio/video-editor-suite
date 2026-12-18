@@ -1,19 +1,87 @@
-﻿{
+{
   "id": "2789b6a4-6397-4e90-bfc2-938444f0e5bb",
   "revision": 0,
   "last_node_id": 443,
   "last_link_id": 1080,
   "nodes": [
     {
+      "id": 7,
+      "type": "2979f3eb-1c4c-45ff-8387-f1f4addb72f4",
+      "pos": [
+        1788,
+        90
+      ],
+      "size": [
+        270,
+        100
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1048
+        },
+        {
+          "label": "length_seconds",
+          "name": "length",
+          "type": "INT",
+          "widget": {
+            "name": "length"
+          },
+          "link": 21
+        },
+        {
+          "name": "audio_vae",
+          "type": "VAE",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            803
+          ]
+        },
+        {
+          "name": "Latent",
+          "type": "LATENT",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "proxyWidgets": [
+          [
+            "-1",
+            "length"
+          ]
+        ],
+        "cnr_id": "comfy-core",
+        "ver": "0.17.2"
+      },
+      "widgets_values": [
+        1
+      ],
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Empty Video & Sound"
+    },
+    {
       "id": 4,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        4180,
-        6090
+        1788,
+        270
       ],
       "size": [
-        210,
-        60
+        270,
+        46
       ],
       "flags": {},
       "order": 9,
@@ -52,19 +120,20 @@
         "secondTabWidth": 65
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Join Picture & Sound Latents"
     },
     {
       "id": 5,
       "type": "SaveVideo",
       "pos": [
-        4940,
-        5950
+        2618,
+        90
       ],
       "size": [
-        660,
-        440
+        680,
+        470
       ],
       "flags": {},
       "order": 12,
@@ -94,114 +163,45 @@
         "auto",
         "auto"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
-    },
-    {
-      "id": 14,
-      "type": "Note",
-      "pos": [
-        4410,
-        5780
-      ],
-      "size": [
-        210,
-        110
-      ],
-      "flags": {},
-      "order": 0,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "3 Stage Upscale Note",
-      "properties": {},
-      "widgets_values": [
-        "Stage 3 will default to 1.5x on the 3rd stage if false.\n\nIf you want to disable Stage 3, simply bypass the 3rd stage in the subraph below."
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
-    },
-    {
-      "id": 418,
-      "type": "Note",
-      "pos": [
-        3080,
-        5820
-      ],
-      "size": [
-        280,
-        88
-      ],
-      "flags": {},
-      "order": 1,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Model Loader Note",
-      "properties": {},
-      "widgets_values": [
-        "â†“ Select your own models in this subgraph â†“"
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
-    },
-    {
-      "id": 16,
-      "type": "Note",
-      "pos": [
-        4670,
-        6110
-      ],
-      "size": [
-        210,
-        88
-      ],
-      "flags": {},
-      "order": 2,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Decode Note",
-      "properties": {},
-      "widgets_values": [
-        "Enable optimized decoding to use tiled vae decoder."
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Finished Video · Preview & Save"
     },
     {
       "id": 439,
       "type": "MarkdownNote",
       "pos": [
-        2680,
-        6180
+        60,
+        448
       ],
       "size": [
-          540,
-          1120
+        928,
+        628
       ],
       "flags": {},
       "order": 3,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "FAQ",
-      "properties": {},
+      "title": "How It Works, Models & Folders",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
       "widgets_values": [
-        "# FAQ\n\n**How do I set the length of the video?**\n\nSet the duration and model choices in the Model Loader Subgraph ->\n\nWorkflow docs: <https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs>\n\n**What should I install first?**\n\nRun `install.bat` from this package once. It installs the Python deps, ffmpeg setup, `ComfyUI-KJNodes`, and the bundled LTX model set used by these example workflows.\n\n**Where do I download these models??**\n\nShared LTX links: <https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file>\n\nPut these files here before queuing:\n- `ComfyUI/models/checkpoints/ltx-2.3-22b-dev-fp8.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors>\n- `ComfyUI/models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n  <https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors>\n- `ComfyUI/models/vae/LTX23_audio_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors>\n- `ComfyUI/models/vae/LTX23_video_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors>\n- `ComfyUI/models/vae/taeltx2_3.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors>\n- `ComfyUI/models/latent_upscale_models/ltx-2.3-spatial-upscaler-x2-1.1.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors>\n- `ComfyUI/models/latent_upscale_models/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors>\n\nThe LoRA node in this workflow currently points at:\n- `ComfyUI/models/loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`\n\nIf you do not have that exact file, switch the loader to:\n- `ComfyUI/models/loras/ltx-2.3-22b-distilled-lora-384.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors>\n\n**I keep getting errors when running this workflow!**\n\nRun `install.bat` first, then double check that every file above is in the matching folder. The x2 upscaler here is the v1.1 hotfix. If you only have older upscalers, change the LatentUpscaleModelLoader selections inside the Model Loader Subgraph.\n\n**I want to use my own models!**\n\nChange the loaders inside the Model Loader Subgraph -> and keep the destination folders the same."
+        "# Geekatplay Studio · Follow a Guide Video\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n*LTX render graph based on the LTX Director workflows by WhatDreamsCost.*\n\nLTX renders a new clip that follows the motion of one you already have.\n\n## You only need three steps\n1. **Load the guide clip** and match its length and frame rate to the shot.\n2. **Write the prompt and set the length** in the *Models & Length* block.\n3. **Run.**\n\n## Optional\n- **Motion too stiff?** Lower `guide_strength` or `max_guides`. Frames are picked and spread out for you.\n- **From a Smart Timeline:** copy or connect the guide-video values of *Shot Values for the Render*. Speech is handled afterwards in *LipSync GAP Bridge*.\n\n## Optional\n- **Length and models** are inside the *Models & Length* block. Open it to change them.\n- **Third pass:** off means 1.5x, on means 2x. To skip it, bypass *Stage #3* inside the *Render in Passes* block.\n- **Use Optimized Decoding** in the *Decode* block decodes in tiles and needs less VRAM.\n\n## Model Downloads & Folders\n`install.bat` in this package installs the Python packages, ffmpeg, `ComfyUI-KJNodes` and these files. By hand:\n- **LTX-2.3 checkpoint** (`models/checkpoints/`): [ltx-2.3-22b-dev-fp8.safetensors](https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors)\n- **Text encoder** (`models/text_encoders/`): [gemma_3_12B_it_fp4_mixed.safetensors](https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors)\n- **Distilled LoRA** (`models/loras/`): [ltx-2.3-22b-distilled-lora-384.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors)\n- **Audio VAE** (`models/vae/`): [LTX23_audio_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors)\n- **Video VAE** (`models/vae/`): [LTX23_video_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors)\n- **Preview VAE** (`models/vae/`): [taeltx2_3.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors)\n- **x2 upscaler** (`models/latent_upscale_models/`): [ltx-2.3-spatial-upscaler-x2-1.1.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors)\n- **x1.5 upscaler** (`models/latent_upscale_models/`): [ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors)\n\nThe LoRA loader is set to `ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`. If you downloaded by hand, pick the LoRA above in its loader instead. Other LTX 2.3 files work too: choose them in the loaders. More LTX files: [awesome-ltx2](https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file).\n\n**Errors?** Check that every file is in the folder named above and selected in its loader. The x2 upscaler is the v1.1 hotfix.\n\n[Documentation](https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs)"
       ],
-      "color": "#432",
-      "bgcolor": "#653"
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
     },
     {
       "id": 1,
       "type": "34d63160-e149-4935-ab1f-892ffe617fec",
       "pos": [
-        4670,
-        5950
+        2188,
+        492
       ],
       "size": [
-        244.98828125,
+        270,
         114
       ],
       "flags": {},
@@ -256,15 +256,16 @@
       "widgets_values": [
         false
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Decode"
     },
     {
       "id": 10,
       "type": "958b2c7a-1f75-4a30-84a8-892bddb9e426",
       "pos": [
-        3080,
-        5950
+        1148,
+        90
       ],
       "size": [
         440,
@@ -385,19 +386,20 @@
         "",
         5
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561",
+      "title": "Models & Length (Open to Choose)"
     },
     {
       "id": 381,
       "type": "GAPSmartTimelineGuideVideoPrep",
       "pos": [
-        3480,
-        5890
+        60,
+        90
       ],
       "size": [
         420,
-        300
+        278
       ],
       "flags": {},
       "order": 5,
@@ -478,19 +480,20 @@
         0,
         "maintain aspect ratio"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Load the Guide Video"
     },
     {
       "id": 376,
       "type": "GAPSmartTimelineGuideVideoSequencer",
       "pos": [
-        3920,
-        5950
+        610,
+        90
       ],
       "size": [
-        330,
-        220
+        378,
+        230
       ],
       "flags": {},
       "order": 8,
@@ -576,43 +579,20 @@
         "all if under limit else evenly spaced",
         1.0
       ],
-      "color": "#222",
-      "bgcolor": "#000"
-    },
-    {
-      "id": 15,
-      "type": "Note",
-      "pos": [
-        3920,
-        5740
-      ],
-      "size": [
-        250,
-        150
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Smart Timeline V2V Note",
-      "properties": {},
-      "widgets_values": [
-        "Use this workflow when you already have one guide video clip and want LTX to follow its motion.\n\n1. Load the guide clip in GAPSmartTimelineGuideVideoPrep.\n2. Match target_duration_frames and frame_rate to the shot you want to render.\n3. GAPSmartTimelineGuideVideoSequencer will sample frames automatically and spread them across the latent timeline.\n4. Lower guide_strength or max_guides if the motion feels too rigid.\n5. When you come from the Smart Timeline planner, paste or wire the guide-video handoff values directly from GAPSmartTimelineHandoffBridge.\n\nThis is the reusable v2v lane that the Smart Timeline planner guide-video branch is meant to feed. Speech audio remains a separate downstream handoff for the LipSync bridge if you need exact mouth-sync later."
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Follow the Guide Video's Motion"
     },
     {
       "id": 11,
       "type": "360d64f7-96cd-42a6-9b13-6eb0387e17d9",
       "pos": [
-        4410,
-        5950
+        2188,
+        90
       ],
       "size": [
-        246.46875,
-        322.233642578125
+        270,
+        322
       ],
       "flags": {},
       "order": 10,
@@ -698,8 +678,9 @@
       "widgets_values": [
         true
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Render in Passes"
     }
   ],
   "links": [
@@ -880,7 +861,60 @@
       "IMAGE"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Your Guide Video",
+      "bounding": [
+        0,
+        0,
+        1048,
+        1116
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. PROMPT, LENGTH & MODELS",
+      "bounding": [
+        1108,
+        0,
+        560,
+        1116
+      ],
+      "color": "#3F335E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. RENDER ENGINE (nothing to set here)",
+      "bounding": [
+        1728,
+        0,
+        790,
+        1116
+      ],
+      "color": "#233E63",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "4. RESULT · Finished Video",
+      "bounding": [
+        2578,
+        0,
+        760,
+        1116
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "definitions": {
     "subgraphs": [
       {
@@ -6219,12 +6253,12 @@
             "id": 441,
             "type": "MarkdownNote",
             "pos": [
-              2160,
-              5500
+              1720,
+              5330
             ],
             "size": [
               540,
-              1120
+              800
             ],
             "flags": {},
             "order": 7,
@@ -6236,8 +6270,8 @@
             "widgets_values": [
               "# FAQ\n\n**How do I set the length of the video?**\n\nSet the duration and model choices in the Model Loader Subgraph ->\n\nWorkflow docs: <https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs>\n\n**What should I install first?**\n\nRun `install.bat` from this package once. It installs the Python deps, ffmpeg setup, `ComfyUI-KJNodes`, and the bundled LTX model set used by these example workflows.\n\n**Where do I download these models??**\n\nShared LTX links: <https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file>\n\nPut these files here before queuing:\n- `ComfyUI/models/checkpoints/ltx-2.3-22b-dev-fp8.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors>\n- `ComfyUI/models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n  <https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors>\n- `ComfyUI/models/vae/LTX23_audio_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors>\n- `ComfyUI/models/vae/LTX23_video_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors>\n- `ComfyUI/models/vae/taeltx2_3.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors>\n- `ComfyUI/models/latent_upscale_models/ltx-2.3-spatial-upscaler-x2-1.1.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors>\n- `ComfyUI/models/latent_upscale_models/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors>\n\nThe LoRA node in this workflow currently points at:\n- `ComfyUI/models/loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`\n\nIf you do not have that exact file, switch the loader to:\n- `ComfyUI/models/loras/ltx-2.3-22b-distilled-lora-384.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors>\n\n**I keep getting errors when running this workflow!**\n\nRun `install.bat` first, then double check that every file above is in the matching folder. The x2 upscaler here is the v1.1 hotfix. If you only have older upscalers, change the LatentUpscaleModelLoader selections inside the Model Loader Subgraph.\n\n**I want to use my own models!**\n\nChange the loaders inside the Model Loader Subgraph -> and keep the destination folders the same."
             ],
-            "color": "#432",
-            "bgcolor": "#653"
+            "color": "#163742",
+            "bgcolor": "#1F4C5B"
           }
         ],
         "groups": [],
@@ -7495,19 +7529,99 @@
   },
   "config": {},
   "extra": {
-    "frontendVersion": "1.39.19",
+    "ds": {
+      "scale": 0.5,
+      "offset": [
+        60,
+        100
+      ]
+    },
+    "linkPresentation": {
+      "2": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "13": {
+        "hidden": true,
+        "label": "video"
+      },
+      "21": {
+        "hidden": true,
+        "label": "length_seconds"
+      },
+      "22": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "31": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "40": {
+        "hidden": true,
+        "label": "model"
+      },
+      "44": {
+        "hidden": true,
+        "label": "noise"
+      },
+      "45": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "796": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "797": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "798": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "799": {
+        "hidden": true,
+        "label": "guided_positive"
+      },
+      "800": {
+        "hidden": true,
+        "label": "guided_negative"
+      },
+      "802": {
+        "hidden": true,
+        "label": "guided_latent"
+      },
+      "803": {
+        "hidden": true,
+        "label": "latent"
+      },
+      "1037": {
+        "hidden": true,
+        "label": "x2_upscaler"
+      },
+      "1046": {
+        "hidden": true,
+        "label": "images"
+      },
+      "1048": {
+        "hidden": true,
+        "label": "images"
+      }
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
+    },
     "workflowRendererVersion": "LG",
     "VHS_latentpreview": false,
     "VHS_latentpreviewrate": 0,
     "VHS_MetadataImage": true,
-    "VHS_KeepIntermediate": true,
-    "ds": {
-      "scale": 1,
-      "offset": [
-        -3243,
-        -5621
-      ]
-    }
+    "VHS_KeepIntermediate": true
   },
   "version": 0.4
 }

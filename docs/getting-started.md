@@ -87,6 +87,34 @@ If you want to start with a single-clip trim and export workflow, load:
 
 These four workflows are the fastest way to confirm that `GAPLoadVideoUI`, `GAPClipEditor`, `GAPLayerComposer`, `GAPTransitionComposer`, `GAPMotionTextFX`, and `GAPVideoExporter` are all wired correctly. They do not require checkpoints, VAEs, or text encoders.
 
+## Timeline Video Editor
+
+Open `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json`, or add **Geekatplay Video Timeline Editor** to an empty canvas.
+
+The timeline reads from top to bottom: shots with their first and last frames, time in seconds and frames, transitions, prompts with their reference images, and music. The play controls sit under it, then the preview and the details of the selected shot.
+
+1. **Choose a model** in the *Video model* list. **Model files…** shows what each one needs and the folder it belongs in. Models marked *not render-tested* follow ComfyUI's reference workflow but have not been rendered with this suite.
+2. **Add shots** with **+** at the end of the timeline, remove one with its **✕**, and drag shots to reorder them. Set a length by dragging the arrow at either side or typing frames or seconds. *Ripple* moves later shots; *Roll* moves one cut and keeps the film's length.
+3. **Write prompts.** Click a shot's prompt. Add images there, type `@` to mention one, and choose which image is the first or last frame. Timeline thumbnails are previews only.
+4. **Choose transitions, if you want any.** Click **+ Transition** under a cut and write how one shot becomes the next. The model renders that as a *generated bridge* if it can; crossfades, wipes and slides are edits. *Keep project length* uses frames from both sides of the cut, and *Overlap shots* shortens the film.
+5. **Add music, if you want any.** Drag to move it and drag its edges to trim. Press `M` while playing to add markers, then drag cuts onto them with *Snap* on.
+6. **Generate.** Shots render one at a time through ComfyUI's queue, so other jobs still get their turn. You can close the browser; the run continues on the server.
+
+Each run is saved in `output/Geekatplay/VideoEditorSuite/<project>/<run>`:
+
+- `segments`: one file per shot, in order
+- `final`: the finished film
+- `raw`: full clips kept so that later runs can reuse them
+- `run.manifest.json`: settings, seeds, files and checksums
+
+Generate again after an edit and only changed shots render. Music and edit effects never cause a new render. A new order only renders generated bridges and shots that start from the previous shot's last frame. **Resume** in the *Results* tab finishes a stopped run as it was when it started.
+
+**Shot lengths and models.** Models render fixed frame counts and some run at their own frame rate. The editor shows what will be rendered. Surplus frames are trimmed, and speed is kept when frame rates differ. Models that can only end on an image at the very last frame have the clip stretched to fit instead.
+
+**Moving a project.** *Export* saves a zip with the project and its media. *Import* opens that zip, a project JSON file, or a Smart Timeline Planner plan.
+
+**Keyboard.** `Space` plays, arrow keys step one frame (`Shift` for one second), `Home` and `End` jump, `Alt` with left or right moves a shot, `Enter` opens it, `Delete` removes it, and `Ctrl+Z` and `Ctrl+Y` undo and redo.
+
 ## Overlay Showcase Walkthrough
 
 1. Open `Geekatplay Video Editor Suite - Overlay Showcase.json`.
@@ -142,7 +170,7 @@ These four workflows are the fastest way to confirm that `GAPLoadVideoUI`, `GAPC
 
 1. Run `install.bat` first so the bundled LTX model pack lands in the correct folders.
 2. Open one of the LTX workflows from `example_workflows/`.
-3. Read the in-canvas FAQ note inside that workflow before queueing anything.
+3. Read the **How It Works** note inside that workflow before queueing anything.
 4. Confirm that the loader nodes inside the workflow are pointed at the downloaded checkpoint, text encoders, VAEs, and upscalers.
 5. If you swap in your own files, keep them in the same ComfyUI model folder type so the workflow structure stays valid.
 

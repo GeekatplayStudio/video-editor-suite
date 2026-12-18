@@ -1,4 +1,4 @@
-﻿{
+{
   "id": "c80f3abf-7abe-4c24-8663-009ac9c86e3d",
   "revision": 0,
   "last_node_id": 499,
@@ -8,12 +8,12 @@
       "id": 4,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        4160,
-        6110
+        2250,
+        280
       ],
       "size": [
-        210,
-        50
+        270,
+        46
       ],
       "flags": {},
       "order": 10,
@@ -52,19 +52,20 @@
         "secondTabWidth": 65
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Join Picture & Sound Latents"
     },
     {
       "id": 5,
       "type": "SaveVideo",
       "pos": [
-        4890,
-        5950
+        3080,
+        90
       ],
       "size": [
-        500,
-        370
+        680,
+        470
       ],
       "flags": {},
       "order": 13,
@@ -94,19 +95,20 @@
         "auto",
         "auto"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Finished Video · Preview & Save"
     },
     {
       "id": 376,
       "type": "GAPSequencer",
       "pos": [
-        3900,
-        5950
+        1110,
+        90
       ],
       "size": [
-        240,
-        200
+        340,
+        374
       ],
       "flags": {},
       "order": 8,
@@ -584,18 +586,19 @@
         0,
         1
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Where Each Image Lands"
     },
     {
       "id": 481,
       "type": "e8ae487a-31b9-46cf-be65-76e634e0bee1",
       "pos": [
-        4160,
-        6200
+        2250,
+        406
       ],
       "size": [
-        220,
+        270,
         120
       ],
       "flags": {},
@@ -653,18 +656,19 @@
         "ver": "0.19.3"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Your Audio in the Video"
     },
     {
       "id": 1,
       "type": "34d63160-e149-4935-ab1f-892ffe617fec",
       "pos": [
-        4660,
-        5950
+        2650,
+        540
       ],
       "size": [
-        210,
+        270,
         170
       ],
       "flags": {},
@@ -749,18 +753,19 @@
         "ver": "0.17.2"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Decode"
     },
     {
       "id": 11,
       "type": "360d64f7-96cd-42a6-9b13-6eb0387e17d9",
       "pos": [
-        4400,
-        5950
+        2650,
+        90
       ],
       "size": [
-        250,
+        270,
         370
       ],
       "flags": {},
@@ -844,18 +849,19 @@
         "ver": "0.17.2"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Render in Passes"
     },
     {
       "id": 7,
       "type": "2979f3eb-1c4c-45ff-8387-f1f4addb72f4",
       "pos": [
-        4160,
-        5950
+        2250,
+        90
       ],
       "size": [
-        220,
+        270,
         110
       ],
       "flags": {},
@@ -923,19 +929,20 @@
         "ver": "0.17.2"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Empty Video & Sound"
     },
     {
       "id": 381,
       "type": "GAPMultiImageLoader",
       "pos": [
-        3540,
-        5950
+        60,
+        90
       ],
       "size": [
-        340,
-        445
+        400,
+        449
       ],
       "flags": {},
       "order": 0,
@@ -968,15 +975,16 @@
         18,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Your Images · First, Last or Keyframes"
     },
     {
       "id": 10,
       "type": "958b2c7a-1f75-4a30-84a8-892bddb9e426",
       "pos": [
-        2720,
-        5960
+        1610,
+        90
       ],
       "size": [
         390,
@@ -1132,43 +1140,20 @@
         "ver": "0.17.2"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
-    },
-    {
-      "id": 418,
-      "type": "Note",
-      "pos": [
-        2730,
-        5820
-      ],
-      "size": [
-        270,
-        90
-      ],
-      "flags": {},
-      "order": 2,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Model Loader Note",
-      "properties": {},
-      "widgets_values": [
-        "â†“ Select your own models in this subgraph â†“"
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#302647",
+      "bgcolor": "#423561",
+      "title": "Models & Length (Open to Choose)"
     },
     {
       "id": 499,
       "type": "GAPLoadAudioUI",
       "pos": [
-        3130,
-        5960
+        590,
+        90
       ],
       "size": [
         390,
-        378
+        418
       ],
       "flags": {},
       "order": 3,
@@ -1224,80 +1209,35 @@
         null,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
-    },
-    {
-      "id": 15,
-      "type": "Note",
-      "pos": [
-        3900,
-        5740
-      ],
-      "size": [
-        230,
-        150
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Geekatplay Sequencer Note",
-      "properties": {},
-      "widgets_values": [
-        "Use one image at full strength for regular image to video.\n\nIf frame_insert is -1, it will be inserted at the last frame.\n\nThe insert_mode allows to switch between inserting images by setting the exact frame or by setting the exact second."
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Your Audio · Upload & Trim"
     },
     {
       "id": 439,
       "type": "MarkdownNote",
       "pos": [
-        2340,
-        6060
+        60,
+        619
       ],
       "size": [
-          540,
-          1040
+        1390,
+        566
       ],
       "flags": {},
       "order": 5,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "FAQ",
-      "properties": {},
+      "title": "How It Works, Models & Folders",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
       "widgets_values": [
-        "# FAQ\n\n**How do I set the length of the video?**\n\nSet the duration and model choices in the Model Loader Subgraph ->\n\n**How do I use custom audio?**\n\nLoad audio into `GAPLoadAudioUI`, trim it there if needed, and set `use custom audio` to `true` in the sequencer block.\n\n**What is this workflow best for?**\n\nUse this file for first/last-frame image guidance plus custom audio or narration-driven timing. The built-in audio path is lip-sync-ready, but exact phoneme lip-sync still requires an external stage.\n\nWorkflow docs: <https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs>\n\n**What should I install first?**\n\nRun `install.bat` from this package once. It installs the Python deps, ffmpeg setup, `ComfyUI-KJNodes`, and the bundled LTX model set used by these example workflows.\n\n**Where do I download these models??**\n\nShared LTX links: <https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file>\n\nPut these files here before queuing:\n- `ComfyUI/models/checkpoints/ltx-2.3-22b-dev-fp8.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors>\n- `ComfyUI/models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n  <https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors>\n- `ComfyUI/models/vae/LTX23_audio_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors>\n- `ComfyUI/models/vae/LTX23_video_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors>\n- `ComfyUI/models/vae/taeltx2_3.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors>\n- `ComfyUI/models/latent_upscale_models/ltx-2.3-spatial-upscaler-x2-1.1.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors>\n\nThe LoRA node in this workflow currently points at:\n- `ComfyUI/models/loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`\n\nIf you do not have that exact file, switch the loader to:\n- `ComfyUI/models/loras/ltx-2.3-22b-distilled-lora-384.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors>\n\n**I keep getting errors when running this workflow!**\n\nRun `install.bat` first, then double check that every file above is in the matching folder. The x2 upscaler here is the v1.1 hotfix. If you only have older upscalers, change the LatentUpscaleModelLoader selection inside the Model Loader Subgraph.\n\n**I want to use my own models!**\n\nChange the loaders inside the Model Loader Subgraph -> and keep the destination folders the same."
+        "# Geekatplay Studio · First & Last Frame with Your Audio\n**[geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n*LTX render graph based on the LTX Director workflows by WhatDreamsCost.*\n\n## You only need four steps\n1. **Add your images:** one for image to video, two for first and last frame.\n2. **Upload your audio** and trim it. Turn **use custom audio** on in the *Your Audio in the Video* block, or it is ignored.\n3. **Write the prompt and set the length** in the *Models & Length* block.\n4. **Run.**\n\nSpeech follows the audio loosely. For exact mouth movement, run *LipSync GAP Bridge* afterwards.\n\n## Placing images\n- One image at full strength is ordinary image to video.\n- `insert_frame` **-1** puts the image on the last frame.\n- `insert_mode` switches between exact frames and exact seconds.\n\n## Model Downloads & Folders\n`install.bat` in this package installs the Python packages, ffmpeg, `ComfyUI-KJNodes` and these files. By hand:\n- **LTX-2.3 checkpoint** (`models/checkpoints/`): [ltx-2.3-22b-dev-fp8.safetensors](https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors)\n- **Text encoder** (`models/text_encoders/`): [gemma_3_12B_it_fp4_mixed.safetensors](https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors)\n- **Distilled LoRA** (`models/loras/`): [ltx-2.3-22b-distilled-lora-384.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors)\n- **Audio VAE** (`models/vae/`): [LTX23_audio_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors)\n- **Video VAE** (`models/vae/`): [LTX23_video_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors)\n- **Preview VAE** (`models/vae/`): [taeltx2_3.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors)\n- **x2 upscaler** (`models/latent_upscale_models/`): [ltx-2.3-spatial-upscaler-x2-1.1.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors)\n- **x1.5 upscaler** (`models/latent_upscale_models/`): [ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors)\n\nThe LoRA loader is set to `ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`. If you downloaded by hand, pick the LoRA above in its loader instead. Other LTX 2.3 files work too: choose them in the loaders. More LTX files: [awesome-ltx2](https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file).\n\n**Errors?** Check that every file is in the folder named above and selected in its loader. The x2 upscaler is the v1.1 hotfix.\n\n[Documentation](https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs)"
       ],
-      "color": "#323",
-      "bgcolor": "#535"
-    },
-    {
-      "id": 495,
-      "type": "Note",
-      "pos": [
-        3130,
-        6380
-      ],
-      "size": [
-        270,
-        90
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Custom Audio Note",
-      "properties": {},
-      "widgets_values": [
-        "â†‘ Load Custom Audio Here â†‘\n\n(Make sure to set use custom audio to true to enable it)"
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
     }
   ],
   "links": [
@@ -1566,7 +1506,60 @@
       "AUDIO"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Your Images & Audio",
+      "bounding": [
+        0,
+        0,
+        1510,
+        1225
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. PROMPT, LENGTH & MODELS",
+      "bounding": [
+        1570,
+        0,
+        560,
+        1225
+      ],
+      "color": "#3F335E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. RENDER ENGINE (nothing to set here)",
+      "bounding": [
+        2190,
+        0,
+        790,
+        1225
+      ],
+      "color": "#233E63",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "4. RESULT · Finished Video",
+      "bounding": [
+        3040,
+        0,
+        760,
+        1225
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "definitions": {
     "subgraphs": [
       {
@@ -5797,12 +5790,12 @@
             "id": 496,
             "type": "MarkdownNote",
             "pos": [
-              2180,
-              5510
+              1720,
+              5330
             ],
             "size": [
               540,
-              1040
+              800
             ],
             "flags": {},
             "order": 8,
@@ -5814,8 +5807,8 @@
             "widgets_values": [
               "# FAQ\n\n**How do I set the length of the video?**\n\nSet the duration and model choices in the Model Loader Subgraph ->\n\n**How do I use custom audio?**\n\nLoad audio into `GAPLoadAudioUI`, trim it there if needed, and set `use custom audio` to `true` in the sequencer block.\n\nWorkflow docs: <https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs>\n\n**What should I install first?**\n\nRun `install.bat` from this package once. It installs the Python deps, ffmpeg setup, `ComfyUI-KJNodes`, and the bundled LTX model set used by these example workflows.\n\n**Where do I download these models??**\n\nShared LTX links: <https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file>\n\nPut these files here before queuing:\n- `ComfyUI/models/checkpoints/ltx-2.3-22b-dev-fp8.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors>\n- `ComfyUI/models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n  <https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors>\n- `ComfyUI/models/vae/LTX23_audio_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors>\n- `ComfyUI/models/vae/LTX23_video_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors>\n- `ComfyUI/models/vae/taeltx2_3.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors>\n- `ComfyUI/models/latent_upscale_models/ltx-2.3-spatial-upscaler-x2-1.1.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors>\n\nThe LoRA node in this workflow currently points at:\n- `ComfyUI/models/loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`\n\nIf you do not have that exact file, switch the loader to:\n- `ComfyUI/models/loras/ltx-2.3-22b-distilled-lora-384.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors>\n\n**I keep getting errors when running this workflow!**\n\nRun `install.bat` first, then double check that every file above is in the matching folder. The x2 upscaler here is the v1.1 hotfix. If you only have older upscalers, change the LatentUpscaleModelLoader selection inside the Model Loader Subgraph.\n\n**I want to use my own models!**\n\nChange the loaders inside the Model Loader Subgraph -> and keep the destination folders the same."
             ],
-            "color": "#323",
-            "bgcolor": "#535"
+            "color": "#163742",
+            "bgcolor": "#1F4C5B"
           }
         ],
         "groups": [],
@@ -7517,19 +7510,132 @@
   },
   "config": {},
   "extra": {
-    "frontendVersion": "1.42.14",
+    "ds": {
+      "scale": 0.5,
+      "offset": [
+        60,
+        100
+      ]
+    },
+    "linkPresentation": {
+      "2": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "13": {
+        "hidden": true,
+        "label": "video"
+      },
+      "21": {
+        "hidden": true,
+        "label": "length_seconds"
+      },
+      "22": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "31": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "40": {
+        "hidden": true,
+        "label": "model"
+      },
+      "44": {
+        "hidden": true,
+        "label": "noise"
+      },
+      "45": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "796": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "797": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "798": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "799": {
+        "hidden": true,
+        "label": "guided_positive"
+      },
+      "800": {
+        "hidden": true,
+        "label": "guided_negative"
+      },
+      "802": {
+        "hidden": true,
+        "label": "guided_latent"
+      },
+      "803": {
+        "hidden": true,
+        "label": "video_latent"
+      },
+      "1046": {
+        "hidden": true,
+        "label": "images"
+      },
+      "1048": {
+        "hidden": true,
+        "label": "images"
+      },
+      "1104": {
+        "hidden": true,
+        "label": "frame_rate"
+      },
+      "1109": {
+        "hidden": true,
+        "label": "frame_rate"
+      },
+      "1116": {
+        "hidden": true,
+        "label": "x2_upscaler"
+      },
+      "1132": {
+        "hidden": true,
+        "label": "frame_rate"
+      },
+      "1157": {
+        "hidden": true,
+        "label": "images"
+      },
+      "1158": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "1164": {
+        "hidden": true,
+        "label": "use custom audio"
+      },
+      "1176": {
+        "hidden": true,
+        "label": "use custom audio"
+      },
+      "1199": {
+        "hidden": true,
+        "label": "frame_rate"
+      },
+      "1200": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "1201": {
+        "hidden": true,
+        "label": "audio"
+      }
+    },
     "workflowRendererVersion": "LG",
     "VHS_latentpreview": false,
     "VHS_latentpreviewrate": 0,
     "VHS_MetadataImage": true,
-    "VHS_KeepIntermediate": true,
-    "ds": {
-      "scale": 0.6830134553650705,
-      "offset": [
-        -2314.684986327,
-        -5200.910351747899
-      ]
-    }
+    "VHS_KeepIntermediate": true
   },
   "version": 0.4
 }

@@ -1,0 +1,353 @@
+{
+  "id": "487a2dc4-d7a4-49dc-ac6b-d4fc0b84571b",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        1130
+      ],
+      "size": [
+        1180,
+        424
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "inputs": [],
+      "outputs": [],
+      "title": "How It Works",
+      "widgets_values": [
+        "# Geekatplay Studio · Images in Shots\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nThe example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\n| Shot | What it shows |\n| --- | --- |\n| Text | No images |\n| First frame | Starts on `@image1` |\n| First and last | Travels from `@image1` to `@image2` |\n| Reference | `@image1` guides the subject but is not a frame |\n\nImages are added, replaced, reordered and assigned **in the shot editor only**. Thumbnails on the timeline are previews: click one to enlarge it. Each shot has its own `@image` numbers.\n\nBetween *Text* and *First frame* there is a **generated bridge** with its own prompt. Choose *Hard cut* to drop it.\n\nPress **Generate** in the editor. Every shot is rendered and saved, then the film is assembled, with no further clicks. The film then plays in **Finished Film**, where you can also pick a single shot or save a copy. The **Timeline Generate** node does the same from ComfyUI's Run button, so use one or the other.\n\nFiles go to `output/Geekatplay/VideoEditorSuite/<project>/<run>`: `segments` has one file per shot and `final` has the film.\n\n### Needs\nMiniMax H3 Base with both the fl2va and ref2va files, because it is the only profile here that accepts general references. With another model, the editor marks the shots it cannot render and keeps your images."
+      ],
+      "widgets_values_named": {
+        "text": "# Geekatplay Studio · Images in Shots\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nThe example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\n| Shot | What it shows |\n| --- | --- |\n| Text | No images |\n| First frame | Starts on `@image1` |\n| First and last | Travels from `@image1` to `@image2` |\n| Reference | `@image1` guides the subject but is not a frame |\n\nImages are added, replaced, reordered and assigned **in the shot editor only**. Thumbnails on the timeline are previews: click one to enlarge it. Each shot has its own `@image` numbers.\n\nBetween *Text* and *First frame* there is a **generated bridge** with its own prompt. Choose *Hard cut* to drop it.\n\nPress **Generate** in the editor. Every shot is rendered and saved, then the film is assembled, with no further clicks. The film then plays in **Finished Film**, where you can also pick a single shot or save a copy. The **Timeline Generate** node does the same from ComfyUI's Run button, so use one or the other.\n\nFiles go to `output/Geekatplay/VideoEditorSuite/<project>/<run>`: `segments` has one file per shot and `final` has the film.\n\n### Needs\nMiniMax H3 Base with both the fl2va and ref2va files, because it is the only profile here that accepts general references. With another model, the editor marks the shots it cannot render and keeps your images."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 2,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        40,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            1,
+            3
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Lighthouse\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":608,\"height\":352,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"minimax-h3\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-text\",\"name\":\"Text\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-first\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-pair\",\"name\":\"First and last\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]},{\"id\":\"shot-ref\",\"name\":\"Reference\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"The lighthouse from @image1 stands in deep snow at night, its lamp turning, snowflakes drifting.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"reference\"}]}],\"transitions\":[{\"treatment\":\"bridge\",\"frames\":24,\"prompt\":\"Night lifts into sunset as the camera rises from the harbor toward a lighthouse.\",\"seed\":null,\"id\":\"bridge-1\",\"from_shot\":\"shot-text\",\"to_shot\":\"shot-first\"}],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Lighthouse\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":608,\"height\":352,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"minimax-h3\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-text\",\"name\":\"Text\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-first\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-pair\",\"name\":\"First and last\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]},{\"id\":\"shot-ref\",\"name\":\"Reference\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"The lighthouse from @image1 stands in deep snow at night, its lamp turning, snowflakes drifting.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"reference\"}]}],\"transitions\":[{\"treatment\":\"bridge\",\"frames\":24,\"prompt\":\"Night lifts into sunset as the camera rises from the harbor toward a lighthouse.\",\"seed\":null,\"id\":\"bridge-1\",\"from_shot\":\"shot-text\",\"to_shot\":\"shot-first\"}],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "START HERE · Your Timeline"
+    },
+    {
+      "id": 3,
+      "type": "GAPTimelineGenerate",
+      "pos": [
+        2180,
+        90
+      ],
+      "size": [
+        420,
+        66
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineGenerate",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "run_id",
+          "name": "run_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest_path",
+          "name": "manifest_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Render the Film with ComfyUI's Run Button"
+    },
+    {
+      "id": 4,
+      "type": "PreviewAny",
+      "pos": [
+        2180,
+        236
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Timeline Summary",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 5,
+      "type": "GAPTimelineResult",
+      "pos": [
+        1360,
+        90
+      ],
+      "size": [
+        680,
+        600
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Finished Film · Preview & Save"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      1,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      0,
+      5,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Your Timeline",
+      "bounding": [
+        0,
+        0,
+        1260,
+        1594
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. RESULT · Finished Film",
+      "bounding": [
+        1320,
+        0,
+        760,
+        1594
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. RUN FROM COMFYUI (Optional)",
+      "bounding": [
+        2140,
+        0,
+        560,
+        1594
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5,
+      "offset": [
+        60,
+        100
+      ]
+    },
+    "linkPresentation": {
+      "1": {
+        "hidden": true,
+        "label": "project"
+      },
+      "2": {
+        "hidden": true,
+        "label": "summary"
+      },
+      "3": {
+        "hidden": true,
+        "label": "project"
+      }
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
+    }
+  },
+  "version": 0.4
+}

@@ -376,6 +376,34 @@ Behavior note:
 - `multi_output` is only built when all loaded images end up at the same size.
 - If resize settings produce mixed sizes, the batch output falls back to a placeholder tensor but the individual outputs still work.
 
+## Timeline Video Editor Nodes
+
+### `GAPVideoTimelineEditor`
+
+Edits a complete timeline project. See [Timeline Video Editor](getting-started.md#timeline-video-editor) for the controls.
+
+- Input `project_json` is hidden and maintained by the editor.
+- Outputs: `project` (validated JSON), `summary` (length, problems and model adjustments), `total_frames`, `duration_seconds`.
+- Loads no video model. Its own **Generate** button starts a run without the other nodes.
+
+### `GAPTimelineGenerate`
+
+Starts the same run as the editor's Generate button when you press ComfyUI's Run.
+
+- Input: `project`.
+- Outputs: `run_id`, `manifest_path`, `status`.
+- The node finishes as soon as the run is accepted. The shots then render as further queue entries, so nodes connected after it cannot wait for the film. Follow progress in the editor.
+
+### `GAPTimelineResult`
+
+Plays the newest finished film of a project, and each of its shots, on the node. It fills in by itself when a render finishes, whether you used the editor's **Generate** or ComfyUI's Run button. **Save a copy…** downloads the video shown; the line below it says where the original was saved.
+
+- Input: `project`.
+- Outputs: `video`, `video_path`, `segments` (JSON list of shot files in order), `manifest`.
+- The player needs no connected outputs. Connect `video` to use the film in other nodes; that stops with a message when the project has no finished film.
+
+`GAPTimelineFrame` and `GAPTimelineSaveShot` are internal nodes used by a run. You do not need to add them.
+
 ## Media Input And Utility Nodes
 
 ### `GAPLoadVideoUI`
@@ -550,7 +578,7 @@ Usage note:
 
 ### `GAPVideoExporter`
 
-Output node that encodes `IMAGE` plus optional `AUDIO` into a file.
+Output node that encodes `IMAGE` plus optional `AUDIO` into a file and previews it on the node. Browsers cannot play some `mkv` and ProRes files; they are still saved.
 
 Use it when:
 - You are ready to render the final editorial result from the suite.

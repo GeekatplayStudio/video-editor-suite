@@ -1,4 +1,4 @@
-﻿{
+{
   "id": "3eec52f0-6820-4508-b590-d911e23047ec",
   "revision": 0,
   "last_node_id": 8,
@@ -8,32 +8,34 @@
       "id": 1,
       "type": "MarkdownNote",
       "pos": [
-        60,
-        40
+        40,
+        1090
       ],
       "size": [
-        560,
-        520
+        1140,
+        351
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "LipSync GAP Bridge",
-      "properties": {},
+      "title": "How It Works",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
       "widgets_values": [
-        "# Geekatplay LipSync GAP Bridge\n\nUse this workflow after you already have a talking-head or face-visible source clip.\n\n**Required add-on**\n- Install `GeekatplayStudio/ComfyUI-LipSync-GAP` into `ComfyUI/custom_nodes`.\n- Run its `install.bat` so `ComfyUI/models/latentsync/latentsync_unet.pt`, the Whisper checkpoint, and `latentsync/weights/face_landmarker.task` are available.\n\n**How to use it**\n1. Load the source video in `GAPLoadVideoUI`.\n2. Load the target speech or narration in `GAPLoadAudioUI`, or feed the planner handoff `speech_audio_path` into its `audio_input`.\n3. When you come from Smart Timeline handoff, wire `speech_trim_start_seconds` into `start_time_input` and `target_duration_seconds` into `duration_input` so the loader matches the full selected segment before you fine-tune trim.\n4. Trim the narration in `GAPLoadAudioUI` only if you want to lip-sync a subsection of the take.\n5. Select a standard SD 1.5 compatible checkpoint in `CheckpointLoaderSimple`; the workflow only uses its VAE output for the LipSync GAP loader.\n6. Tune `GapLipSyncModelLoader` precision and Whisper size if needed.\n7. Keep `frame_rate` aligned to the source clip and export with `GAPVideoExporter`.\n\nThis bridge stays separate from the LTX generation lanes on purpose. It is the post-generation stage when you need exact mouth motion rather than the lighter audio-driven LTX path."
+        "# Geekatplay Studio · Lip-Sync\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nUse it after you have a clip with a visible face.\n\n## You only need three steps\n1. **Upload the video** on the left.\n2. **Upload the voice** on the right. Trim it only to sync part of the clip.\n3. **Run.** The synced clip is saved. Keep `frame_rate` the same as the source clip.\n\n## Needs an add-on\n- Install `GeekatplayStudio/ComfyUI-LipSync-GAP` into `ComfyUI/custom_nodes` and run its `install.bat`. It adds `models/latentsync/latentsync_unet.pt`, the Whisper model and `latentsync/weights/face_landmarker.task`. Without it, two nodes here show as missing.\n- Choose any SD 1.5 checkpoint. Only its VAE is used.\n\n## From a Smart Timeline\nConnect `speech_audio_path` to `audio_input`, `speech_trim_start_seconds` to `start_time_input` and `target_duration_seconds` to `duration_input`.\n"
       ],
-      "color": "#323",
-      "bgcolor": "#535"
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
     },
     {
       "id": 2,
       "type": "CheckpointLoaderSimple",
       "pos": [
-        80,
-        620
+        1320,
+        90
       ],
       "size": [
         315,
@@ -70,19 +72,20 @@
       "widgets_values": [
         "v2-1_768-ema-pruned.safetensors"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561",
+      "title": "SD 1.5 Checkpoint (VAE Only)"
     },
     {
       "id": 3,
       "type": "GapLipSyncModelLoader",
       "pos": [
-        450,
-        600
+        1320,
+        268
       ],
       "size": [
         315,
-        150
+        136
       ],
       "flags": {},
       "order": 2,
@@ -111,18 +114,19 @@
         "tiny",
         "fp16"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561",
+      "title": "Lip-Sync Model"
     },
     {
       "id": 4,
       "type": "GAPLoadVideoUI",
       "pos": [
-        80,
-        810
+        40,
+        90
       ],
       "size": [
-        440,
+        690,
         920
       ],
       "flags": {},
@@ -178,19 +182,20 @@
         null,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Your Video · Upload & Trim"
     },
     {
       "id": 5,
       "type": "GAPLoadAudioUI",
       "pos": [
-        570,
-        1030
+        790,
+        90
       ],
       "size": [
         390,
-        378
+        418
       ],
       "flags": {},
       "order": 4,
@@ -245,19 +250,20 @@
         null,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Your Voice · Upload & Trim"
     },
     {
       "id": 6,
       "type": "GapLipSyncSampler",
       "pos": [
-        1020,
-        920
+        1940,
+        90
       ],
       "size": [
-        350,
-        266
+        680,
+        242
       ],
       "flags": {},
       "order": 5,
@@ -307,19 +313,20 @@
         0,
         0
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Lip-Sync"
     },
     {
       "id": 7,
       "type": "GAPVideoExporter",
       "pos": [
-        1450,
-        940
+        1940,
+        412
       ],
       "size": [
-        340,
-        310
+        680,
+        718
       ],
       "flags": {},
       "order": 6,
@@ -366,32 +373,9 @@
         "192k",
         true
       ],
-      "color": "#322",
-      "bgcolor": "#533"
-    },
-    {
-      "id": 8,
-      "type": "Note",
-      "pos": [
-        590,
-        1430
-      ],
-      "size": [
-        300,
-        110
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Audio Trim Note",
-      "properties": {},
-      "widgets_values": [
-        "Trim narration here first if you only want to lip-sync a subsection of the source clip."
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Save the Video (Format & Quality)"
     }
   ],
   "links": [
@@ -444,17 +428,77 @@
       "AUDIO"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Video & Voice",
+      "bounding": [
+        0,
+        0,
+        1220,
+        1481
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. MODELS (set once)",
+      "bounding": [
+        1280,
+        0,
+        560,
+        1481
+      ],
+      "color": "#3F335E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. RESULT · Lip-Sync & Save",
+      "bounding": [
+        1900,
+        0,
+        760,
+        1481
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "config": {},
   "extra": {
-    "workflowRendererVersion": "LG",
-    "frontendVersion": "1.36.14",
     "ds": {
-      "scale": 0.85,
+      "scale": 0.5,
       "offset": [
-        820,
-        520
+        60,
+        100
       ]
-    }
+    },
+    "linkPresentation": {
+      "2": {
+        "hidden": true,
+        "label": "models"
+      },
+      "3": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "4": {
+        "hidden": true,
+        "label": "images"
+      }
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
+    },
+    "workflowRendererVersion": "LG"
   }
 }

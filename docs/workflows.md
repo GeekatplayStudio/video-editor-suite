@@ -2,6 +2,24 @@
 
 ## Included Example Files
 
+Every workflow has the same layout: numbered groups from left to right, with **START HERE** and a **How It Works** note first and the result last. Groups marked *nothing to set here* can be left alone. Named tags replace the long wires between groups.
+
+### Timeline Video Editor workflows
+
+Five workflows share the same `GAPVideoTimelineEditor` node. Each has a note on the canvas with its steps and requirements.
+
+| `Geekatplay Video Editor Suite - Timeline Video Editor - …` | Shows | Needs |
+| --- | --- | --- |
+| `Unified Local Generate.json` | The whole journey with one click | Any ready model; set to LTX-2.5 |
+| `Local Model Templates.json` | Every supported model with one shot per mode | The files listed beside each editor |
+| `Music Timing.json` | Waveform, scrubbing, markers, snapping a cut | Any ready model, example media |
+| `Reference and First-Last Shots.json` | First, last and reference images, `@imageN`, a generated bridge | MiniMax H3 fl2va and ref2va files, example media |
+| `Resume and Reassemble.json` | Reusing finished shots, resuming, using the film in a graph | Any ready model; set to LTX-2.5 |
+
+Each one has a **Finished Film** player (`GAPTimelineResult`) that shows the film and every shot as soon as a render finishes.
+
+Example media: ComfyUI copies the files in `docs/assets/timeline-example` to `ComfyUI/input/geekatplay_example` when it starts, and never overwrites a file already there. The two images were generated with LTX-2.5 and the beat was synthesised for this package.
+
 ### `Geekatplay Video Editor Suite - Overlay Showcase.json`
 
 Purpose:
@@ -155,15 +173,15 @@ Requirements:
 ### `Geekatplay Video Editor Suite - Smart Timeline Unified Render.json`
 
 Purpose:
-Provides one Smart Timeline render canvas that preserves the working Director render path, adds a manual `Use FFLF Lane` toggle, and routes either the Director output or the first/last-frame lane into one shared `SaveVideo` preview branch.
+Provides one Smart Timeline render canvas that preserves the working Director render path, adds a manual `Render a First & Last Shot` toggle, and routes either the Director output or the first/last-frame lane into one shared `SaveVideo` preview branch.
 
 Use this workflow when:
 - You want to stay on one Smart Timeline canvas instead of switching between the Director render workflow and the dedicated FFLF lane workflow.
 - You want Director-compatible `t2v` and `i2v` shots to keep using the existing Director render path.
-- You want first/last-frame shots to render on the same canvas by turning on `Use FFLF Lane` before queueing.
+- You want first/last-frame shots to render on the same canvas by turning on `Render a First & Last Shot` before queueing.
 
 Requirements:
-- Leave `Use FFLF Lane` off for Director-compatible shots and turn it on only when the selected planner shot is `fflf`.
+- Leave `Render a First & Last Shot` off for Director-compatible shots and turn it on only when the selected planner shot is `fflf`.
 - This unified workflow ends at `SaveVideo` preview/save. For the full Director mux export path, keep using `Geekatplay Video Editor Suite - Smart Timeline Director Render.json`.
 
 ### `Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`

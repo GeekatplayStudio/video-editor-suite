@@ -1,4 +1,4 @@
-﻿{
+{
   "id": "7c4f75e3-b3fc-44ef-bdc1-55c6ffed5faa",
   "revision": 0,
   "last_node_id": 4,
@@ -6,37 +6,39 @@
   "nodes": [
     {
       "id": 1,
-      "type": "Note",
+      "type": "MarkdownNote",
       "pos": [
-        80,
-        60
+        790,
+        90
       ],
       "size": [
-        360,
-        160
+        460,
+        235
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "Geekatplay Clip Editor Export",
-      "properties": {},
+      "title": "How It Works",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
       "widgets_values": [
-        "1. Load a source clip with GAPLoadVideoUI.\n2. Use GAPClipEditor to trim, retime, loop, ping-pong, and fade the clip.\n3. Queue the workflow to export the edited result to ComfyUI/output/Geekatplay/VideoEditorSuite.\n4. No extra checkpoints, VAEs, or text encoders are required for this workflow. Put source videos in ComfyUI/input or upload them directly in GAPLoadVideoUI."
+        "# Geekatplay Studio · Clip Editor\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n## You only need three steps\n1. **Upload a clip** and trim it in the loader.\n2. **Set the edit:** speed, loop, ping-pong and fades.\n3. **Run.** The edited clip is saved.\n\n**No models needed.** Put your files in `ComfyUI/input` or upload them in the loader. Finished videos go to `output/Geekatplay/VideoEditorSuite`.\n"
       ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
     },
     {
       "id": 2,
       "type": "GAPLoadVideoUI",
       "pos": [
-        80,
-        270
+        40,
+        90
       ],
       "size": [
-        440,
+        690,
         920
       ],
       "flags": {},
@@ -94,19 +96,20 @@
         null,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Your Video · Upload & Trim"
     },
     {
       "id": 3,
       "type": "GAPClipEditor",
       "pos": [
-        610,
-        480
+        1390,
+        90
       ],
       "size": [
         320,
-        330
+        358
       ],
       "flags": {},
       "order": 2,
@@ -167,19 +170,20 @@
         4,
         6
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Trim, Speed, Loop & Fades"
     },
     {
       "id": 4,
       "type": "GAPVideoExporter",
       "pos": [
-        1030,
-        500
+        2010,
+        90
       ],
       "size": [
-        340,
-        310
+        680,
+        718
       ],
       "flags": {},
       "order": 3,
@@ -226,8 +230,9 @@
         "192k",
         true
       ],
-      "color": "#322",
-      "bgcolor": "#533"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Save the Video (Format & Quality)"
     }
   ],
   "links": [
@@ -264,18 +269,82 @@
       "AUDIO"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Your Clip",
+      "bounding": [
+        0,
+        0,
+        1290,
+        1050
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. EDIT · Trim, Speed & Fades",
+      "bounding": [
+        1350,
+        0,
+        560,
+        1050
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. RESULT · Save the Video",
+      "bounding": [
+        1970,
+        0,
+        760,
+        1050
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "config": {},
   "extra": {
-    "frontendVersion": "1.42.14",
-    "workflowRendererVersion": "LG",
     "ds": {
-      "scale": 0.9,
+      "scale": 0.5,
       "offset": [
-        0,
-        0
+        60,
+        100
       ]
-    }
+    },
+    "linkPresentation": {
+      "1": {
+        "hidden": true,
+        "label": "images"
+      },
+      "2": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "3": {
+        "hidden": true,
+        "label": "images"
+      },
+      "4": {
+        "hidden": true,
+        "label": "audio"
+      }
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
+    },
+    "workflowRendererVersion": "LG"
   },
   "version": 0.4
 }

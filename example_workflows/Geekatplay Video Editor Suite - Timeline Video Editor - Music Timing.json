@@ -1,0 +1,353 @@
+{
+  "id": "620669e8-1493-42ad-9595-6f769cb35b98",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        1130
+      ],
+      "size": [
+        1180,
+        308
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "inputs": [],
+      "outputs": [],
+      "title": "How It Works",
+      "widgets_values": [
+        "# Geekatplay Studio · Cut to Music\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nThe example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\n- **Play** plays picture and music together. Drag the playhead to hear the music under it.\n- Markers sit on the first beat of every bar (48 frames at 120 BPM, 24 fps).\n- The cut after *Dawn* is deliberately 7 frames late. Choose **Roll**, keep **Snap** on and drag that cut onto its marker.\n- Music stays where it is when shots change. Click the music to set trim, gain and fades.\n\nPress **Generate** in the editor. Every shot is rendered and saved, then the film is assembled, with no further clicks. The film then plays in **Finished Film**, where you can also pick a single shot or save a copy. The **Timeline Generate** node does the same from ComfyUI's Run button, so use one or the other.\n\nFiles go to `output/Geekatplay/VideoEditorSuite/<project>/<run>`: `segments` has one file per shot and `final` has the film.\n\n### Needs\nLTX-2.5 distilled or any other ready model. Use **+ Music** to work with your own track."
+      ],
+      "widgets_values_named": {
+        "text": "# Geekatplay Studio · Cut to Music\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nThe example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\n- **Play** plays picture and music together. Drag the playhead to hear the music under it.\n- Markers sit on the first beat of every bar (48 frames at 120 BPM, 24 fps).\n- The cut after *Dawn* is deliberately 7 frames late. Choose **Roll**, keep **Snap** on and drag that cut onto its marker.\n- Music stays where it is when shots change. Click the music to set trim, gain and fades.\n\nPress **Generate** in the editor. Every shot is rendered and saved, then the film is assembled, with no further clicks. The film then plays in **Finished Film**, where you can also pick a single shot or save a copy. The **Timeline Generate** node does the same from ComfyUI's Run button, so use one or the other.\n\nFiles go to `output/Geekatplay/VideoEditorSuite/<project>/<run>`: `segments` has one file per shot and `final` has the film.\n\n### Needs\nLTX-2.5 distilled or any other ready model. Use **+ Music** to work with your own track."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 2,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        40,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            1,
+            3
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Cut to the beat\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":768,\"height\":448,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"ltx-2.5-distilled\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":-9},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"beat\",\"kind\":\"audio\",\"label\":\"beat-120bpm.mp3\",\"file\":{\"name\":\"beat-120bpm.mp3\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":12}],\"shots\":[{\"id\":\"shot-night\",\"name\":\"Night\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-dawn\",\"name\":\"Dawn\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":55,\"prompt_original\":\"Dawn over the same harbor, pink sky, gulls lifting off a wooden pier, the camera glides slowly forward.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-street\",\"name\":\"Street\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":41,\"prompt_original\":\"A baker opens the shutters of a small shop on a cobbled street, warm light spills out, handheld close shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-market\",\"name\":\"Market\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"A morning market, hands arranging oranges on a stall, shallow focus, slow push in.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]}],\"transitions\":[],\"music_tracks\":[{\"start_frame\":0,\"trim_in\":0,\"trim_out\":8,\"gain_db\":-3,\"fade_in\":0,\"fade_out\":0.5,\"mute\":false,\"loop\":false,\"id\":\"music-beat\",\"asset_id\":\"beat\"}],\"markers\":[48,96,144,192],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Cut to the beat\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":768,\"height\":448,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"ltx-2.5-distilled\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":-9},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"beat\",\"kind\":\"audio\",\"label\":\"beat-120bpm.mp3\",\"file\":{\"name\":\"beat-120bpm.mp3\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":12}],\"shots\":[{\"id\":\"shot-night\",\"name\":\"Night\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-dawn\",\"name\":\"Dawn\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":55,\"prompt_original\":\"Dawn over the same harbor, pink sky, gulls lifting off a wooden pier, the camera glides slowly forward.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-street\",\"name\":\"Street\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":41,\"prompt_original\":\"A baker opens the shutters of a small shop on a cobbled street, warm light spills out, handheld close shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-market\",\"name\":\"Market\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":48,\"prompt_original\":\"A morning market, hands arranging oranges on a stall, shallow focus, slow push in.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]}],\"transitions\":[],\"music_tracks\":[{\"start_frame\":0,\"trim_in\":0,\"trim_out\":8,\"gain_db\":-3,\"fade_in\":0,\"fade_out\":0.5,\"mute\":false,\"loop\":false,\"id\":\"music-beat\",\"asset_id\":\"beat\"}],\"markers\":[48,96,144,192],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "START HERE · Your Timeline"
+    },
+    {
+      "id": 3,
+      "type": "GAPTimelineGenerate",
+      "pos": [
+        2180,
+        90
+      ],
+      "size": [
+        420,
+        66
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineGenerate",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "run_id",
+          "name": "run_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest_path",
+          "name": "manifest_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "status",
+          "name": "status",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Render the Film with ComfyUI's Run Button"
+    },
+    {
+      "id": 4,
+      "type": "PreviewAny",
+      "pos": [
+        2180,
+        236
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Timeline Summary",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 5,
+      "type": "GAPTimelineResult",
+      "pos": [
+        1360,
+        90
+      ],
+      "size": [
+        680,
+        600
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Finished Film · Preview & Save"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      1,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      0,
+      5,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Your Timeline",
+      "bounding": [
+        0,
+        0,
+        1260,
+        1478
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. RESULT · Finished Film",
+      "bounding": [
+        1320,
+        0,
+        760,
+        1478
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. RUN FROM COMFYUI (Optional)",
+      "bounding": [
+        2140,
+        0,
+        560,
+        1478
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5,
+      "offset": [
+        60,
+        100
+      ]
+    },
+    "linkPresentation": {
+      "1": {
+        "hidden": true,
+        "label": "project"
+      },
+      "2": {
+        "hidden": true,
+        "label": "summary"
+      },
+      "3": {
+        "hidden": true,
+        "label": "project"
+      }
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
+    }
+  },
+  "version": 0.4
+}

@@ -6,38 +6,40 @@
   "nodes": [
     {
       "id": 1,
-      "type": "Note",
+      "type": "MarkdownNote",
       "pos": [
-        60,
-        40
+        40,
+        1388
       ],
       "size": [
-        560,
-        520
+        1240,
+        320
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "Geekatplay Smart Timeline Director Debug - NO RENDER",
-      "properties": {},
+      "title": "How It Works",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
       "widgets_values": [
-        "Smart Timeline Director Debug - NO RENDER\n\nThis workflow never renders video. It only writes debug files so you can inspect the Director lane inputs.\n\nIt writes:\n- the full timeline plan JSON\n- router summary\n- contract selector summary\n- selected contract JSON\n- Director bridge summary\n- supervisor summary\n\nIf the selector says no contract found, change selection_mode or pick a Director-compatible t2v/i2v shot. If the bridge says director_ready=0, the selected shot belongs in a non-Director lane. If audio-related handoff looks wrong, recheck the planner Music Bed Upload Music and trim settings plus the selected shot's Speech Audio fields before rerunning. Open the separate Director Render workflow when you want actual video output."
+        "# Geekatplay Studio · Timeline Check, No Render\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nThis workflow **never renders video**. It writes text reports that show what the Director would receive.\n\n## You only need three steps\n1. **Build the timeline:** *Add Text*, *Add Image*, *Add Video* or *Add First/Last*. Click a shot to edit its prompt, length and files. Music and speech are added there too.\n2. **Select the shot** you want to check.\n3. **Run** and read the reports.\n\n## Reading the result\n- **No contract found:** change `selection_mode` or select a text or image shot.\n- **director_ready=0:** that shot belongs to the V2V or FFLF workflow.\n- **Wrong audio:** check the planner's music trim and the shot's *Speech Audio*.\n\nOpen *Smart Timeline Director Render* for real video.\n"
       ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
     },
     {
       "id": 2,
       "type": "GAPSmartTimelinePlanner",
       "pos": [
-        540,
-        60
+        40,
+        90
       ],
       "size": [
         1240,
-        1180
+        1218
       ],
       "flags": {},
       "order": 1,
@@ -112,19 +114,20 @@
         2,
         false
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "START HERE · Build Your Timeline"
     },
     {
       "id": 5,
       "type": "GAPSmartTimelineRouter",
       "pos": [
-        620,
-        1290
+        1440,
+        90
       ],
       "size": [
         420,
-        320
+        248
       ],
       "flags": {},
       "order": 2,
@@ -197,19 +200,20 @@
       "widgets_values": [
         "{}"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Sort Shots by Type"
     },
     {
       "id": 6,
       "type": "GAPSmartTimelineContractSelector",
       "pos": [
-        1080,
-        1290
+        1440,
+        418
       ],
       "size": [
         420,
-        420
+        520
       ],
       "flags": {},
       "order": 3,
@@ -334,19 +338,20 @@
         1,
         0
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Pick the Shot"
     },
     {
       "id": 7,
       "type": "GAPSmartTimelineDirectorBridge",
       "pos": [
-        1540,
-        1290
+        1990,
+        90
       ],
       "size": [
         420,
-        300
+        422
       ],
       "flags": {},
       "order": 4,
@@ -446,19 +451,20 @@
         "{}",
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Director Shot Values"
     },
     {
       "id": 3,
       "type": "GAPSmartTimelineSupervisor",
       "pos": [
-        2000,
-        1290
+        1990,
+        592
       ],
       "size": [
         420,
-        300
+        568
       ],
       "flags": {},
       "order": 10,
@@ -517,19 +523,20 @@
       "widgets_values": [
         "{}"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Check What Is Still Missing"
     },
     {
       "id": 14,
       "type": "GAPTextExporter",
       "pos": [
-        2480,
-        1290
+        3080,
+        562
       ],
       "size": [
         360,
-        160
+        156
       ],
       "flags": {},
       "order": 12,
@@ -563,19 +570,20 @@
         "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_planner_summary",
         "txt"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Report · What Is Missing"
     },
     {
       "id": 48,
       "type": "GAPTextExporter",
       "pos": [
-        2480,
-        1490
+        2590,
+        326
       ],
       "size": [
         360,
-        160
+        156
       ],
       "flags": {},
       "order": 34,
@@ -609,20 +617,20 @@
         "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_router_summary",
         "txt"
       ],
-      "color": "#222",
-      "bgcolor": "#000",
-      "title": "Export Router Summary"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Report · Shot Types"
     },
     {
       "id": 49,
       "type": "GAPTextExporter",
       "pos": [
-        2480,
-        1690
+        2590,
+        562
       ],
       "size": [
         360,
-        160
+        156
       ],
       "flags": {},
       "order": 35,
@@ -656,20 +664,20 @@
         "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_contract_selector_summary",
         "txt"
       ],
-      "color": "#222",
-      "bgcolor": "#000",
-      "title": "Export Selector Summary"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Report · Selected Shot"
     },
     {
       "id": 50,
       "type": "GAPTextExporter",
       "pos": [
-        2480,
-        1890
+        3080,
+        326
       ],
       "size": [
         360,
-        160
+        156
       ],
       "flags": {},
       "order": 36,
@@ -703,20 +711,20 @@
         "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_director_bridge_summary",
         "txt"
       ],
-      "color": "#222",
-      "bgcolor": "#000",
-      "title": "Export Bridge Summary"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Report · Director Values"
     },
     {
       "id": 51,
       "type": "GAPTextExporter",
       "pos": [
-        2480,
-        2090
+        3080,
+        90
       ],
       "size": [
         360,
-        160
+        156
       ],
       "flags": {},
       "order": 37,
@@ -750,20 +758,20 @@
         "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_selected_contract",
         "json"
       ],
-      "color": "#222",
-      "bgcolor": "#000",
-      "title": "Export Selected Contract JSON"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Report · Selected Shot (JSON)"
     },
     {
       "id": 52,
       "type": "GAPTextExporter",
       "pos": [
-        2480,
-        2290
+        2590,
+        90
       ],
       "size": [
         360,
-        160
+        156
       ],
       "flags": {},
       "order": 38,
@@ -797,9 +805,9 @@
         "Geekatplay/VideoEditorSuite/debug_only_smart_timeline_plan",
         "json"
       ],
-      "color": "#222",
-      "bgcolor": "#000",
-      "title": "Export Timeline Plan JSON"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Report · Whole Timeline (JSON)"
     }
   ],
   "links": [
@@ -884,15 +892,92 @@
       "STRING"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Build Your Timeline",
+      "bounding": [
+        0,
+        0,
+        1320,
+        1748
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. CHECK THE ROUTE (nothing to set here)",
+      "bounding": [
+        1380,
+        0,
+        1090,
+        1748
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. RESULTS · Text Reports",
+      "bounding": [
+        2530,
+        0,
+        970,
+        1748
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.9085173501577287,
+      "scale": 0.5,
       "offset": [
-        68.07216575611864,
-        31.377901945706032
+        60,
+        100
       ]
+    },
+    "linkPresentation": {
+      "1": {
+        "hidden": true,
+        "label": "timeline_plan"
+      },
+      "18": {
+        "hidden": true,
+        "label": "summary"
+      },
+      "90": {
+        "hidden": true,
+        "label": "summary"
+      },
+      "91": {
+        "hidden": true,
+        "label": "summary"
+      },
+      "92": {
+        "hidden": true,
+        "label": "summary"
+      },
+      "93": {
+        "hidden": true,
+        "label": "contract_json"
+      },
+      "94": {
+        "hidden": true,
+        "label": "timeline_plan"
+      }
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
     }
   },
   "version": 0.4

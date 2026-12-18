@@ -1,4 +1,4 @@
-﻿{
+{
   "id": "465e498b-4017-4e31-ad16-844dda61f107",
   "revision": 0,
   "last_node_id": 93,
@@ -8,12 +8,12 @@
       "id": 80,
       "type": "LoraLoaderModelOnly",
       "pos": [
-        1530,
-        4160
+        1320,
+        632
       ],
       "size": [
         280,
-        90
+        82
       ],
       "flags": {},
       "order": 11,
@@ -57,19 +57,20 @@
         "ltx2\\ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors",
         0.5
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561",
+      "title": "Distilled LoRA"
     },
     {
       "id": 4,
       "type": "VAELoaderKJ",
       "pos": [
-        1530,
-        4470
+        1730,
+        486
       ],
       "size": [
-        260,
-        110
+        270,
+        106
       ],
       "flags": {},
       "order": 0,
@@ -85,7 +86,7 @@
           ]
         }
       ],
-      "title": "Audio VAELoader",
+      "title": "Audio VAE",
       "properties": {
         "cnr_id": "comfyui-kjnodes",
         "ver": "487c7d86a0230aae3d8c0a37d517159b73834f85",
@@ -96,19 +97,19 @@
         "main_device",
         "bf16"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 3,
       "type": "VAELoaderKJ",
       "pos": [
-        1530,
-        4620
+        1730,
+        300
       ],
       "size": [
-        260,
-        110
+        270,
+        106
       ],
       "flags": {},
       "order": 1,
@@ -126,7 +127,7 @@
           ]
         }
       ],
-      "title": "Video VAELoader",
+      "title": "Video VAE",
       "properties": {
         "cnr_id": "comfyui-kjnodes",
         "ver": "1.2.5",
@@ -137,19 +138,19 @@
         "main_device",
         "bf16"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 13,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        4190,
-        4390
+        1260,
+        2041
       ],
       "size": [
-        200,
-        50
+        270,
+        46
       ],
       "flags": {},
       "order": 21,
@@ -183,19 +184,20 @@
         "Node name for S&R": "LTXVSeparateAVLatent"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Split Picture & Sound"
     },
     {
       "id": 54,
       "type": "BasicScheduler",
       "pos": [
-        3530,
-        4170
+        2510,
+        2171
       ],
       "size": [
-        210,
-        110
+        270,
+        106
       ],
       "flags": {},
       "order": 14,
@@ -226,19 +228,20 @@
         4,
         0.42
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Steps"
     },
     {
       "id": 53,
       "type": "KSamplerSelect",
       "pos": [
-        3530,
-        4070
+        2510,
+        2033
       ],
       "size": [
-        210,
-        60
+        270,
+        58
       ],
       "flags": {},
       "order": 2,
@@ -268,19 +271,20 @@
       "widgets_values": [
         "euler"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Sampler"
     },
     {
       "id": 47,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3750,
-        3930
+        2910,
+        1855
       ],
       "size": [
-        230,
-        220
+        270,
+        106
       ],
       "flags": {},
       "order": 27,
@@ -323,7 +327,7 @@
         {
           "name": "denoised_output",
           "type": "LATENT",
-          "links": []
+          "links": null
         }
       ],
       "properties": {
@@ -339,19 +343,20 @@
         "secondTabWidth": 65
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Render"
     },
     {
       "id": 52,
       "type": "LTXVLatentUpsampler",
       "pos": [
-        3040,
-        4160
+        1710,
+        2139
       ],
       "size": [
-        250,
-        70
+        270,
+        66
       ],
       "flags": {},
       "order": 23,
@@ -395,19 +400,20 @@
         "secondTabWidth": 65
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Upscale x2"
     },
     {
       "id": 50,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        3300,
-        4170
+        2110,
+        2097
       ],
       "size": [
-        210,
-        60
+        270,
+        46
       ],
       "flags": {},
       "order": 26,
@@ -446,19 +452,20 @@
         "secondTabWidth": 65
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Join Picture & Sound Latents"
     },
     {
       "id": 79,
       "type": "LTX2SamplingPreviewOverride",
       "pos": [
-        1530,
-        4020
+        1320,
+        454
       ],
       "size": [
-        270,
-        100
+        280,
+        98
       ],
       "flags": {},
       "order": 10,
@@ -499,19 +506,20 @@
       "widgets_values": [
         24
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561",
+      "title": "Live Preview While Rendering"
     },
     {
       "id": 78,
       "type": "VAELoaderKJ",
       "pos": [
-        1530,
-        3870
+        1320,
+        268
       ],
       "size": [
-        270,
-        110
+        280,
+        106
       ],
       "flags": {},
       "order": 3,
@@ -526,7 +534,7 @@
           ]
         }
       ],
-      "title": "Tiny VAELoader KJ",
+      "title": "Preview VAE",
       "properties": {
         "cnr_id": "comfyui-kjnodes",
         "ver": "1.2.5",
@@ -537,19 +545,19 @@
         "main_device",
         "bf16"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 10,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3960,
-        4390
+        1260,
+        1855
       ],
       "size": [
-        220,
-        210
+        270,
+        106
       ],
       "flags": {},
       "order": 20,
@@ -592,7 +600,7 @@
         {
           "name": "denoised_output",
           "type": "LATENT",
-          "links": []
+          "links": null
         }
       ],
       "properties": {
@@ -608,19 +616,20 @@
         "secondTabWidth": 65
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Render"
     },
     {
       "id": 28,
       "type": "RandomNoise",
       "pos": [
-        3740,
-        4390
+        860,
+        2033
       ],
       "size": [
-        210,
-        90
+        270,
+        82
       ],
       "flags": {},
       "order": 4,
@@ -645,19 +654,20 @@
         12,
         "fixed"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Seed"
     },
     {
       "id": 29,
       "type": "KSamplerSelect",
       "pos": [
-        3740,
-        4520
+        860,
+        2195
       ],
       "size": [
-        210,
-        60
+        270,
+        58
       ],
       "flags": {},
       "order": 5,
@@ -687,19 +697,20 @@
       "widgets_values": [
         "euler"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Sampler"
     },
     {
       "id": 11,
       "type": "BasicScheduler",
       "pos": [
-        3740,
-        4620
+        860,
+        2333
       ],
       "size": [
-        210,
-        110
+        270,
+        106
       ],
       "flags": {},
       "order": 13,
@@ -730,19 +741,20 @@
         8,
         1
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Steps"
     },
     {
       "id": 9,
       "type": "CFGGuider",
       "pos": [
-        3520,
-        4390
+        860,
+        1855
       ],
       "size": [
-        210,
-        100
+        270,
+        98
       ],
       "flags": {},
       "order": 18,
@@ -788,19 +800,20 @@
       "widgets_values": [
         1
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Guidance (CFG)"
     },
     {
       "id": 7,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        3520,
-        4530
+        460,
+        2097
       ],
       "size": [
-        210,
-        50
+        270,
+        46
       ],
       "flags": {},
       "order": 19,
@@ -832,19 +845,20 @@
         "Node name for S&R": "LTXVConcatAVLatent"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Join Picture & Sound Latents"
     },
     {
       "id": 48,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        3990,
-        3930
+        2910,
+        2041
       ],
       "size": [
-        200,
-        50
+        270,
+        46
       ],
       "flags": {},
       "order": 28,
@@ -885,15 +899,16 @@
         "secondTabWidth": 65
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Split Picture & Sound"
     },
     {
       "id": 30,
       "type": "SaveVideo",
       "pos": [
-        4670,
-        4260
+        2160,
+        90
       ],
       "size": [
         680,
@@ -920,19 +935,20 @@
         "auto",
         "auto"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Finished Video · Preview & Save"
     },
     {
       "id": 57,
       "type": "LatentUpscaleModelLoader",
       "pos": [
-        3040,
-        4050
+        1710,
+        2001
       ],
       "size": [
-        250,
-        70
+        270,
+        58
       ],
       "flags": {},
       "order": 6,
@@ -955,19 +971,20 @@
       "widgets_values": [
         "ltx-2.3-spatial-upscaler-x2-1.1.safetensors"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "x2 Upscale Model"
     },
     {
       "id": 8,
       "type": "GAPDirectorGuide",
       "pos": [
-        3290,
-        4400
+        460,
+        1855
       ],
       "size": [
-        210,
-        180
+        270,
+        162
       ],
       "flags": {},
       "order": 17,
@@ -1036,19 +1053,20 @@
         0.5,
         "bicubic"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Apply Guide Images"
     },
     {
       "id": 49,
       "type": "CFGGuider",
       "pos": [
-        3530,
-        3930
+        2510,
+        1855
       ],
       "size": [
-        210,
-        100
+        270,
+        98
       ],
       "flags": {},
       "order": 25,
@@ -1094,19 +1112,20 @@
       "widgets_values": [
         1
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Guidance (CFG)"
     },
     {
       "id": 55,
       "type": "LTXVCropGuides",
       "pos": [
-        3040,
-        3940
+        1710,
+        1855
       ],
       "size": [
-        250,
-        70
+        270,
+        66
       ],
       "flags": {},
       "order": 22,
@@ -1157,19 +1176,20 @@
         "Node name for S&R": "LTXVCropGuides"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Remove Guide Frames"
     },
     {
       "id": 58,
       "type": "GAPDirectorGuide",
       "pos": [
-        3300,
-        3940
+        2110,
+        1855
       ],
       "size": [
-        210,
-        190
+        270,
+        162
       ],
       "flags": {},
       "order": 24,
@@ -1234,19 +1254,20 @@
         1,
         "bicubic"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Apply Guide Images"
     },
     {
       "id": 14,
       "type": "LTXVCropGuides",
       "pos": [
-        4200,
-        3930
+        2910,
+        2167
       ],
       "size": [
-        180,
-        70
+        270,
+        66
       ],
       "flags": {},
       "order": 29,
@@ -1293,19 +1314,20 @@
         "Node name for S&R": "LTXVCropGuides"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23",
+      "title": "Remove Guide Frames"
     },
     {
       "id": 16,
       "type": "LTXVAudioVAEDecode",
       "pos": [
-        4440,
-        4260
+        3340,
+        1855
       ],
       "size": [
-        210,
-        50
+        270,
+        46
       ],
       "flags": {},
       "order": 30,
@@ -1338,19 +1360,20 @@
         "Node name for S&R": "LTXVAudioVAEDecode"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Decode Sound"
     },
     {
       "id": 46,
       "type": "GAPDirector",
       "pos": [
-        1860,
-        3970
+        40,
+        90
       ],
       "size": [
         1120,
-        777
+        941
       ],
       "flags": {},
       "order": 12,
@@ -1481,7 +1504,7 @@
         {
           "name": "combined_audio",
           "type": "AUDIO",
-          "links": []
+          "links": null
         }
       ],
       "properties": {
@@ -1508,18 +1531,21 @@
         32,
         18,
         ""
-      ]
+      ],
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "START HERE · Prompt Timeline"
     },
     {
       "id": 77,
       "type": "CheckpointLoaderSimple",
       "pos": [
-        1240,
-        4020
+        1320,
+        90
       ],
       "size": [
-        270,
-        100
+        280,
+        98
       ],
       "flags": {},
       "order": 7,
@@ -1552,19 +1578,20 @@
       "widgets_values": [
         "ltx-2.3-22b-dev-fp8.safetensors"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561",
+      "title": "LTX-2.3 Checkpoint"
     },
     {
       "id": 15,
       "type": "VAEDecode",
       "pos": [
-        4440,
-        4350
+        3340,
+        1981
       ],
       "size": [
-        210,
-        50
+        270,
+        46
       ],
       "flags": {},
       "order": 31,
@@ -1596,19 +1623,20 @@
         "Node name for S&R": "VAEDecode"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Decode Picture"
     },
     {
       "id": 17,
       "type": "CreateVideo",
       "pos": [
-        4440,
-        4440
+        3340,
+        2107
       ],
       "size": [
-        210,
-        80
+        270,
+        174
       ],
       "flags": {},
       "order": 32,
@@ -1651,19 +1679,20 @@
       "widgets_values": [
         24
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
+      "title": "Join Picture & Sound"
     },
     {
       "id": 5,
       "type": "LTXVConditioning",
       "pos": [
-        3040,
-        4400
+        60,
+        1961
       ],
       "size": [
-        240,
-        80
+        270,
+        78
       ],
       "flags": {},
       "order": 16,
@@ -1719,19 +1748,20 @@
       "widgets_values": [
         24
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Set Frame Rate"
     },
     {
       "id": 26,
       "type": "ConditioningZeroOut",
       "pos": [
-        3040,
-        4530
+        60,
+        1855
       ],
       "size": [
-        240,
-        30
+        270,
+        26
       ],
       "flags": {},
       "order": 15,
@@ -1758,39 +1788,16 @@
         "Node name for S&R": "ConditioningZeroOut"
       },
       "widgets_values": [],
-      "color": "#222",
-      "bgcolor": "#000"
-    },
-    {
-      "id": 92,
-      "type": "MarkdownNote",
-      "pos": [
-        1240,
-        4170
-      ],
-      "size": [
-        520,
-        1180
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "FAQ",
-      "properties": {},
-      "widgets_values": [
-        "# FAQ\n\n**How do I use this??**\n\nBuild your prompt and segments in the director timeline, then verify the Model Loader block before queuing.\n\nWorkflow docs: <https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs>\n\n**Which LTX jobs is this workflow best for?**\n\n- Use this file for text-to-video and timeline-guided image-to-video.\n- Use the bundled First Last Frame workflows for first/last-frame and sparse keyframe shots.\n- For V2V-style motion guidance, load a reference clip with `GAPLoadVideoUI` in a guide-based LTX workflow and feed its `IMAGE` output into `GAPSequencer`.\n- The bundled audio path is audio-driven and lip-sync-ready, but strict phoneme lip-sync still needs an external stage.\n\n**What should I install first?**\n\nRun `install.bat` from this package once. It installs the Python deps, ffmpeg setup, `ComfyUI-KJNodes`, and the bundled LTX model set used by these example workflows.\n\n**Where do I download these models??**\n\nShared LTX links: <https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file>\n\nPut these files here before queuing:\n- `ComfyUI/models/checkpoints/ltx-2.3-22b-dev-fp8.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors>\n- `ComfyUI/models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n  <https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors>\n- `ComfyUI/models/text_encoders/ltx-2.3_text_projection_bf16.safetensors`\n  Browse the LTX-2.3 files page: <https://huggingface.co/Lightricks/LTX-2.3/tree/main>\n- `ComfyUI/models/vae/LTX23_audio_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors>\n- `ComfyUI/models/vae/LTX23_video_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors>\n- `ComfyUI/models/vae/taeltx2_3.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors>\n- `ComfyUI/models/latent_upscale_models/ltx-2.3-spatial-upscaler-x2-1.1.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors>\n\nThe LoRA node in this workflow currently points at:\n- `ComfyUI/models/loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`\n\nIf you do not have that exact file, switch the loader to:\n- `ComfyUI/models/loras/ltx-2.3-22b-distilled-lora-384.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors>\n\n**I'm getting errors when running this workflow!**\n\nRun `install.bat` first, then double check that every file above is in the matching folder. The x2 upscaler here is the v1.1 hotfix. If you only have older upscalers, change the LatentUpscaleModelLoader selection inside the Model Loader block.\n\n**I want to use my own models!**\n\nChange the loaders in the Model Loader block and keep the destination folders the same."
-      ],
-      "color": "#322",
-      "bgcolor": "#533"
+      "color": "#1C422E",
+      "bgcolor": "#26593E",
+      "title": "Empty Negative Prompt"
     },
     {
       "id": 84,
       "type": "DualCLIPLoader",
       "pos": [
-        1530,
-        4290
+        1730,
+        90
       ],
       "size": [
         270,
@@ -1820,32 +1827,35 @@
         "ltxv",
         "default"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#302647",
+      "bgcolor": "#423561",
+      "title": "Text Encoder"
     },
     {
       "id": 93,
       "type": "MarkdownNote",
       "pos": [
-        900,
-        3600
+        40,
+        1111
       ],
       "size": [
-        900,
-        420
+        1120,
+        554
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "Geekatplay LTX 2.3 Director Lab",
-      "properties": {},
+      "title": "How It Works, Models & Folders",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
       "widgets_values": [
-        "# Geekatplay LTX 2.3 Director Lab\n\nThis lab intentionally keeps the fully expanded Director canvas from `LTX Director Example Workflow (Fixed).json` so it opens on older ComfyUI builds without the newer UUID-style subgraph wrapper nodes.\n\nUse this file for:\n- text-to-video\n- timeline prompt edits\n- guide-image timing inside `GAPDirector`\n\nUse the dedicated companion workflows for the other modes:\n- `LTX I2V First Last Frame 2 Stage Workflow v6.json` or `LTX I2V First Last Frame 3 Stage Workflow v6.json` for first/last-frame and image-to-video\n- `LTX I2V FFLF Custom Audio Workflow - SUPPORTS LATEST COMFYUI VERSION - V3.json` for custom audio and audio-driven shots\n- `Geekatplay Video Editor Suite - LipSync GAP Bridge.json` for exact mouth-sync after generation when `ComfyUI-LipSync-GAP` is installed\n\nThis keeps the director lab compatible while still pointing at the full Geekatplay LTX stack."
+        "# Geekatplay Studio · LTX 2.3 Director Lab\n**[geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n*LTX render graph based on the LTX Director workflows by WhatDreamsCost.*\n\n## You only need three steps\n1. **Write your shots** on the prompt timeline. Add images there for image to video.\n2. **Check the models** once. Every loader must show a file you have.\n3. **Run.** The video is rendered, upscaled and saved with sound.\n\n## Which workflow for which job\n- **Here:** text to video and images placed on a timeline.\n- **First and last frame, keyframes:** *LTX I2V First Last Frame 2 Stage* or *3 Stage*.\n- **Your own audio:** *LTX I2V FFLF Custom Audio*. Exact mouth movement: *LipSync GAP Bridge* afterwards.\n- **Follow the motion of a clip:** *Smart Timeline V2V Lane*.\n\n## Model Downloads & Folders\n`install.bat` in this package installs the Python packages, ffmpeg, `ComfyUI-KJNodes` and these files. By hand:\n- **LTX-2.3 checkpoint** (`models/checkpoints/`): [ltx-2.3-22b-dev-fp8.safetensors](https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors)\n- **Text encoder** (`models/text_encoders/`): [gemma_3_12B_it_fp4_mixed.safetensors](https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors)\n- **Text projection** (`models/text_encoders/`): [ltx-2.3_text_projection_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/text_encoders/ltx-2.3_text_projection_bf16.safetensors)\n- **Distilled LoRA** (`models/loras/`): [ltx-2.3-22b-distilled-lora-384.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors)\n- **Audio VAE** (`models/vae/`): [LTX23_audio_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors)\n- **Video VAE** (`models/vae/`): [LTX23_video_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors)\n- **Preview VAE** (`models/vae/`): [taeltx2_3.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors)\n- **x2 upscaler** (`models/latent_upscale_models/`): [ltx-2.3-spatial-upscaler-x2-1.1.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors)\n\nThe LoRA loader is set to `ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`. If you downloaded by hand, pick the LoRA above in its loader instead. Other LTX 2.3 files work too: choose them in the loaders. More LTX files: [awesome-ltx2](https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file).\n\n**Errors?** Check that every file is in the folder named above and selected in its loader. The x2 upscaler is the v1.1 hotfix.\n\n[Documentation](https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs)"
       ],
-      "color": "#323",
-      "bgcolor": "#535"
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
     }
   ],
   "links": [
@@ -2340,54 +2350,80 @@
   ],
   "groups": [
     {
-      "id": 3,
-      "title": "Models",
+      "id": 1,
+      "title": "1. START HERE · Write Your Shots",
       "bounding": [
-        1230,
-        3800,
-        590,
-        943.6
+        0,
+        0,
+        1200,
+        1705
       ],
-      "color": "#3f789e",
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. MODELS (set once)",
+      "bounding": [
+        1260,
+        0,
+        800,
+        1705
+      ],
+      "color": "#3F335E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "4. RESULT · Finished Video",
+      "bounding": [
+        2120,
+        0,
+        760,
+        1705
+      ],
+      "color": "#184D3D",
       "font_size": 24,
       "flags": {}
     },
     {
       "id": 4,
-      "title": "Stage #1",
+      "title": "3A. FIRST PASS (nothing to set here)",
       "bounding": [
-        3020,
-        4320,
-        1380,
-        423.6
+        0,
+        1765,
+        1590,
+        714
       ],
-      "color": "#3f789e",
+      "color": "#224F38",
       "font_size": 24,
       "flags": {}
     },
     {
       "id": 5,
-      "title": "Stage #2 Upscale",
+      "title": "3B. UPSCALE PASS (nothing to set here)",
       "bounding": [
-        3020,
-        3860,
-        1380,
-        430
+        1650,
+        1765,
+        1590,
+        714
       ],
-      "color": "#3f789e",
+      "color": "#5E431E",
       "font_size": 24,
       "flags": {}
     },
     {
       "id": 6,
-      "title": "Process Video",
+      "title": "3C. DECODE",
       "bounding": [
-        4430,
-        4180,
-        930,
-        563.6
+        3300,
+        1765,
+        560,
+        714
       ],
-      "color": "#3f789e",
+      "color": "#233E63",
       "font_size": 24,
       "flags": {}
     }
@@ -2395,13 +2431,134 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.5730855330117197,
+      "scale": 0.5,
       "offset": [
-        -201.37060625041624,
-        -3463.614317275976
+        60,
+        100
       ]
     },
-    "frontendVersion": "1.42.14",
+    "linkPresentation": {
+      "16": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "54": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "55": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "56": {
+        "hidden": true,
+        "label": "video"
+      },
+      "58": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "59": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "113": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "114": {
+        "hidden": true,
+        "label": "model"
+      },
+      "115": {
+        "hidden": true,
+        "label": "model"
+      },
+      "116": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "117": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "118": {
+        "hidden": true,
+        "label": "video_latent"
+      },
+      "119": {
+        "hidden": true,
+        "label": "audio_latent"
+      },
+      "120": {
+        "hidden": true,
+        "label": "frame_rate"
+      },
+      "121": {
+        "hidden": true,
+        "label": "frame_rate"
+      },
+      "122": {
+        "hidden": true,
+        "label": "guide_data"
+      },
+      "142": {
+        "hidden": true,
+        "label": "video_latent"
+      },
+      "143": {
+        "hidden": true,
+        "label": "audio_latent"
+      },
+      "145": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "149": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "151": {
+        "hidden": true,
+        "label": "guide_data"
+      },
+      "157": {
+        "hidden": true,
+        "label": "seed"
+      },
+      "158": {
+        "hidden": true,
+        "label": "model"
+      },
+      "159": {
+        "hidden": true,
+        "label": "model"
+      },
+      "188": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "189": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "199": {
+        "hidden": true,
+        "label": "model"
+      },
+      "202": {
+        "hidden": true,
+        "label": "audio_latent"
+      },
+      "208": {
+        "hidden": true,
+        "label": "latent"
+      },
+      "211": {
+        "hidden": true,
+        "label": "text_encoder"
+      }
+    },
     "VHS_latentpreview": false,
     "VHS_latentpreviewrate": 0,
     "VHS_MetadataImage": true,

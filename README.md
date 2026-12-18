@@ -9,6 +9,18 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 - Practical video-editing nodes for trimming, retiming, looping, ping-pong playback, layered video compositing, transitions, text overlays, freeze holds, speed ramps, audio ducking, muxed export, and LTX timeline safety checks.
 - Example workflows that open directly in ComfyUI and give you a starting point for multi-clip edits.
 
+## Timeline Video Editor
+
+`GAPVideoTimelineEditor` is one node for a whole film: shots, a prompt per shot with its own `@image1`-style references, optional transitions and music, and a single **Generate** button.
+
+- Pick a local video model from a list. The editor shows which are ready, which need files, and which modes have been render-tested here. Nothing is downloaded for you.
+- Every shot is saved to its own file and the film is assembled automatically, frame-exact, for any number of shots.
+- Change one shot and only that shot renders again. Cancelled, failed or interrupted runs can be resumed.
+- Play the timeline with music, hear the music while scrubbing, and snap cuts to markers.
+- An optional local text model can rewrite prompts. The original is always kept.
+
+Start with `Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json` and read [Timeline Video Editor](docs/getting-started.md#timeline-video-editor).
+
 ## What Is Different In This Fork
 
 - Every copied node lives under the `GAP*` namespace so this package can stay installed beside the original node pack without collisions.
@@ -52,7 +64,7 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 ## README Maintenance Rule
 
 - Every new node, bundled workflow, or user-facing LTX feature added to this fork should also be added to this README.
-- When a workflow gains a new mode, dependency, or setup requirement, update both this README and the in-canvas workflow FAQ note in the same change.
+- When a workflow gains a new mode, dependency, or setup requirement, update both this README and the in-canvas **How It Works** note in the same change.
 - If a new feature is experimental or depends on an external node pack, label it clearly here instead of implying that it is built in.
 
 ## One-Click Install
@@ -103,6 +115,12 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 - `GAPIntAffine`: small integer affine helper for bundled workflow frame-count math without external math packs.
 - `GAPMultiImageLoader`: gallery-driven multi-image loading.
 
+### Timeline Video Editor
+
+- `GAPVideoTimelineEditor`: the timeline, shot, reference, transition and music editor. Outputs the project and loads no video model.
+- `GAPTimelineGenerate`: renders every shot of a project and assembles the film from ComfyUI's Run button.
+- `GAPTimelineResult`: plays the newest finished film and every shot on the canvas, saves a copy, and loads the film for use in a graph.
+
 ### Media Loading And Utility
 
 - `GAPLoadVideoUI`: video trimming, preview, crop, resize, and audio extraction.
@@ -120,6 +138,16 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 
 ## Example Workflows
 
+- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json`
+  The complete journey in one editor, text-only so it runs without extra media.
+- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Local Model Templates.json`
+  One small project per supported model, each with a shot for every mode and the exact files it needs.
+- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Music Timing.json`
+  Waveform, audible scrubbing, beat markers and a cut to fix by snapping.
+- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Reference and First-Last Shots.json`
+  Text, first-frame, first-and-last-frame and reference shots with `@imageN` mentions and a generated bridge.
+- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Resume and Reassemble.json`
+  Regenerate one changed shot, reuse the others and load the film into a graph.
 - `example_workflows/Geekatplay Video Editor Suite - Overlay Showcase.json`
   A base clip feeds `GAPLayerComposer`, then `GAPMotionTextFX`, then `GAPVideoExporter` for picture-in-picture and overlay-style edits.
 - `example_workflows/Geekatplay Video Editor Suite - Transition Showcase.json`
@@ -139,7 +167,7 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json`
   A focused first/last-frame Smart Timeline lane that routes one `fflf` contract through `GAPSmartTimelineHandoffBridge`, `GAPSmartTimelineFirstLastGuidePrep`, and the bundled LTX first/last-frame render path.
 - `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Unified Render.json`
-  A single Smart Timeline canvas that keeps the working Director render path, adds an in-canvas `Use FFLF Lane` toggle, and routes either the Director output or the first/last-frame lane into one shared `SaveVideo` preview branch.
+  A single Smart Timeline canvas that keeps the working Director render path, adds an in-canvas `Render a First & Last Shot` toggle, and routes either the Director output or the first/last-frame lane into one shared `SaveVideo` preview branch.
 - `example_workflows/Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`
   A compatibility-safe Director hub built from the fully expanded `LTX Director Example Workflow (Fixed)` canvas, with an in-canvas note that points you to the companion first/last-frame, custom-audio, and lip-sync workflows.
 - `example_workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`
@@ -167,7 +195,7 @@ Bundled workflow refresh note: these JSON files were refreshed to the current lo
 
 - If you only want editorial tools, start with the four Geekatplay editor/export demo workflows. They do not need checkpoints, VAEs, or text encoders.
 - If you want the compatibility-safe bundled LTX entry point, start with `Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`. It keeps the full expanded Director canvas and points to the companion workflows for the other modes.
-- If you want one Smart Timeline render canvas for both Director-compatible shots and first/last-frame shots, start with `Geekatplay Video Editor Suite - Smart Timeline Unified Render.json` and turn on `Use FFLF Lane` only when the selected shot is `fflf`.
+- If you want one Smart Timeline render canvas for both Director-compatible shots and first/last-frame shots, start with `Geekatplay Video Editor Suite - Smart Timeline Unified Render.json` and turn on `Render a First & Last Shot` only when the selected shot is `fflf`.
 - If you want the mixed timeline planner to actually render all Director-compatible (`t2v` / `i2v`) segments on the Director lane, start with `Geekatplay Video Editor Suite - Smart Timeline Director Render.json`.
 - If that render workflow finishes too fast or produces no video, run `Geekatplay Video Editor Suite - Smart Timeline Director Debug.json` first and inspect the exported router, selector, bridge, contract, and plan files in `ComfyUI/output/Geekatplay/VideoEditorSuite`.
 - If you want a focused reusable guide-video render lane for smart-timeline `v2v` shots, start with `Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`.
@@ -239,6 +267,8 @@ The current fork already exposes most of the practical LTX 2.3 workflow surface:
 
 ## Compatibility
 
+- Needs ComfyUI 0.35.0 or newer. The timeline editor's prompt enhancement needs 0.44.0 or newer.
+- Media paths must be inside ComfyUI's `input`, `output` or `temp` folder. Paths elsewhere on disk are refused.
 - This package is additive and does not replace the original WhatDreamsCost package.
 - The bundled LTX workflows expect the LTX-capable nodes plus `ComfyUI-KJNodes`; `install.bat` now installs that node pack automatically.
 - The custom guide socket type remains `GUIDE_DATA` for workflow compatibility.

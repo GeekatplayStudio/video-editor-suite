@@ -1,4 +1,4 @@
-﻿{
+{
   "id": "6b8b362b-f957-4d48-9d50-7573305db59f",
   "revision": 0,
   "last_node_id": 11,
@@ -6,37 +6,39 @@
   "nodes": [
     {
       "id": 1,
-      "type": "Note",
+      "type": "MarkdownNote",
       "pos": [
-        80,
-        60
+        40,
+        1090
       ],
       "size": [
-        460,
-        240
+        1440,
+        298
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "Geekatplay Full Edit Chain - No Timeline",
-      "properties": {},
+      "title": "How It Works",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
       "widgets_values": [
-        "1. Load two source clips with GAPLoadVideoUI.\n2. Blend them with GAPTransitionComposer.\n3. Use GAPClipEditor to trim, retime, or loop the combined sequence.\n4. Optional: upload a music bed in GAPLoadAudioUI, use its preview trim UI to set the source range, then mix it with GAPAudioBedMixer.\n5. Add titles or freeze inserts with GAPMotionTextFX.\n6. Export the final result with GAPVideoExporter.\n7. There is no timeline node in this workflow. This file is editorial only.\n8. Text entered in GAPMotionTextFX is burned in as an overlay on the existing frames and does not drive text-to-video generation.\n9. No extra checkpoints, VAEs, or text encoders are required for this workflow. Put source videos or music in ComfyUI/input or upload them directly in the loader nodes.\n10. If you want a timeline workflow, open Geekatplay Video Editor Suite - Smart Timeline Planner.json or Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json instead."
+        "# Geekatplay Studio · Full Edit Chain\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n## You only need three steps\n1. **Upload two clips**, first on the left and second on the right.\n2. **Choose the edit:** the transition, then trim, speed or loop the joined clip, then a title or a freeze.\n3. **Run.** You get a preview and an exported file.\n\n## Optional\n- **Music:** upload a track, set its range in the loader and mix it under the clip.\n- Text in the title node is drawn on the picture. It does not generate video.\n- For a timeline, open *Timeline Video Editor - Unified Local Generate*.\n\n**No models needed.** Put your files in `ComfyUI/input` or upload them in the loader. Finished videos go to `output/Geekatplay/VideoEditorSuite`.\n"
       ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
     },
     {
       "id": 2,
       "type": "GAPLoadVideoUI",
       "pos": [
-        80,
-        300
+        40,
+        90
       ],
       "size": [
-        440,
+        690,
         920
       ],
       "flags": {},
@@ -94,18 +96,19 @@
         null,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "First Clip · Upload & Trim"
     },
     {
       "id": 3,
       "type": "GAPLoadVideoUI",
       "pos": [
-        580,
-        300
+        790,
+        90
       ],
       "size": [
-        440,
+        690,
         920
       ],
       "flags": {},
@@ -163,19 +166,20 @@
         null,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Second Clip · Upload & Trim"
     },
     {
       "id": 4,
       "type": "GAPTransitionComposer",
       "pos": [
-        1090,
-        470
+        1620,
+        90
       ],
       "size": [
-        340,
-        330
+        360,
+        262
       ],
       "flags": {},
       "order": 3,
@@ -242,19 +246,20 @@
         "match primary",
         true
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Transition Between the Clips"
     },
     {
       "id": 5,
       "type": "GAPClipEditor",
       "pos": [
-        1490,
-        520
+        1620,
+        432
       ],
       "size": [
-        320,
-        330
+        360,
+        358
       ],
       "flags": {},
       "order": 4,
@@ -317,19 +322,20 @@
         3,
         4
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Trim, Speed, Loop & Fades"
     },
     {
       "id": 8,
       "type": "GAPLoadAudioUI",
       "pos": [
-        1490,
-        100
+        2240,
+        90
       ],
       "size": [
         390,
-        378
+        418
       ],
       "flags": {},
       "order": 5,
@@ -384,19 +390,20 @@
         null,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50",
+      "title": "Your Music · Upload & Trim"
     },
     {
       "id": 9,
       "type": "GAPAudioBedMixer",
       "pos": [
-        1910,
-        100
+        2240,
+        588
       ],
       "size": [
-        330,
-        220
+        390,
+        222
       ],
       "flags": {},
       "order": 6,
@@ -476,19 +483,20 @@
         0.35,
         "trim"
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50",
+      "title": "Mix the Music Under the Clip"
     },
     {
       "id": 6,
       "type": "GAPMotionTextFX",
       "pos": [
-        1910,
-        430
+        1620,
+        870
       ],
       "size": [
         360,
-        560
+        580
       ],
       "flags": {},
       "order": 7,
@@ -510,14 +518,16 @@
           "name": "images",
           "type": "IMAGE",
           "links": [
-            9
+            9,
+            15
           ]
         },
         {
           "name": "audio",
           "type": "AUDIO",
           "links": [
-            10
+            10,
+            16
           ]
         },
         {
@@ -557,19 +567,20 @@
         0.8,
         1.2
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Title or Lower Third (Optional)"
     },
     {
       "id": 7,
       "type": "GAPVideoExporter",
       "pos": [
-        2330,
-        530
+        2860,
+        894
       ],
       "size": [
-        340,
-        310
+        680,
+        718
       ],
       "flags": {},
       "order": 8,
@@ -616,19 +627,20 @@
         "192k",
         true
       ],
-      "color": "#322",
-      "bgcolor": "#533"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Export File (Format & Quality)"
     },
     {
       "id": 10,
       "type": "CreateVideo",
       "pos": [
-        2330,
-        900
+        2860,
+        90
       ],
       "size": [
-        210,
-        80
+        680,
+        174
       ],
       "flags": {},
       "order": 9,
@@ -671,16 +683,16 @@
       "widgets_values": [
         24
       ],
-      "color": "#222",
-      "bgcolor": "#000",
-      "title": "Create Preview Video"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Join Picture & Sound"
     },
     {
       "id": 11,
       "type": "SaveVideo",
       "pos": [
-        2580,
-        810
+        2860,
+        344
       ],
       "size": [
         680,
@@ -707,9 +719,9 @@
         "auto",
         "auto"
       ],
-      "color": "#222",
-      "bgcolor": "#000",
-      "title": "Preview / Save Video"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Finished Video · Preview & Save"
     }
   ],
   "links": [
@@ -842,18 +854,123 @@
       "VIDEO"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Your Two Clips",
+      "bounding": [
+        0,
+        0,
+        1520,
+        1652
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. EDIT · Transition, Trim & Titles",
+      "bounding": [
+        1580,
+        0,
+        560,
+        1652
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. MUSIC (Optional)",
+      "bounding": [
+        2200,
+        0,
+        560,
+        1652
+      ],
+      "color": "#5E3A50",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "4. RESULTS · Finished Video",
+      "bounding": [
+        2820,
+        0,
+        760,
+        1652
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "config": {},
   "extra": {
-    "frontendVersion": "1.42.14",
-    "workflowRendererVersion": "LG",
     "ds": {
-      "scale": 0.82,
+      "scale": 0.5,
       "offset": [
-        0,
-        0
+        60,
+        100
       ]
-    }
+    },
+    "linkPresentation": {
+      "1": {
+        "hidden": true,
+        "label": "first_clip"
+      },
+      "2": {
+        "hidden": true,
+        "label": "second_clip"
+      },
+      "3": {
+        "hidden": true,
+        "label": "first_sound"
+      },
+      "4": {
+        "hidden": true,
+        "label": "second_sound"
+      },
+      "9": {
+        "hidden": true,
+        "label": "finished"
+      },
+      "10": {
+        "hidden": true,
+        "label": "finished_sound"
+      },
+      "11": {
+        "hidden": true,
+        "label": "frame_count"
+      },
+      "12": {
+        "hidden": true,
+        "label": "clip_sound"
+      },
+      "14": {
+        "hidden": true,
+        "label": "mixed_sound"
+      },
+      "15": {
+        "hidden": true,
+        "label": "finished"
+      },
+      "16": {
+        "hidden": true,
+        "label": "finished_sound"
+      }
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
+    },
+    "workflowRendererVersion": "LG"
   },
   "version": 0.4
 }

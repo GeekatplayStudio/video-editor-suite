@@ -1,4 +1,4 @@
-﻿{
+{
   "id": "0649ae11-2e13-4b31-b8f1-b0be21dfec1f",
   "revision": 0,
   "last_node_id": 6,
@@ -6,37 +6,39 @@
   "nodes": [
     {
       "id": 1,
-      "type": "Note",
+      "type": "MarkdownNote",
       "pos": [
-        80,
-        60
+        40,
+        1090
       ],
       "size": [
-        360,
-        170
+        1440,
+        274
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
       "inputs": [],
       "outputs": [],
-      "title": "Geekatplay Transition Showcase",
-      "properties": {},
+      "title": "How It Works",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
       "widgets_values": [
-        "1. Load or upload a first clip into the left GAP video loader.\n2. Load or upload a second clip into the right GAP video loader.\n3. Tweak the transition, text overlay, freeze, and speed-ramp settings.\n4. Queue the workflow to render a muxed preview video into ComfyUI/output/Geekatplay/VideoEditorSuite.\n5. No extra checkpoints, VAEs, or text encoders are required for this workflow. Put source videos in ComfyUI/input or upload them directly in GAPLoadVideoUI."
+        "# Geekatplay Studio · Transitions\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n## You only need three steps\n1. **Upload two clips**, first on the left and second on the right.\n2. **Choose the transition** and its length.\n3. **Run.** The result is saved.\n\n## Optional\n- Add a title, a freeze or a speed ramp.\n\n**No models needed.** Put your files in `ComfyUI/input` or upload them in the loader. Finished videos go to `output/Geekatplay/VideoEditorSuite`.\n"
       ],
-      "color": "#223",
-      "bgcolor": "#335"
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
     },
     {
       "id": 2,
       "type": "GAPLoadVideoUI",
       "pos": [
-        80,
-        280
+        40,
+        90
       ],
       "size": [
-        440,
+        690,
         920
       ],
       "flags": {},
@@ -94,18 +96,19 @@
         null,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "First Clip · Upload & Trim"
     },
     {
       "id": 3,
       "type": "GAPLoadVideoUI",
       "pos": [
-        580,
-        280
+        790,
+        90
       ],
       "size": [
-        440,
+        690,
         920
       ],
       "flags": {},
@@ -163,19 +166,20 @@
         null,
         ""
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Second Clip · Upload & Trim"
     },
     {
       "id": 4,
       "type": "GAPTransitionComposer",
       "pos": [
-        1100,
-        450
+        1620,
+        90
       ],
       "size": [
         340,
-        330
+        262
       ],
       "flags": {},
       "order": 3,
@@ -242,19 +246,20 @@
         "match primary",
         true
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Transition Between the Clips"
     },
     {
       "id": 5,
       "type": "GAPMotionTextFX",
       "pos": [
-        1510,
-        410
+        2240,
+        90
       ],
       "size": [
         360,
-        560
+        580
       ],
       "flags": {},
       "order": 4,
@@ -323,19 +328,20 @@
         0.75,
         1.35
       ],
-      "color": "#222",
-      "bgcolor": "#000"
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50",
+      "title": "Title or Lower Third (Optional)"
     },
     {
       "id": 6,
       "type": "GAPVideoExporter",
       "pos": [
-        1930,
-        480
+        2860,
+        90
       ],
       "size": [
-        340,
-        310
+        680,
+        718
       ],
       "flags": {},
       "order": 5,
@@ -382,8 +388,9 @@
         "192k",
         true
       ],
-      "color": "#322",
-      "bgcolor": "#533"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Save the Video (Format & Quality)"
     }
   ],
   "links": [
@@ -452,18 +459,111 @@
       "AUDIO"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Your Two Clips",
+      "bounding": [
+        0,
+        0,
+        1520,
+        1404
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. CHOOSE THE TRANSITION",
+      "bounding": [
+        1580,
+        0,
+        560,
+        1404
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. TITLE (Optional)",
+      "bounding": [
+        2200,
+        0,
+        560,
+        1404
+      ],
+      "color": "#5E3A50",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "4. RESULT · Save the Video",
+      "bounding": [
+        2820,
+        0,
+        760,
+        1404
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "config": {},
   "extra": {
-    "frontendVersion": "1.42.14",
-    "workflowRendererVersion": "LG",
     "ds": {
-      "scale": 0.8,
+      "scale": 0.5,
       "offset": [
-        0,
-        0
+        60,
+        100
       ]
-    }
+    },
+    "linkPresentation": {
+      "1": {
+        "hidden": true,
+        "label": "first_clip"
+      },
+      "2": {
+        "hidden": true,
+        "label": "second_clip"
+      },
+      "3": {
+        "hidden": true,
+        "label": "first_sound"
+      },
+      "4": {
+        "hidden": true,
+        "label": "second_sound"
+      },
+      "5": {
+        "hidden": true,
+        "label": "images"
+      },
+      "6": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "7": {
+        "hidden": true,
+        "label": "images"
+      },
+      "8": {
+        "hidden": true,
+        "label": "audio"
+      }
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
+    },
+    "workflowRendererVersion": "LG"
   },
   "version": 0.4
 }

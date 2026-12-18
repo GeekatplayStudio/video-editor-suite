@@ -1,0 +1,2279 @@
+{
+  "id": "521bfe26-3708-48f9-b425-2d7295107785",
+  "revision": 0,
+  "last_node_id": 125,
+  "last_link_id": 13,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "LTX-2.5 22B distilled · Files & Notes",
+      "widgets_values": [
+        "## LTX-2.5 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `models/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `models/vae/ltx-2.5-video-vae-bf16.safetensors`\n- `models/vae/ltx-2.5-audio-vae-bf16.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## LTX-2.5 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `models/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `models/vae/ltx-2.5-video-vae-bf16.safetensors`\n- `models/vae/ltx-2.5-audio-vae-bf16.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 2,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        40,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"LTX-2.5 22B distilled\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":704,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"ltx-2.5-distilled\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"LTX-2.5 22B distilled\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":704,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"ltx-2.5-distilled\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "LTX-2.5 22B distilled · Timeline"
+    },
+    {
+      "id": 3,
+      "type": "MarkdownNote",
+      "pos": [
+        5320,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "LTX-2.3 22B distilled · Files & Notes",
+      "widgets_values": [
+        "## LTX-2.3 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/ltx-2.3-22b-distilled-fp8.safetensors`\n- `models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## LTX-2.3 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/ltx-2.3-22b-distilled-fp8.safetensors`\n- `models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 4,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        5320,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"LTX-2.3 22B distilled\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":704,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"ltx-2.3-distilled\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"LTX-2.3 22B distilled\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":704,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"ltx-2.3-distilled\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "LTX-2.3 22B distilled · Timeline"
+    },
+    {
+      "id": 5,
+      "type": "MarkdownNote",
+      "pos": [
+        2680,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Wan 2.2 14B, 4-step · Files & Notes",
+      "widgets_values": [
+        "## Wan 2.2 14B, 4-step\n\nText to video, First frame, First and last frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nRendered and checked with this suite: text to video. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors` (first frame, first and last frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## Wan 2.2 14B, 4-step\n\nText to video, First frame, First and last frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nRendered and checked with this suite: text to video. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors` (first frame, first and last frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 6,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        2680,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Wan 2.2 14B, 4-step\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":832,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"wan-2.2-14b-lightning\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Wan 2.2 14B, 4-step\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":832,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"wan-2.2-14b-lightning\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Wan 2.2 14B, 4-step · Timeline"
+    },
+    {
+      "id": 7,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Wan 2.2 TI2V 5B · Files & Notes",
+      "widgets_values": [
+        "## Wan 2.2 TI2V 5B\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan2.2_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## Wan 2.2 TI2V 5B\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan2.2_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 8,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        40,
+        1920
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            6
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Wan 2.2 TI2V 5B\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":704,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"wan-2.2-5b\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Wan 2.2 TI2V 5B\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":704,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"wan-2.2-5b\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Wan 2.2 TI2V 5B · Timeline"
+    },
+    {
+      "id": 9,
+      "type": "MarkdownNote",
+      "pos": [
+        1360,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Wan 2.1 T2V / I2V · Files & Notes",
+      "widgets_values": [
+        "## Wan 2.1 T2V / I2V\n\nText to video, First frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors` (text to video)\n- `models/diffusion_models/wan2.1_i2v_480p_14B_fp16.safetensors` (first frame)\n- `models/clip_vision/clip_vision_h.safetensors` (first frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.1)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## Wan 2.1 T2V / I2V\n\nText to video, First frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors` (text to video)\n- `models/diffusion_models/wan2.1_i2v_480p_14B_fp16.safetensors` (first frame)\n- `models/clip_vision/clip_vision_h.safetensors` (first frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.1)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 10,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        1360,
+        1920
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            7
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Wan 2.1 T2V / I2V\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":832,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"wan-2.1\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Wan 2.1 T2V / I2V\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":832,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"wan-2.1\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Wan 2.1 T2V / I2V · Timeline"
+    },
+    {
+      "id": 11,
+      "type": "MarkdownNote",
+      "pos": [
+        1360,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "MiniMax H3 Base · Files & Notes",
+      "widgets_values": [
+        "## MiniMax H3 Base\n\nText to video, First frame, First and last frame, Reference images, with sound. Runs at 24 fps, 124 to 362 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` (text to video, first frame, first and last frame)\n- `models/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors` (text to video, first frame, first and last frame)\n- `models/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors` (reference images)\n- `models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `models/vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `models/vae/minimax_h3_audio_vae_fp32.safetensors`\n\n[Model card](https://huggingface.co/MiniMaxAI/MiniMax-H3)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## MiniMax H3 Base\n\nText to video, First frame, First and last frame, Reference images, with sound. Runs at 24 fps, 124 to 362 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` (text to video, first frame, first and last frame)\n- `models/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors` (text to video, first frame, first and last frame)\n- `models/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors` (reference images)\n- `models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `models/vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `models/vae/minimax_h3_audio_vae_fp32.safetensors`\n\n[Model card](https://huggingface.co/MiniMaxAI/MiniMax-H3)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 12,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        1360,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"MiniMax H3 Base\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":864,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"minimax-h3\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]},{\"id\":\"shot-ref2v\",\"name\":\"Reference images\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 stands in deep snow at night, its lamp turning.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"reference\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"MiniMax H3 Base\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":864,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"minimax-h3\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]},{\"id\":\"shot-ref2v\",\"name\":\"Reference images\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 stands in deep snow at night, its lamp turning.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"reference\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "MiniMax H3 Base · Timeline"
+    },
+    {
+      "id": 13,
+      "type": "MarkdownNote",
+      "pos": [
+        2680,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "HunyuanVideo 1.5 720p · Files & Notes",
+      "widgets_values": [
+        "## HunyuanVideo 1.5 720p\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuanvideo1.5_720p_t2v_fp16.safetensors` (text to video)\n- `models/diffusion_models/hunyuanvideo1.5_720p_i2v_fp16.safetensors` (first frame)\n- `models/clip_vision/sigclip_vision_patch14_384.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/byt5_small_glyphxl_fp16.safetensors`\n- `models/vae/hunyuanvideo15_vae_fp16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## HunyuanVideo 1.5 720p\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuanvideo1.5_720p_t2v_fp16.safetensors` (text to video)\n- `models/diffusion_models/hunyuanvideo1.5_720p_i2v_fp16.safetensors` (first frame)\n- `models/clip_vision/sigclip_vision_patch14_384.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/byt5_small_glyphxl_fp16.safetensors`\n- `models/vae/hunyuanvideo15_vae_fp16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 14,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        2680,
+        1920
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            8
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"HunyuanVideo 1.5 720p\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":720,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"hunyuan-video-1.5\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"HunyuanVideo 1.5 720p\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":720,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"hunyuan-video-1.5\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "HunyuanVideo 1.5 720p · Timeline"
+    },
+    {
+      "id": 15,
+      "type": "MarkdownNote",
+      "pos": [
+        4000,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "HunyuanVideo (original) 720p · Files & Notes",
+      "widgets_values": [
+        "## HunyuanVideo (original) 720p\n\nText to video. Runs at 24 fps, 5 to 129 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuan_video_t2v_720p_bf16.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/text_encoders/llava_llama3_fp8_scaled.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo)\n\nPress **Generate** in this editor to render one shot per mode. "
+      ],
+      "widgets_values_named": {
+        "text": "## HunyuanVideo (original) 720p\n\nText to video. Runs at 24 fps, 5 to 129 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuan_video_t2v_720p_bf16.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/text_encoders/llava_llama3_fp8_scaled.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo)\n\nPress **Generate** in this editor to render one shot per mode. "
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 16,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        4000,
+        1920
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            9
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"HunyuanVideo (original) 720p\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":848,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"hunyuan-video\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"HunyuanVideo (original) 720p\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":848,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"hunyuan-video\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "HunyuanVideo (original) 720p · Timeline"
+    },
+    {
+      "id": 17,
+      "type": "MarkdownNote",
+      "pos": [
+        5320,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "CogVideoX 1.5 5B · Files & Notes",
+      "widgets_values": [
+        "## CogVideoX 1.5 5B\n\nText to video. Runs at 16 fps, 17 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cogvideox1.5_5b_t2v_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/cogvideox_vae_bf16.safetensors`\n\n[Model card](https://github.com/zai-org/CogVideo)\n\nPress **Generate** in this editor to render one shot per mode. "
+      ],
+      "widgets_values_named": {
+        "text": "## CogVideoX 1.5 5B\n\nText to video. Runs at 16 fps, 17 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cogvideox1.5_5b_t2v_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/cogvideox_vae_bf16.safetensors`\n\n[Model card](https://github.com/zai-org/CogVideo)\n\nPress **Generate** in this editor to render one shot per mode. "
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 18,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        5320,
+        1920
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            10
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"CogVideoX 1.5 5B\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1360,\"height\":768,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"cogvideox-1.5-5b\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"CogVideoX 1.5 5B\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1360,\"height\":768,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"cogvideox-1.5-5b\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "CogVideoX 1.5 5B · Timeline"
+    },
+    {
+      "id": 19,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        4790
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Mochi 1 Preview · Files & Notes",
+      "widgets_values": [
+        "## Mochi 1 Preview\n\nText to video. Runs at 24 fps, 7 to 163 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/mochi_preview_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp16.safetensors`\n- `models/vae/mochi_vae.safetensors`\n\n[Model card](https://huggingface.co/genmo/mochi-1-preview)\n\nPress **Generate** in this editor to render one shot per mode. "
+      ],
+      "widgets_values_named": {
+        "text": "## Mochi 1 Preview\n\nText to video. Runs at 24 fps, 7 to 163 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/mochi_preview_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp16.safetensors`\n- `models/vae/mochi_vae.safetensors`\n\n[Model card](https://huggingface.co/genmo/mochi-1-preview)\n\nPress **Generate** in this editor to render one shot per mode. "
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 20,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        40,
+        3750
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            11
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Mochi 1 Preview\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":848,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"mochi-1-preview\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Mochi 1 Preview\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":848,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"mochi-1-preview\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Mochi 1 Preview · Timeline"
+    },
+    {
+      "id": 21,
+      "type": "MarkdownNote",
+      "pos": [
+        1360,
+        4790
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Cosmos Predict2 2B Video2World · Files & Notes",
+      "widgets_values": [
+        "## Cosmos Predict2 2B Video2World\n\nFirst frame, First and last frame. Runs at 16 fps, 5 to 93 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cosmos_predict2_2B_video2world_480p_16fps.safetensors`\n- `models/text_encoders/oldt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/nvidia-cosmos/cosmos-predict2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## Cosmos Predict2 2B Video2World\n\nFirst frame, First and last frame. Runs at 16 fps, 5 to 93 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cosmos_predict2_2B_video2world_480p_16fps.safetensors`\n- `models/text_encoders/oldt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/nvidia-cosmos/cosmos-predict2)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 22,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        1360,
+        3750
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            12
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Cosmos Predict2 2B Video2World\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":848,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"cosmos-predict2-2b\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Cosmos Predict2 2B Video2World\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":848,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"cosmos-predict2-2b\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]},{\"id\":\"shot-flf2v\",\"name\":\"First and last frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The camera drifts from @image1 to @image2, waves rolling below.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"},{\"binding_id\":\"ref-2\",\"asset_id\":\"close\",\"tag\":\"@image2\",\"role\":\"last_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Cosmos Predict2 2B Video2World · Timeline"
+    },
+    {
+      "id": 23,
+      "type": "MarkdownNote",
+      "pos": [
+        4000,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Kandinsky 5 Lite 5s · Files & Notes",
+      "widgets_values": [
+        "## Kandinsky 5 Lite 5s\n\nText to video, First frame. Runs at 24 fps, 25 to 121 frames per clip.\n\nRendered and checked with this suite: first frame. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/kandinsky5lite_t2v_sft_5s.safetensors` (text to video)\n- `models/diffusion_models/kandinsky5lite_i2v_5s.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/kandinskylab/kandinsky-5)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## Kandinsky 5 Lite 5s\n\nText to video, First frame. Runs at 24 fps, 25 to 121 frames per clip.\n\nRendered and checked with this suite: first frame. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/kandinsky5lite_t2v_sft_5s.safetensors` (text to video)\n- `models/diffusion_models/kandinsky5lite_i2v_5s.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/kandinskylab/kandinsky-5)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 24,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        4000,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Kandinsky 5 Lite 5s\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":768,\"height\":512,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"kandinsky-5-lite\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Kandinsky 5 Lite 5s\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":768,\"height\":512,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"kandinsky-5-lite\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Text to video\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A quiet harbor at night, fishing boats rocking gently, lamp light reflecting on the water, wide static shot.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Kandinsky 5 Lite 5s · Timeline"
+    },
+    {
+      "id": 25,
+      "type": "MarkdownNote",
+      "pos": [
+        2680,
+        4790
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "SVD-XT (image animation) · Files & Notes",
+      "widgets_values": [
+        "## SVD-XT (image animation)\n\nFirst frame. Runs at 6 fps, 14 to 25 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/svd_xt.safetensors`\n\n[Model card](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      ],
+      "widgets_values_named": {
+        "text": "## SVD-XT (image animation)\n\nFirst frame. Runs at 6 fps, 14 to 25 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/svd_xt.safetensors`\n\n[Model card](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt)\n\nPress **Generate** in this editor to render one shot per mode. The example media (two frames generated with LTX-2.5 and a synthesised beat) is added to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 26,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        2680,
+        3750
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            13
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"SVD-XT (image animation)\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1024,\"height\":576,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"svd-xt\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"SVD-XT (image animation)\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1024,\"height\":576,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"svd-xt\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"wide\",\"kind\":\"image\",\"label\":\"lighthouse-wide.jpg\",\"file\":{\"name\":\"lighthouse-wide.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0},{\"asset_id\":\"close\",\"kind\":\"image\",\"label\":\"lighthouse-close.jpg\",\"file\":{\"name\":\"lighthouse-close.jpg\",\"subfolder\":\"geekatplay_example\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-i2v\",\"name\":\"First frame\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The lighthouse from @image1 at sunset, waves roll against the rocks, seagulls cross the sky.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"wide\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "SVD-XT (image animation) · Timeline"
+    },
+    {
+      "id": 101,
+      "type": "GAPTimelineResult",
+      "pos": [
+        660,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "LTX-2.5 22B distilled · Finished Film"
+    },
+    {
+      "id": 111,
+      "type": "GAPTimelineResult",
+      "pos": [
+        1980,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "MiniMax H3 Base · Finished Film"
+    },
+    {
+      "id": 105,
+      "type": "GAPTimelineResult",
+      "pos": [
+        3300,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Wan 2.2 14B, 4-step · Finished Film"
+    },
+    {
+      "id": 123,
+      "type": "GAPTimelineResult",
+      "pos": [
+        4620,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "Kandinsky 5 Lite 5s · Finished Film"
+    },
+    {
+      "id": 103,
+      "type": "GAPTimelineResult",
+      "pos": [
+        5940,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "LTX-2.3 22B distilled · Finished Film"
+    },
+    {
+      "id": 107,
+      "type": "GAPTimelineResult",
+      "pos": [
+        660,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 31,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Wan 2.2 TI2V 5B · Finished Film"
+    },
+    {
+      "id": 109,
+      "type": "GAPTimelineResult",
+      "pos": [
+        1980,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Wan 2.1 T2V / I2V · Finished Film"
+    },
+    {
+      "id": 113,
+      "type": "GAPTimelineResult",
+      "pos": [
+        3300,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 33,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "HunyuanVideo 1.5 720p · Finished Film"
+    },
+    {
+      "id": 115,
+      "type": "GAPTimelineResult",
+      "pos": [
+        4620,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 34,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "HunyuanVideo (original) 720p · Finished Film"
+    },
+    {
+      "id": 117,
+      "type": "GAPTimelineResult",
+      "pos": [
+        5940,
+        2960
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 35,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "CogVideoX 1.5 5B · Finished Film"
+    },
+    {
+      "id": 119,
+      "type": "GAPTimelineResult",
+      "pos": [
+        660,
+        4790
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Mochi 1 Preview · Finished Film"
+    },
+    {
+      "id": 121,
+      "type": "GAPTimelineResult",
+      "pos": [
+        1980,
+        4790
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 37,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Cosmos Predict2 2B Video2World · Finished Film"
+    },
+    {
+      "id": 125,
+      "type": "GAPTimelineResult",
+      "pos": [
+        3300,
+        4790
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 38,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "SVD-XT (image animation) · Finished Film"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      101,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      12,
+      0,
+      111,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      6,
+      0,
+      105,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      24,
+      0,
+      123,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      4,
+      0,
+      103,
+      0,
+      "STRING"
+    ],
+    [
+      6,
+      8,
+      0,
+      107,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      10,
+      0,
+      109,
+      0,
+      "STRING"
+    ],
+    [
+      8,
+      14,
+      0,
+      113,
+      0,
+      "STRING"
+    ],
+    [
+      9,
+      16,
+      0,
+      115,
+      0,
+      "STRING"
+    ],
+    [
+      10,
+      18,
+      0,
+      117,
+      0,
+      "STRING"
+    ],
+    [
+      11,
+      20,
+      0,
+      119,
+      0,
+      "STRING"
+    ],
+    [
+      12,
+      22,
+      0,
+      121,
+      0,
+      "STRING"
+    ],
+    [
+      13,
+      26,
+      0,
+      125,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "LTX-2.5 22B distilled · Rendered & Checked",
+      "bounding": [
+        0,
+        0,
+        1260,
+        1770
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "MiniMax H3 Base · Rendered & Checked",
+      "bounding": [
+        1320,
+        0,
+        1260,
+        1770
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Wan 2.2 14B, 4-step · Partly Render-Tested",
+      "bounding": [
+        2640,
+        0,
+        1260,
+        1770
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Kandinsky 5 Lite 5s · Partly Render-Tested",
+      "bounding": [
+        3960,
+        0,
+        1260,
+        1770
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "LTX-2.3 22B distilled · Not Render-Tested Yet",
+      "bounding": [
+        5280,
+        0,
+        1260,
+        1770
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Wan 2.2 TI2V 5B · Not Render-Tested Yet",
+      "bounding": [
+        0,
+        1830,
+        1260,
+        1770
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "Wan 2.1 T2V / I2V · Not Render-Tested Yet",
+      "bounding": [
+        1320,
+        1830,
+        1260,
+        1770
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 8,
+      "title": "HunyuanVideo 1.5 720p · Not Render-Tested Yet",
+      "bounding": [
+        2640,
+        1830,
+        1260,
+        1770
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 9,
+      "title": "HunyuanVideo (original) 720p · Not Render-Tested Yet",
+      "bounding": [
+        3960,
+        1830,
+        1260,
+        1770
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 10,
+      "title": "CogVideoX 1.5 5B · Not Render-Tested Yet",
+      "bounding": [
+        5280,
+        1830,
+        1260,
+        1770
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 11,
+      "title": "Mochi 1 Preview · Not Render-Tested Yet",
+      "bounding": [
+        0,
+        3660,
+        1260,
+        1770
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 12,
+      "title": "Cosmos Predict2 2B Video2World · Not Render-Tested Yet",
+      "bounding": [
+        1320,
+        3660,
+        1260,
+        1770
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 13,
+      "title": "SVD-XT (image animation) · Not Render-Tested Yet",
+      "bounding": [
+        2640,
+        3660,
+        1260,
+        1770
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5,
+      "offset": [
+        60,
+        100
+      ]
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
+    }
+  },
+  "version": 0.4
+}

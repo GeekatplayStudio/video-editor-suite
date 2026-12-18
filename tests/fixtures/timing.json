@@ -1,0 +1,24 @@
+{
+  "timelines": [
+    {"name": "three equal shots", "shots": [["a", 48], ["b", 48], ["c", 48]], "spans": [[0, 48], [48, 96], [96, 144]], "total": 144},
+    {"name": "lengthened middle shot", "shots": [["a", 48], ["b", 60], ["c", 48]], "spans": [[0, 48], [48, 108], [108, 156]], "total": 156},
+    {"name": "disabled shots take no time", "shots": [["a", 10], ["b", 99, false], ["c", 5]], "spans": [[0, 10], [10, 15]], "total": 15},
+    {"name": "no shots", "shots": [], "spans": [], "total": 0},
+    {"name": "effect keeps the project length", "shots": [["a", 48], ["b", 48]], "transitions": [["a", "b", "crossfade", 13]], "spans": [[0, 48], [48, 96]], "windows": [[42, 55, 48]], "total": 96},
+    {"name": "overlap shortens the project", "timing": "overlap", "shots": [["a", 48], ["b", 48], ["c", 24]], "transitions": [["a", "b", "wipe_left", 12]], "spans": [[0, 48], [36, 84], [84, 108]], "windows": [[36, 48, 48]], "total": 108},
+    {"name": "a bridge never overlaps", "timing": "overlap", "shots": [["a", 48], ["b", 48]], "transitions": [["a", "b", "bridge", 12]], "spans": [[0, 48], [48, 96]], "windows": [[42, 54, 48]], "total": 96},
+    {"name": "window longer than its shots", "shots": [["a", 4], ["b", 48]], "transitions": [["a", "b", "crossfade", 12]], "spans": [[0, 4], [4, 52]], "windows": [], "total": 52, "issues": ["transition_too_long"]},
+    {"name": "neighboring windows may touch but not cross", "shots": [["a", 20], ["b", 10], ["c", 20]], "transitions": [["a", "b", "crossfade", 10], ["b", "c", "crossfade", 12]], "spans": [[0, 20], [20, 30], [30, 50]], "windows": [[15, 25, 20]], "total": 50, "issues": ["transition_too_long"]},
+    {"name": "separated pair is orphaned", "shots": [["a", 20], ["c", 20], ["b", 20]], "transitions": [["a", "b", "bridge", 8]], "spans": [[0, 20], [20, 40], [40, 60]], "windows": [], "total": 60, "issues": ["transition_orphaned"]}
+  ],
+  "tags": [
+    {"text": "@image1 meets @image10, not \\@image1 or me@image1.com", "tags": [1, 10]},
+    {"text": "(@image2) @image3's hat @image4x @@image5", "tags": [2, 3]}
+  ],
+  "modes": [
+    {"roles": [], "mode": "t2v"},
+    {"roles": ["first_frame"], "mode": "i2v"},
+    {"roles": ["first_frame", "last_frame"], "mode": "flf2v"},
+    {"roles": ["first_frame", "reference"], "mode": "ref2v"}
+  ]
+}

@@ -1,3 +1,9 @@
+import logging
+import os
+import shutil
+
+import folder_paths
+
 from .ltx_keyframer import GAPKeyframer
 from .multi_image_loader import GAPMultiImageLoader
 from .ltx_sequencer import GAPSequencer
@@ -25,6 +31,8 @@ from .smart_timeline_router import GAPSmartTimelineRouter
 from .smart_timeline_supervisor import GAPSmartTimelineSupervisor
 from .smart_timeline_assembler import GAPSmartTimelineAssembler
 from .int_math import GAPIntAffine
+from .timeline import routes
+from .timeline.nodes import GAPTimelineFrame, GAPTimelineGenerate, GAPTimelineResult, GAPTimelineSaveShot, GAPVideoTimelineEditor
 from comfy_api.latest import ComfyExtension, io
 from typing_extensions import override
 
@@ -67,6 +75,11 @@ NODE_CLASS_MAPPINGS = {
     "GAPSmartTimelineSupervisor": GAPSmartTimelineSupervisor,
     "GAPSmartTimelineAssembler": GAPSmartTimelineAssembler,
     "GAPIntAffine": GAPIntAffine,
+    "GAPVideoTimelineEditor": GAPVideoTimelineEditor,
+    "GAPTimelineGenerate": GAPTimelineGenerate,
+    "GAPTimelineResult": GAPTimelineResult,
+    "GAPTimelineFrame": GAPTimelineFrame,
+    "GAPTimelineSaveShot": GAPTimelineSaveShot,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -97,8 +110,29 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "GAPSmartTimelineSupervisor": "Geekatplay Smart Timeline Supervisor",
     "GAPSmartTimelineAssembler": "Geekatplay Smart Timeline Assembler",
     "GAPIntAffine": "Geekatplay Int Affine",
+    "GAPVideoTimelineEditor": "Geekatplay Video Timeline Editor",
+    "GAPTimelineGenerate": "Geekatplay Timeline Generate",
+    "GAPTimelineResult": "Geekatplay Timeline Result",
+    "GAPTimelineFrame": "Geekatplay Timeline Frame",
+    "GAPTimelineSaveShot": "Geekatplay Timeline Save Shot",
 }
 
 WEB_DIRECTORY = "./js"
+
+
+def _install_example_media():
+    """The example workflows load these files from the input folder."""
+    source = os.path.join(os.path.dirname(__file__), "docs", "assets", "timeline-example")
+    target = os.path.join(folder_paths.get_input_directory(), "geekatplay_example")
+    try:
+        os.makedirs(target, exist_ok=True)
+        for name in os.listdir(source):
+            if not os.path.exists(os.path.join(target, name)):
+                shutil.copyfile(os.path.join(source, name), os.path.join(target, name))
+    except OSError as error:
+        logging.warning("Geekatplay example media was not copied: %s", error)
+
+
+_install_example_media()
 
 __all__ = ['NODE_CLASS_MAPPINGS', 'NODE_DISPLAY_NAME_MAPPINGS', 'WEB_DIRECTORY']

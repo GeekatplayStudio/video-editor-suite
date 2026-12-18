@@ -22,4 +22,5 @@ PublisherId = "GeekatplayStudio"
 DisplayName = "Geekatplay Video Editor Suite"
 Icon = ""
 includes = []
+requires-comfyui = ">=0.35.0"
 

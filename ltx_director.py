@@ -7,14 +7,13 @@ import math
 import numpy as np
 import torch
 import av
-from PIL import Image
+from PIL import Image, ImageOps
 
-import os
-import folder_paths
 import comfy.model_management
 
 from comfy_api.latest import io
 
+from .media_utils import resolve_media_path
 from .prompt_relay import (
     DEFAULT_TEXT_CONTEXT_TOKENS,
     describe_penalty_matrix,
@@ -43,7 +42,8 @@ def _active_string(value, override=None) -> str:
 
 
 def _active_int(value, override=None) -> int:
-    if override is not None:
+    # 0 is the default of the *_input sockets and means "no override"
+    if override:
         try:
             return int(override)
         except Exception:
@@ -52,7 +52,7 @@ def _active_int(value, override=None) -> int:
 
 
 def _active_float(value, override=None) -> float:
-    if override is not None:
+    if override:
         try:
             return float(override)
         except Exception:
@@ -71,26 +71,23 @@ def _load_image_tensor(seg: dict) -> torch.Tensor:
     """Decode an image from the ComfyUI input folder (if imageFile provided) or fallback to base64
     to a ComfyUI-style image tensor of shape [1, H, W, 3], float32 in [0, 1]."""
     if seg.get("imageFile"):
-        file_path = os.path.join(folder_paths.get_input_directory(), seg["imageFile"])
-        if os.path.exists(file_path):
-            img = Image.open(file_path).convert("RGB")
+        file_path = resolve_media_path(seg["imageFile"])
+        if file_path is not None:
+            img = ImageOps.exif_transpose(Image.open(file_path)).convert("RGB")
             arr = np.array(img, dtype=np.float32) / 255.0
             return torch.from_numpy(arr).unsqueeze(0)
 
     b64_str = seg.get("imageB64", "")
     if not b64_str or b64_str.startswith("/view?"):
-        return torch.zeros((1, 512, 512, 3), dtype=torch.float32)
+        raise FileNotFoundError(f"image '{seg.get('imageFile') or b64_str}' was not found in the ComfyUI input, output, or temp folders")
 
     if "," in b64_str:
         b64_str = b64_str.split(",", 1)[1]
     
-    try:
-        img_bytes = base64.b64decode(b64_str)
-        img = Image.open(_io.BytesIO(img_bytes)).convert("RGB")
-        arr = np.array(img, dtype=np.float32) / 255.0
-        return torch.from_numpy(arr).unsqueeze(0)
-    except:
-        return torch.zeros((1, 512, 512, 3), dtype=torch.float32)
+    img_bytes = base64.b64decode(b64_str)
+    img = ImageOps.exif_transpose(Image.open(_io.BytesIO(img_bytes))).convert("RGB")
+    arr = np.array(img, dtype=np.float32) / 255.0
+    return torch.from_numpy(arr).unsqueeze(0)
 
 
 def _resize_image(tensor: torch.Tensor, target_w: int, target_h: int, method: str, divisible_by: int) -> torch.Tensor:
@@ -130,8 +127,8 @@ def _resize_image(tensor: torch.Tensor, target_w: int, target_h: int, method: st
 
     elif method == "crop":
         ratio = max(tw / src_w, th / src_h)
-        new_w = int(src_w * ratio)
-        new_h = int(src_h * ratio)
+        new_w = max(tw, round(src_w * ratio))
+        new_h = max(th, round(src_h * ratio))
         inner = pil.resize((new_w, new_h), _PilImage.LANCZOS)
         left = (new_w - tw) // 2
         top = (new_h - th) // 2
@@ -194,29 +191,6 @@ def _build_combined_audio(timeline_data_str: str, duration_frames: int, frame_ra
     """Parses timeline JSON, loads/trims audio directly from memory using PyAV, 
     and aligns to a global timeline yielding ComfyUI's format.
     Output length explicitly mimics the timeline's duration_frames length."""
-    def resolve_audio_path(audio_ref: str) -> str:
-        active_audio = str(audio_ref or "").strip()
-        if not active_audio:
-            return ""
-
-        try:
-            annotated_path = folder_paths.get_annotated_filepath(active_audio)
-        except Exception:
-            annotated_path = ""
-
-        if annotated_path and os.path.exists(annotated_path):
-            return annotated_path
-        if os.path.isabs(active_audio) and os.path.exists(active_audio):
-            return active_audio
-
-        input_audio_path = os.path.join(folder_paths.get_input_directory(), active_audio)
-        if os.path.exists(input_audio_path):
-            return input_audio_path
-        if os.path.exists(active_audio):
-            return active_audio
-
-        return ""
-
     target_sr = 44100
     total_samples = max(1, int(math.ceil(duration_frames / frame_rate * target_sr)))
     empty_audio = {"waveform": torch.zeros((1, 2, total_samples), dtype=torch.float32), "sample_rate": target_sr}
@@ -238,8 +212,8 @@ def _build_combined_audio(timeline_data_str: str, duration_frames: int, frame_ra
     for seg in audio_segs:
         buffer = None
         if seg.get("audioFile"):
-            file_path = resolve_audio_path(seg["audioFile"])
-            if os.path.exists(file_path):
+            file_path = resolve_media_path(seg["audioFile"])
+            if file_path is not None:
                 with open(file_path, "rb") as f:
                     buffer = _io.BytesIO(f.read())
         
@@ -254,6 +228,7 @@ def _build_combined_audio(timeline_data_str: str, duration_frames: int, frame_ra
                 pass
                 
         if not buffer:
+            log.warning("[PromptRelay] Audio segment %s has no readable audio and stays silent.", seg.get("audioFile") or seg.get("id"))
             continue
 
         try:
@@ -533,7 +508,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Conditions the entire video. Anchors persistent characters, objects, and scene context.",
                 ),
                 io.String.Input(
-                    "global_prompt_input", multiline=True, default="", optional=True,
+                    "global_prompt_input", force_input=True, multiline=True, default="", optional=True,
                     tooltip="Optional linked override for global_prompt.",
                 ),
                 io.Int.Input(
@@ -541,7 +516,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Total timeline length in pixel-space frames. Used by the editor for visual scale only.",
                 ),
                 io.Int.Input(
-                    "duration_frames_input", default=0, min=0, max=10000, step=1, optional=True,
+                    "duration_frames_input", force_input=True, default=0, min=0, max=10000, step=1, optional=True,
                     tooltip="Optional linked override for duration_frames.",
                 ),
                 io.Float.Input(
@@ -549,7 +524,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Total timeline duration in seconds (computed/synced from frames).",
                 ),
                 io.Float.Input(
-                    "duration_seconds_input", default=0.0, min=0.0, max=1000.0, step=0.01, optional=True,
+                    "duration_seconds_input", force_input=True, default=0.0, min=0.0, max=1000.0, step=0.01, optional=True,
                     tooltip="Optional linked override for duration_seconds.",
                 ),
                 io.String.Input(
@@ -557,7 +532,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="JSON state of the timeline editor (auto-managed; do not edit by hand).",
                 ),
                 io.String.Input(
-                    "timeline_data_input", default="", optional=True,
+                    "timeline_data_input", force_input=True, default="", optional=True,
                     tooltip="Optional linked override for timeline_data.",
                 ),
                 io.Boolean.Input(
@@ -569,7 +544,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Auto-populated from the timeline editor.",
                 ),
                 io.String.Input(
-                    "local_prompts_input", multiline=True, default="", optional=True,
+                    "local_prompts_input", force_input=True, multiline=True, default="", optional=True,
                     tooltip="Optional linked override for local_prompts.",
                 ),
                 io.String.Input(
@@ -577,7 +552,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Auto-populated from the timeline editor (pixel-space frame counts).",
                 ),
                 io.String.Input(
-                    "segment_lengths_input", default="", optional=True,
+                    "segment_lengths_input", force_input=True, default="", optional=True,
                     tooltip="Optional linked override for segment_lengths.",
                 ),
                 io.Float.Input(
@@ -589,7 +564,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Frames per second — only affects how time is displayed in the timeline editor when time_units is set to 'seconds'.",
                 ),
                 io.Float.Input(
-                    "frame_rate_input", default=0.0, min=0.0, max=240.0, step=1, optional=True,
+                    "frame_rate_input", force_input=True, default=0.0, min=0.0, max=240.0, step=1, optional=True,
                     tooltip="Optional linked override for frame_rate.",
                 ),
                 io.Combo.Input(
@@ -601,7 +576,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Auto-populated from the timeline editor (comma-separated guide strengths for image segments).",
                 ),
                 io.String.Input(
-                    "guide_strength_input", default="", optional=True,
+                    "guide_strength_input", force_input=True, default="", optional=True,
                     tooltip="Optional linked override for guide_strength.",
                 ),
                 io.Int.Input(
@@ -609,7 +584,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Target output width for all image segments. Set to 0 to use the original image width.",
                 ),
                 io.Int.Input(
-                    "custom_width_input", default=0, min=0, max=8192, step=1, optional=True,
+                    "custom_width_input", force_input=True, default=0, min=0, max=8192, step=1, optional=True,
                     tooltip="Optional linked override for custom_width.",
                 ),
                 io.Int.Input(
@@ -617,7 +592,7 @@ class GAPDirector(io.ComfyNode):
                     tooltip="Target output height for all image segments. Set to 0 to use the original image height.",
                 ),
                 io.Int.Input(
-                    "custom_height_input", default=0, min=0, max=8192, step=1, optional=True,
+                    "custom_height_input", force_input=True, default=0, min=0, max=8192, step=1, optional=True,
                     tooltip="Optional linked override for custom_height.",
                 ),
                 io.Combo.Input(
@@ -691,19 +666,17 @@ class GAPDirector(io.ComfyNode):
         derived_w, derived_h = custom_width, custom_height
         try:
             tdata = json.loads(timeline_data) if timeline_data else {}
-            img_segs = [
-                s for s in tdata.get("segments", [])
-                if s.get("type", "image") == "image"
-                and (s.get("imageFile") or s.get("imageB64"))
-                and int(s.get("start", 0)) < duration_frames  # exclude segments fully outside duration
-            ]
+            img_segs = [s for s in tdata.get("segments", []) if s.get("type", "image") == "image"]
             img_segs.sort(key=lambda s: s["start"])
 
             strengths = []
             if guide_strength.strip():
                 strengths = [float(x.strip()) for x in guide_strength.split(",") if x.strip()]
 
+            # guide_strength has one entry per image segment, including the ones skipped here
             for idx, seg in enumerate(img_segs):
+                if not (seg.get("imageFile") or seg.get("imageB64")) or int(seg["start"]) >= duration_frames:
+                    continue
                 tensor = _load_image_tensor(seg)
 
                 # Apply resize
@@ -735,7 +708,7 @@ class GAPDirector(io.ComfyNode):
                     tensor = _compress_image(tensor, img_compression)
 
                 # Record dimensions of the first processed image for latent generation
-                if idx == 0:
+                if not guide_data["images"]:
                     derived_h = tensor.shape[1]
                     derived_w = tensor.shape[2]
 
@@ -760,7 +733,7 @@ class GAPDirector(io.ComfyNode):
                 derived_w = w
                 derived_h = h
         except Exception as e:
-            log.warning("[PromptRelay] Could not build guide_data: %s", e)
+            raise RuntimeError(f"[PromptRelay] Could not build the timeline image guides: {e}") from e
 
         # --- Auto-generate LTXV latent if none was provided ---
         ltxv_length = duration_frames + 1

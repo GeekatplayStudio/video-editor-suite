@@ -318,9 +318,9 @@ app.registerExtension({
                         }
 
                         const inputSlot = node.inputs?.[inputIndex];
-                        const link = inputSlot?.link != null ? app.graph?.links?.[inputSlot.link] : null;
+                        const link = inputSlot?.link != null ? node.graph?.links?.[inputSlot.link] : null;
                         if (!link) return "";
-                        const sourceNode = app.graph?.getNodeById?.(link.origin_id);
+                        const sourceNode = node.graph.getNodeById(link.origin_id);
                         if (!sourceNode?.widgets) return "";
                         const sourceWidget = sourceNode.widgets.find((widget) => {
                             if (typeof widget?.value !== "string") return false;
@@ -339,7 +339,8 @@ app.registerExtension({
                         return { path: widgetAudio, linked: false };
                     };
 
-                    const updateAudio = (resolvedSource = getResolvedAudioSource()) => {
+                    if (audioWidget) {
+                        const updateAudio = (resolvedSource = getResolvedAudioSource()) => {
                             if (!resolvedSource.path || resolvedSource.path === "none") {
                                 playerTitle.textContent = node.inputs?.find((input) => input.name === "audio_input" && input.link)
                                     ? "Waiting for linked audio"
@@ -381,7 +382,8 @@ app.registerExtension({
                             refreshActiveAudio();
                         };
                         refreshActiveAudio();
-                        node._linkedAudioPoll = window.setInterval(refreshActiveAudio, 250);
+                        // Ctrl+C clones the node without ever adding it to a graph, so onRemoved never stops the poll
+                        if (node.graph) node._linkedAudioPoll = window.setInterval(refreshActiveAudio, 250);
                     }
 
                     container.ondragover = (e) => {
@@ -468,7 +470,7 @@ app.registerExtension({
                     };
 
                     audioEl.onloadedmetadata = () => {
-                        duration = audioEl.duration;
+                        duration = Number.isFinite(audioEl.duration) ? audioEl.duration : 0;
                         
                         // Handle trim reset for new audio selection
                         if (node._should_reset_trim) {
@@ -478,7 +480,7 @@ app.registerExtension({
                         } else {
                             // Default clamping logic for initial load or out-of-bounds saved values
                             let e = endWidget ? parseFloat(endWidget.value) || 0 : 0;
-                            if (endWidget && (e === 0 || e > duration)) { 
+                            if (endWidget && duration && (e === 0 || e > duration)) { 
                                 endWidget.value = parseFloat(duration.toFixed(2)); 
                             }
                         }

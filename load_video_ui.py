@@ -1,4 +1,4 @@
-import os
+import mimetypes
 import re
 from pathlib import Path
 
@@ -9,6 +9,8 @@ import av
 from server import PromptServer
 from aiohttp import web
 import comfy.utils
+
+from .media_utils import media_fingerprint, resolve_media_path
 
 PREVIEW_ROUTE = "/gap_video_suite/preview"
 UPLOAD_ROUTE = "/gap_video_suite/upload_chunk"
@@ -54,7 +56,12 @@ def _resolve_preview_path(filename: str) -> Path | None:
 async def custom_view(request):
     file_path = _resolve_preview_path(request.query.get("filename", ""))
     if file_path is not None:
-        return web.FileResponse(file_path)
+        headers = {"X-Content-Type-Options": "nosniff"}
+        # Uploads keep their extension, so an .html or .svg must not run on the ComfyUI origin.
+        if folder_paths.is_dangerous_content_type(mimetypes.guess_type(file_path.name)[0]):
+            headers["Content-Type"] = "application/octet-stream"
+            headers["Content-Disposition"] = "attachment"
+        return web.FileResponse(file_path, headers=headers)
     return web.Response(status=404, text="File not found")
 
 # Chunked uploads are written into ComfyUI's input directory with sanitized names.
@@ -129,6 +136,10 @@ class GAPLoadVideoUI:
     FUNCTION = "load_video"
     CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
 
+    @classmethod
+    def IS_CHANGED(cls, video, **kwargs):
+        return media_fingerprint(video)
+
     def load_video(self, video, frame_rate, display_mode, start_time, end_time, duration, start_frame, end_frame, duration_frames, custom_width=0, custom_height=0, resize_method="maintain aspect ratio", crop_x=0.0, crop_y=0.0, crop_w=1.0, crop_h=1.0, **kwargs):
         if not video:
             # Return blank defaults if no video is loaded
@@ -136,18 +147,10 @@ class GAPLoadVideoUI:
             empty_audio = {"waveform": torch.zeros((1, 1, 44100)), "sample_rate": 44100}
             return (empty_image, empty_audio, 0.0, 0)
 
-        # 1. Resolve path using ComfyUI standard paths or Absolute Path
-        video_path = video  # Try exact/absolute path first
-        if not os.path.exists(video_path):
-            video_path_annotated = folder_paths.get_annotated_filepath(video)
-            if os.path.exists(video_path_annotated):
-                video_path = video_path_annotated
-            else:
-                video_path_input = os.path.join(folder_paths.get_input_directory(), video)
-                if os.path.exists(video_path_input):
-                    video_path = video_path_input
-                else:
-                    raise FileNotFoundError(f"Video file not found: {video}")
+        # 1. Resolve path inside ComfyUI's input, output, or temp folders
+        video_path = resolve_media_path(video)
+        if video_path is None:
+            raise FileNotFoundError(f"Video file not found in the ComfyUI input, output, or temp folders: {video}")
 
         # Open container to read streams and metadata
         container = av.open(video_path)
@@ -157,6 +160,9 @@ class GAPLoadVideoUI:
         video_duration = 0
         if video_stream and video_stream.duration and video_stream.time_base:
             video_duration = float(video_stream.duration * video_stream.time_base)
+        elif container.duration:
+            # Matroska/WebM only stores the duration on the container
+            video_duration = container.duration / av.time_base
 
         orig_w = video_stream.codec_context.width if video_stream else 512
         orig_h = video_stream.codec_context.height if video_stream else 512
@@ -183,6 +189,8 @@ class GAPLoadVideoUI:
             if c_space and hasattr(c_space, 'name') and c_space.name != "UNSPECIFIED":
                 src_colorspace = c_space
             elif c_space and isinstance(c_space, str) and "unspecified" not in c_space.lower():
+                src_colorspace = c_space
+            elif isinstance(c_space, int) and c_space not in (0, 2): # PyAV returns plain AVCOL_SPC values; 0 is RGB, 2 is unspecified
                 src_colorspace = c_space
                 
             c_range = getattr(cc, 'color_range', None)
@@ -245,10 +253,8 @@ class GAPLoadVideoUI:
 
             elif resize_method == "crop":
                 ratio = max(target_w / cropped_orig_w, target_h / cropped_orig_h)
-                scale_w = int(cropped_orig_w * ratio)
-                scale_h = int(cropped_orig_h * ratio)
-                scale_w = scale_w - (scale_w % 2)
-                scale_h = scale_h - (scale_h % 2)
+                scale_w = max(target_w, round(cropped_orig_w * ratio))
+                scale_h = max(target_h, round(cropped_orig_h * ratio))
                 
                 crop_x = scale_w - target_w
                 crop_y = scale_h - target_h
@@ -271,6 +277,8 @@ class GAPLoadVideoUI:
 
         if actual_end_time <= 0:
             actual_end_time = float('inf') # Fallback if duration is unknown
+        elif video_duration > 0:
+            actual_end_time = min(actual_end_time, video_duration)
 
         # 2. Extract Video Frames (PyAV)
         frames = []
@@ -291,6 +299,9 @@ class GAPLoadVideoUI:
             # Custom sampling to force specific framerate 
             frame_interval = 1.0 / float(frame_rate) if frame_rate > 0 else 1.0/24.0
             expected_target_time = actual_start_time
+            slot = 0
+            time_tolerance = 1e-3 # Matroska timestamps are rounded to 1 ms
+            last_frame_time = None
             
             # Pre-calculate expected frames
             alloc_end_time = actual_end_time if actual_end_time != float('inf') else video_duration
@@ -307,7 +318,7 @@ class GAPLoadVideoUI:
                 if frame_time is None:
                     frame_time = float(frame.pts * float(video_stream.time_base)) if frame.pts and video_stream.time_base else 0.0
 
-                if frame_time < actual_start_time:
+                if frame_time < actual_start_time - time_tolerance:
                     continue
                     
                 # Add a slight buffer (interval) to ensure we evaluate the boundary correctly
@@ -347,7 +358,8 @@ class GAPLoadVideoUI:
                 # Duplicate or skip frames perfectly based on timestamps to meet forced framerate.
                 # FIX: Use strictly less than (<) for actual_end_time to prevent the loop from fetching an extra +1 frame
                 # at the exact boundary of the duration slice!
-                while expected_target_time <= frame_time and expected_target_time < actual_end_time - 1e-5:
+                last_frame_time = frame_time
+                while expected_target_time <= frame_time + time_tolerance and expected_target_time < actual_end_time - 1e-5:
                     if image_tensor is None and expected_frames > 0:
                         # First frame: allocate the tensor
                         height, width = frame_rgb.shape[:2]
@@ -375,7 +387,23 @@ class GAPLoadVideoUI:
                     if pbar:
                         pbar.update(1)
                         
-                    expected_target_time += frame_interval
+                    slot += 1
+                    expected_target_time = actual_start_time + slot * frame_interval
+
+            # The last decoded frame is still on screen for the output slots that fall inside its own duration
+            if frames_loaded > 0 or frames:
+                last_frame_end = last_frame_time + (1.0 / float(video_stream.average_rate) if video_stream.average_rate else frame_interval)
+                while expected_target_time < actual_end_time - 1e-5 and expected_target_time + frame_interval / 2 <= last_frame_end + time_tolerance:
+                    if image_tensor is not None:
+                        image_tensor[frames_loaded] = image_tensor[frames_loaded - 1]
+                        frames_loaded += 1
+                    else:
+                        frames.append(frames[-1])
+                    slot += 1
+                    expected_target_time = actual_start_time + slot * frame_interval
+
+            if actual_end_time == float('inf'):
+                actual_end_time = expected_target_time
 
         # Convert frames to ComfyUI Image standard format [N, H, W, C], float32, range 0.0-1.0
         if image_tensor is not None:
@@ -438,8 +466,11 @@ class GAPLoadVideoUI:
                         first_frame_time = 0.0
                         
                     # Calculate exact slice points to trim precisely
-                    offset_sec = max(0.0, actual_start_time - first_frame_time)
-                    start_sample = int(offset_sec * sample_rate)
+                    start_sample = int((actual_start_time - first_frame_time) * sample_rate)
+                    if start_sample < 0:
+                        # The audio track starts later than the requested range
+                        waveform = torch.nn.functional.pad(waveform, (-start_sample, 0))
+                        start_sample = 0
                     
                     duration_sec_audio = actual_end_time - actual_start_time
                     end_sample = start_sample + int(duration_sec_audio * sample_rate)
@@ -452,7 +483,8 @@ class GAPLoadVideoUI:
                         
                     # Expand to ComfyUI Audio standard [batch_size, channels, samples]
                     waveform = waveform.unsqueeze(0)
-                    audio_dict = {"waveform": waveform, "sample_rate": sample_rate}
+                    if waveform.shape[-1] > 0:
+                        audio_dict = {"waveform": waveform, "sample_rate": sample_rate}
                     
             except Exception as e:
                 # Catch gracefully without breaking the pipeline execution

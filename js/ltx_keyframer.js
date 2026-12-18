@@ -29,7 +29,8 @@ function syncWidgetAcrossNodes(sourceNode, widgetName, value) {
     
     for (const targetNode of window._GAPKeyframerGlobalNodes) {
         // Target all OTHER GAPKeyframer nodes by direct object reference
-        if (targetNode !== sourceNode) {
+        // and skip nodes of other open workflow tabs, which stay alive in the registry
+        if (targetNode !== sourceNode && targetNode.graph?.rootGraph === sourceNode.graph?.rootGraph) {
             
             // 1. Always update the hidden properties cache so it remembers the sync 
             // even if the widget isn't currently visible (e.g. fewer images loaded right now)
@@ -163,7 +164,7 @@ app.registerExtension({
 
                 // Add insert_frame widget with Sync Callback
                 const savedInsertFrameValue = this.properties[insertFrameWidgetName];
-                this.addWidget("number", insertFrameWidgetName, 
+                const insertFrameWidget = this.addWidget("number", insertFrameWidgetName, 
                     savedInsertFrameValue !== undefined ? savedInsertFrameValue : 0, 
                     (value) => {
                         const rounded = Math.round(value);
@@ -171,16 +172,19 @@ app.registerExtension({
                         syncWidgetAcrossNodes(this, insertFrameWidgetName, rounded); // Sync out
                     }, { min: -9999, max: 9999, step: 10, precision: 0 }
                 );
+                // addWidget revives the last value of a removed widget with the same name
+                if (savedInsertFrameValue !== undefined) insertFrameWidget.value = savedInsertFrameValue;
 
                 // Add strength widget with Sync Callback
                 const savedStrengthValue = this.properties[strengthWidgetName];
-                this.addWidget("number", strengthWidgetName, 
+                const strengthWidget = this.addWidget("number", strengthWidgetName, 
                     savedStrengthValue !== undefined ? savedStrengthValue : 1.0, 
                     (value) => {
                         this.properties[strengthWidgetName] = value;
                         syncWidgetAcrossNodes(this, strengthWidgetName, value); // Sync out
                     }, { min: 0.0, max: 1.0, step: 0.01 }
                 );
+                if (savedStrengthValue !== undefined) strengthWidget.value = savedStrengthValue;
             }
 
             this.setDirtyCanvas(true, true);
@@ -203,6 +207,8 @@ app.registerExtension({
             if (this.widgets) {
                 this.widgets.forEach(w => {
                     if (w.name === "num_images" || w.name.startsWith("insert_frame_") || w.name.startsWith("strength_")) {
+                        // The frontend saves named values only for the widgets shown at that moment, the other slots live in properties
+                        if (info.widgets_values_named && !(w.name in info.widgets_values_named) && info.properties?.[w.name] !== undefined) w.value = info.properties[w.name];
                         this.properties[w.name] = w.value;
                     }
                 });
@@ -367,6 +373,7 @@ app.registerExtension({
         // --- Backup polling via setInterval (4 Hz) ---
         const pollInterval = setInterval(() => {
             if (!node.graph) {
+                window._GAPKeyframerGlobalNodes.delete(node);
                 clearInterval(pollInterval);
                 return;
             }

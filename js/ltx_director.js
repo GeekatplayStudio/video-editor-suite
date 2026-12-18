@@ -712,6 +712,12 @@ class TimelineEditor {
     this.pauseAudio();
     window.removeEventListener("keydown", this.handleKeyDown, true);
     window.removeEventListener("paste", this.handlePaste, true);
+    window.removeEventListener("mousemove", this._boundMouseMove);
+    window.removeEventListener("mouseup", this._boundMouseUp);
+    this.dismissContextMenu();
+    this.dismissGapMenu();
+    this.dismissSettingsMenu();
+    this.audioContext?.close();
   }
 
   getDurationFrames() {
@@ -1139,8 +1145,10 @@ class TimelineEditor {
       }
     });
 
-    window.addEventListener("mousemove", (e) => this.onMouseMove(e));
-    window.addEventListener("mouseup", (e) => this.onMouseUp(e));
+    this._boundMouseMove = (e) => this.onMouseMove(e);
+    this._boundMouseUp = (e) => this.onMouseUp(e);
+    window.addEventListener("mousemove", this._boundMouseMove);
+    window.addEventListener("mouseup", this._boundMouseUp);
 
     // --- Player Controls ---
     const playerControls = document.createElement("div");
@@ -1358,6 +1366,12 @@ class TimelineEditor {
   }
 
   checkResize() {
+    // Switching workflow tabs keeps this node alive in the background
+    if (this.node.graph?.rootGraph !== app.graph) {
+      this._isHovering = false;
+      if (this.isPlaying) this.pauseAudio();
+    }
+
     const viewportWidth = this.viewport.clientWidth;
     const currentScale = this.getRenderScale();
 
@@ -1488,6 +1502,7 @@ class TimelineEditor {
               this.render();
               resolve(); // Resolve promise letting next image process
             };
+            displayImg.onerror = () => resolve();
             displayImg.src = imgUrl;
 
             this.timeline.segments.push(seg);
@@ -1497,6 +1512,10 @@ class TimelineEditor {
 
             this.updateUIFromSelection();
             this.commitChanges(true);
+          };
+          img.onerror = () => {
+            console.error("[PromptRelay] Browser cannot decode image", imageFile);
+            resolve();
           };
           img.src = imgUrl;
         } catch (err) {
@@ -1530,7 +1549,7 @@ class TimelineEditor {
 
           const arrayBuffer = await file.arrayBuffer();
           const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+          const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer).finally(() => audioCtx.close());
           const clipDurationSecs = audioBuffer.duration;
           const clipFrames = Math.max(1, Math.ceil(clipDurationSecs * frameRate));
 
@@ -1695,10 +1714,11 @@ class TimelineEditor {
       this.strengthRow.style.display = "flex";
       this.audioInfoArea.style.display = "block";
       this.audioInfoArea.innerHTML = `
-        File: <span>${seg.fileName || "Unknown"}</span><br>
+        File: <span></span><br>
         Length: <span>${this.formatTime(seg.audioDurationFrames)}</span> Output Length: <span>${this.formatTime(seg.length)}</span><br>
         Trim-in: <span>${this.formatTime(Math.round(seg.trimStart))}</span> Trim-Out: <span>${this.formatTime(Math.round(seg.audioDurationFrames - (seg.trimStart + seg.length)))}</span>
       `;
+      this.audioInfoArea.querySelector("span").textContent = seg.fileName || "Unknown";
       this.strengthValue.value = "1.00";
       this.strengthValue.disabled = true;
     } else {
@@ -2674,6 +2694,7 @@ class TimelineEditor {
       let gapCenter = (leftBound + rightBound) / 2;
       D_clamped_start = gapCenter - D.length / 2;
     }
+    D_clamped_start = Math.round(D_clamped_start);
 
     let t_test = [];
     for (let i = 0; i < insertIdx; i++) {
@@ -2983,8 +3004,9 @@ class TimelineEditor {
       openBtn.onclick = () => {
         const win = window.open();
         if (win) {
-          win.document.write(`<body style="margin:0;display:flex;justify-content:center;align-items:center;background:#0e0e0e;height:100vh;"><img style="max-width:100%;max-height:100%;" src="${seg.imageB64}" /></body>`);
+          win.document.write(`<body style="margin:0;display:flex;justify-content:center;align-items:center;background:#0e0e0e;height:100vh;"><img style="max-width:100%;max-height:100%;" /></body>`);
           win.document.close();
+          win.document.querySelector("img").src = seg.imageB64;
         }
         this.dismissContextMenu();
       };
@@ -3674,15 +3696,12 @@ class TimelineEditor {
     this.updatePlayerUI();
 
     const frameRate = this.getFrameRate();
-    this.playbackStartFrame = this.currentFrame;
-    this.playbackStartTime = this.audioContext.currentTime;
 
-    // Decode and schedule all audio segments that happen AT or AFTER currentFrame
+    // Decode all audio segments that happen AT or AFTER currentFrame before starting the clock,
+    // otherwise each segment is late by the time spent decoding it
+    const decoded = [];
     for (let seg of this.timeline.audioSegments) {
-      const segStartFrame = seg.start;
-      const segEndFrame = seg.start + seg.length;
-
-      if (segEndFrame <= this.currentFrame) continue;
+      if (seg.start + seg.length <= this.currentFrame) continue;
 
       try {
         // Build audio buffer: fetch from server URL if audioFile is set, otherwise fall back to audioB64
@@ -3704,9 +3723,21 @@ class TimelineEditor {
           continue;
         }
         if (this._currentPlayId !== playId || !this.isPlaying) return;
+        decoded.push({ seg, audioBuffer });
+      } catch (err) {
+        console.error("Playback decode error for segment:", err);
+      }
+    }
 
-        const framesToSkipInSegment = Math.max(0, this.currentFrame - segStartFrame);
-        const waitFrames = Math.max(0, segStartFrame - this.currentFrame);
+    if (this._currentPlayId !== playId || !this.isPlaying) return;
+
+    this.playbackStartFrame = this.currentFrame;
+    this.playbackStartTime = this.audioContext.currentTime;
+
+    for (const { seg, audioBuffer } of decoded) {
+      try {
+        const framesToSkipInSegment = Math.max(0, this.currentFrame - seg.start);
+        const waitFrames = Math.max(0, seg.start - this.currentFrame);
         const waitTimeSec = waitFrames / frameRate;
 
         const fileOffsetFrames = seg.trimStart + framesToSkipInSegment;
@@ -3721,16 +3752,14 @@ class TimelineEditor {
         bufferNode.buffer = audioBuffer;
         bufferNode["connect"](this.audioContext.destination);
 
-        const startTime = this.audioContext.currentTime + waitTimeSec;
+        const startTime = this.playbackStartTime + waitTimeSec;
         bufferNode.start(startTime, fileOffsetSec, playDurationSec);
 
         this.activeAudioNodes.push(bufferNode);
       } catch (err) {
-        console.error("Playback decode error for segment:", err);
+        console.error("Playback start error for segment:", err);
       }
     }
-
-    if (this._currentPlayId !== playId || !this.isPlaying) return;
 
     const loop = () => {
       if (!this.isPlaying || this._currentPlayId !== playId) return;
@@ -3847,6 +3876,8 @@ app.registerExtension({
 
         const self = this;
         setTimeout(() => {
+          // Clones made by Ctrl+C never join a graph, so destroy() would never run for them
+          if (!self.graph) return;
           try {
             self._timelineEditor = new TimelineEditor(self, container, widget);
           } catch (err) {

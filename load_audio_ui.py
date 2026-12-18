@@ -3,6 +3,8 @@ import os
 import torch
 import av
 
+from .media_utils import media_fingerprint, resolve_media_path
+
 def f32_pcm(wav: torch.Tensor) -> torch.Tensor:
     """Convert audio to float 32 bits PCM format."""
     if wav.dtype.is_floating_point:
@@ -87,6 +89,10 @@ class GAPLoadAudioUI:
         # the current dropdown list. This allows the execution to reach load_audio(),
         # where our fallback silence logic can handle the missing file gracefully.
         return True
+
+    @classmethod
+    def IS_CHANGED(cls, audio, audio_input=None, **kwargs):
+        return media_fingerprint(str(audio_input or "").strip() or audio)
     
     def load_audio(
         self,
@@ -114,25 +120,11 @@ class GAPLoadAudioUI:
         else:
             effective_end_time = 0.0
 
-        # Determine the annotated file path if a file is actually selected
-        # We wrap this in a try/except because get_annotated_filepath can fail if 
-        # the input string is malformed or doesn't follow expected paths.
-        try:
-            audio_path = folder_paths.get_annotated_filepath(active_audio) if active_audio != "none" else ""
-        except:
-            audio_path = ""
+        audio_path = resolve_media_path(active_audio) if active_audio != "none" else None
 
-        if active_audio != "none" and (not audio_path or not os.path.exists(audio_path)):
-            if os.path.exists(active_audio):
-                audio_path = active_audio
-            else:
-                input_audio_path = os.path.join(folder_paths.get_input_directory(), active_audio)
-                if os.path.exists(input_audio_path):
-                    audio_path = input_audio_path
-        
         # --- FALLBACK LOGIC ---
         # If the file is 'none' or doesn't exist on disk, provide 1 second of silence
-        if active_audio == "none" or not audio_path or not os.path.exists(audio_path):
+        if audio_path is None:
             missing_info = active_audio if active_audio != "none" else "None selected"
             print(f"!!! [GAPLoadAudioUI] Warning: Audio file '{missing_info}' not found. Outputting 1 second of silence.")
             

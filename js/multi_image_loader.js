@@ -179,9 +179,9 @@ app.registerExtension({
             for (const output of node.outputs) {
                 if (!output.links) continue;
                 for (const linkId of output.links) {
-                    const link = app.graph.links[linkId];
+                    const link = node.graph?.links[linkId];
                     if (!link) continue;
-                    const targetNode = app.graph.getNodeById(link.target_id);
+                    const targetNode = node.graph.getNodeById(link.target_id);
                     if (targetNode && typeof targetNode._syncImageCount === "function") {
                         targetNode._syncImageCount(imageCount);
                     }
@@ -190,7 +190,7 @@ app.registerExtension({
         }
 
         function optimizeGrid(gridW, gridH) {
-            const paths = (pathsWidget?.value || "").split(/\n|,/).map(s => s.trim()).filter(s => s);
+            const paths = (pathsWidget?.value || "").split("\n").map(s => s.trim()).filter(s => s);
             const N = paths.length;
             
             if (N === 0) {
@@ -388,7 +388,7 @@ app.registerExtension({
 
         function refreshGallery(isRearranging = false) {
             grid.innerHTML = "";
-            const paths = (pathsWidget?.value || "").split(/\n|,/).map(s => s.trim()).filter(s => s);
+            const paths = (pathsWidget?.value || "").split("\n").map(s => s.trim()).filter(s => s);
             
             if (!isRearranging) {
                 syncOutputs(paths.length);
@@ -604,7 +604,10 @@ app.registerExtension({
         };
 
         uploadBtn.onclick = () => fileInput.click();
-        fileInput.onchange = (e) => handleFiles(e.target.files);
+        fileInput.onchange = (e) => {
+            handleFiles(Array.from(e.target.files));
+            fileInput.value = "";
+        };
         
         container.ondragover = (e) => { 
             e.preventDefault(); 
@@ -625,7 +628,8 @@ app.registerExtension({
 
         // --- 5. Logic: Paste Handling ---
         const pasteHandler = (e) => {
-            if (app.canvas.selected_nodes && app.canvas.selected_nodes[node.id]) {
+            // Compare the node itself, other open workflow tabs reuse the same ids
+            if (app.canvas.selected_nodes?.[node.id] === node) {
                 const items = e.clipboardData?.items;
                 if (!items) return;
 
@@ -644,8 +648,6 @@ app.registerExtension({
             }
         };
 
-        document.addEventListener("paste", pasteHandler, { capture: true });
-
         const origOnRemoved = node.onRemoved;
         node.onRemoved = function() {
             document.removeEventListener("paste", pasteHandler, { capture: true });
@@ -663,13 +665,21 @@ app.registerExtension({
         // Run immediately to trim blank outputs before LiteGraph does its first layout calculations
         refreshGallery();
 
+        const origOnConfigure = node.onConfigure;
+        node.onConfigure = function() {
+            node._hasSavedSize = true;
+            if (origOnConfigure) origOnConfigure.apply(this, arguments);
+        };
+
         // Enforce the tightest possible packing explicitly upon being dropped into the graph (V1 specifically)
         const origOnAdded = node.onAdded;
         node.onAdded = function() {
             if (origOnAdded) origOnAdded.apply(this, arguments);
+            document.addEventListener("paste", pasteHandler, { capture: true });
             const isV3 = checkIsV3();
             if (!isV3) {
                 requestAnimationFrame(() => {
+                    if (node._hasSavedSize) return;
                     const galleryY = galleryWidget.last_y || 40;
                     const minOutputsHeight = (this.outputs ? this.outputs.length : 1) * 20;
                     const paddingBottom = 25; // Apply extra 20px pad on V1

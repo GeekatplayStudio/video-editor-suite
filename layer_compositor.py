@@ -1,6 +1,8 @@
 import torch
 import torch.nn.functional as F
 
+from .media_utils import pad_or_trim_waveform
+
 
 def _frame_samples(frame_count: int, frame_rate: int, sample_rate: int) -> int:
     return max(1, int(round(max(0, frame_count) / float(frame_rate) * sample_rate)))
@@ -289,7 +291,7 @@ class GAPLayerComposer:
             base_wave = self._silence(channel_count, base_samples, images.device, images.dtype)
         else:
             base_wave = self._match_channels(base_wave, channel_count)
-            base_wave = _fit_waveform_samples(base_wave, base_samples)
+            base_wave = pad_or_trim_waveform(base_wave, base_samples)
         mix[:, :base_samples] = base_wave[:, :base_samples] * float(base_audio_gain)
 
         if active_length > 0:
@@ -302,7 +304,7 @@ class GAPLayerComposer:
 
                 if overlay_wave is not None and float(overlay_audio_gain) > 0.0:
                     overlay_wave = self._match_channels(overlay_wave, channel_count)
-                    overlay_wave = _fit_waveform_samples(overlay_wave, overlay_clip_samples)
+                    overlay_wave = pad_or_trim_waveform(overlay_wave, overlay_clip_samples)
 
                     if playback_mode == "loop":
                         overlay_buffer = self._repeat_audio(overlay_wave, active_samples)

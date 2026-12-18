@@ -1,9 +1,12 @@
 import os
+import re
 
 import numpy as np
 import torch
 import torch.nn.functional as F
 from PIL import Image, ImageDraw, ImageFont
+
+from .media_utils import pad_or_trim_waveform
 
 
 def _fit_audio_samples(waveform: torch.Tensor, target_samples: int) -> torch.Tensor:
@@ -79,7 +82,7 @@ class GAPMotionTextFX:
             resampled_samples = max(1, int(round(waveform.shape[-1] * target_rate / float(sample_rate))))
             waveform = _fit_audio_samples(waveform, resampled_samples)
 
-        waveform = _fit_audio_samples(waveform, target_samples)
+        waveform = pad_or_trim_waveform(waveform, target_samples)
         return waveform.contiguous(), target_rate
 
     @staticmethod
@@ -89,7 +92,7 @@ class GAPMotionTextFX:
             value = "".join(ch * 2 for ch in value)
         if len(value) == 6:
             value += "FF"
-        if len(value) != 8:
+        if not re.fullmatch(r"[0-9A-Fa-f]{8}", value):
             value = "FFFFFFFF"
 
         red = int(value[0:2], 16)
@@ -149,7 +152,7 @@ class GAPMotionTextFX:
             return frame
 
         image = (frame.detach().cpu().numpy() * 255.0).round().astype(np.uint8)
-        base = Image.fromarray(image, mode="RGB").convert("RGBA")
+        base = Image.fromarray(image).convert("RGBA")
         overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
         draw = ImageDraw.Draw(overlay)
         font = cls._load_font(font_size)
@@ -168,7 +171,7 @@ class GAPMotionTextFX:
             )
 
         draw.multiline_text(
-            (pos_x, pos_y),
+            (pos_x - text_bbox[0], pos_y - text_bbox[1]),
             text,
             font=font,
             fill=cls._parse_color(text_color),

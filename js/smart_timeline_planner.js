@@ -54,7 +54,7 @@ function ensureStyles() {
     const styleEl = document.createElement("style");
     styleEl.id = "gap-smart-timeline-planner-styles";
     styleEl.textContent = `
-        .pr-wrapper {
+        .stp-wrapper {
             font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             display: flex;
             flex-direction: column;
@@ -65,7 +65,7 @@ function ensureStyles() {
             box-sizing: border-box;
             padding: 0 0 6px;
         }
-        .pr-toolbar {
+        .stp-toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -73,17 +73,17 @@ function ensureStyles() {
             flex-wrap: wrap;
             gap: 6px;
         }
-        .pr-actions,
-        .pr-right-group,
-        .pr-player-controls,
-        .pr-zoom-controls,
+        .stp-actions,
+        .stp-right-group,
+        .stp-player-controls,
+        .stp-zoom-controls,
         .stp-editor-actions {
             display: flex;
             align-items: center;
             gap: 6px;
             flex-wrap: wrap;
         }
-        .pr-btn {
+        .stp-btn {
             background: #222;
             color: #e0e0e0;
             border: 1px solid #111;
@@ -94,16 +94,16 @@ function ensureStyles() {
             cursor: pointer;
             transition: all 0.2s ease;
         }
-        .pr-btn:hover {
+        .stp-btn:hover {
             background: #333;
             border-color: #555;
         }
-        .pr-btn-danger:hover {
+        .stp-btn-danger:hover {
             background: #4a1515;
             border-color: #cc4444;
             color: #ffaaaa;
         }
-        .pr-icon-btn {
+        .stp-icon-btn {
             background: #2a2a2a;
             border: 1px solid #444;
             color: #eee;
@@ -120,12 +120,12 @@ function ensureStyles() {
             font-size: 13px;
             font-weight: 700;
         }
-        .pr-icon-btn:hover {
+        .stp-icon-btn:hover {
             color: #fff;
             background: #3a3a3a;
             border-color: #666;
         }
-        .pr-canvas {
+        .stp-canvas {
             border-radius: 6px;
             border: 1px solid #111;
             background: #2a2a2a;
@@ -134,7 +134,7 @@ function ensureStyles() {
             outline: none;
             display: block;
         }
-        .pr-prop-container {
+        .stp-prop-container {
             display: flex;
             flex-direction: column;
             width: 100%;
@@ -146,7 +146,7 @@ function ensureStyles() {
             padding-right: 4px;
             box-sizing: border-box;
         }
-        .pr-prompt-area {
+        .stp-prompt-area {
             width: 100%;
             min-height: 120px;
             background: #222;
@@ -161,10 +161,10 @@ function ensureStyles() {
             outline: none;
             transition: border-color 0.2s ease;
         }
-        .pr-prompt-area:focus {
+        .stp-prompt-area:focus {
             border-color: #888;
         }
-        .pr-controls-group {
+        .stp-controls-group {
             background: #1e1e1e;
             border: 1px solid #333;
             border-radius: 6px;
@@ -175,11 +175,11 @@ function ensureStyles() {
             box-sizing: border-box;
             width: 100%;
         }
-        .pr-player-controls {
+        .stp-player-controls {
             justify-content: center;
             width: 100%;
         }
-        .pr-strength-row {
+        .stp-strength-row {
             display: flex;
             align-items: center;
             gap: 12px;
@@ -187,14 +187,14 @@ function ensureStyles() {
             box-sizing: border-box;
             flex-wrap: wrap;
         }
-        .pr-strength-label {
+        .stp-strength-label {
             font-size: 11px;
             font-weight: 600;
             color: #fff;
             white-space: nowrap;
             margin-left: auto;
         }
-        .pr-strength-input {
+        .stp-strength-input {
             font-size: 12px;
             color: #fff;
             background: #222;
@@ -205,11 +205,11 @@ function ensureStyles() {
             padding: 3px;
             box-sizing: border-box;
         }
-        .pr-strength-input:disabled {
+        .stp-strength-input:disabled {
             opacity: 0.35;
             cursor: not-allowed;
         }
-        .pr-seek-bar {
+        .stp-seek-bar {
             -webkit-appearance: none;
             appearance: none;
             height: 6px;
@@ -220,7 +220,7 @@ function ensureStyles() {
             border: 1px solid #222;
             flex: 1;
         }
-        .pr-seek-bar::-webkit-slider-thumb {
+        .stp-seek-bar::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
             width: 14px;
@@ -230,31 +230,31 @@ function ensureStyles() {
             cursor: pointer;
             border: 2px solid #222;
         }
-        .pr-timeline-viewport {
+        .stp-timeline-viewport {
             width: 100%;
             overflow-x: auto;
             overflow-y: hidden;
         }
-        .pr-timeline-viewport::-webkit-scrollbar {
+        .stp-timeline-viewport::-webkit-scrollbar {
             height: 10px;
         }
-        .pr-timeline-viewport::-webkit-scrollbar-track {
+        .stp-timeline-viewport::-webkit-scrollbar-track {
             background: #151515;
             border-radius: 5px;
         }
-        .pr-timeline-viewport::-webkit-scrollbar-thumb {
+        .stp-timeline-viewport::-webkit-scrollbar-thumb {
             background: #444;
             border-radius: 5px;
             border: 1px solid #000;
         }
-        .pr-timeline-viewport::-webkit-scrollbar-thumb:hover {
+        .stp-timeline-viewport::-webkit-scrollbar-thumb:hover {
             background: #666;
             border-color: #000;
         }
-        .pr-zoom-controls {
+        .stp-zoom-controls {
             margin-left: 8px;
         }
-        .pr-zoom-slider {
+        .stp-zoom-slider {
             width: 100px;
             -webkit-appearance: none;
             appearance: none;
@@ -264,7 +264,7 @@ function ensureStyles() {
             outline: none;
             cursor: pointer;
         }
-        .pr-zoom-slider::-webkit-slider-thumb {
+        .stp-zoom-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
             width: 12px;
@@ -273,19 +273,19 @@ function ensureStyles() {
             background: #aaa;
             cursor: pointer;
         }
-        .pr-segment-bounds {
+        .stp-segment-bounds {
             font-size: 12px;
             color: #aaa;
             font-family: monospace;
         }
-        .pr-timecode {
+        .stp-timecode {
             font-size: 14px;
             font-weight: bold;
             color: #e0e0e0;
             font-family: monospace;
         }
-        .pr-gap-menu,
-        .pr-settings-menu {
+        .stp-gap-menu,
+        .stp-settings-menu {
             position: fixed;
             background: #1e1e1e;
             border: 1px solid #444;
@@ -297,8 +297,8 @@ function ensureStyles() {
             z-index: 9999;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
         }
-        .pr-gap-menu-btn,
-        .pr-settings-action {
+        .stp-gap-menu-btn,
+        .stp-settings-action {
             background: #2a2a2a;
             color: #e0e0e0;
             border: 1px solid #333;
@@ -311,12 +311,12 @@ function ensureStyles() {
             white-space: nowrap;
             transition: background 0.15s ease;
         }
-        .pr-gap-menu-btn:hover,
-        .pr-settings-action:hover {
+        .stp-gap-menu-btn:hover,
+        .stp-settings-action:hover {
             background: #3a3a3a;
             border-color: #666;
         }
-        .pr-settings-title {
+        .stp-settings-title {
             font-size: 11px;
             font-weight: 600;
             color: #888;
@@ -330,7 +330,7 @@ function ensureStyles() {
             align-items: center;
             gap: 8px;
         }
-        .pr-settings-close-btn {
+        .stp-settings-close-btn {
             background: transparent;
             color: #aaa;
             border: 1px solid #333;
@@ -339,19 +339,19 @@ function ensureStyles() {
             height: 22px;
             cursor: pointer;
         }
-        .pr-settings-row {
+        .stp-settings-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
         }
-        .pr-settings-label {
+        .stp-settings-label {
             font-size: 12px;
             color: #bbb;
             flex: 1;
             white-space: nowrap;
         }
-        .pr-settings-input {
+        .stp-settings-input {
             background: #222;
             color: #e0e0e0;
             border: 1px solid #444;
@@ -683,6 +683,10 @@ function resolveTrimStartFrames(segment, frameRate) {
     if (segment.trim_start_seconds != null) {
         return Math.max(0, secondsToFrames(asNumber(segment.trim_start_seconds, 0), frameRate));
     }
+    // Written by earlier versions of buildPlannerJson
+    if (segment.speech_trim_start_seconds != null) {
+        return Math.max(0, secondsToFrames(asNumber(segment.speech_trim_start_seconds, 0), frameRate));
+    }
     return 0;
 }
 
@@ -727,9 +731,7 @@ function createEmptyMusicTrack(index = 1) {
 
 function pickMusicTracks(root, frameRate) {
     const candidates = [];
-    if (root.music_track && typeof root.music_track === "object") candidates.push(root.music_track);
-    else if (Array.isArray(root.music_track)) candidates.push(...root.music_track);
-    for (const key of ["music_tracks", "audio_tracks"]) {
+    for (const key of ["music_track", "music_tracks", "audio_tracks"]) {
         const value = root[key];
         if (Array.isArray(value)) {
             for (const entry of value) {
@@ -792,7 +794,7 @@ function parsePlannerState(widgetMap) {
 
     const root = Array.isArray(parsed) ? { segments: parsed } : (parsed && typeof parsed === "object" ? parsed : {});
     const defaults = root.defaults && typeof root.defaults === "object" ? root.defaults : {};
-    const frameRate = clamp(asNumber(root.frame_rate ?? frameRateWidget?.value, 24), 1, 240);
+    const frameRate = clamp(Math.round(asNumber(root.frame_rate ?? frameRateWidget?.value, 24)), 1, 240);
     const defaultDurationSeconds = clamp(asNumber(defaults.duration_seconds ?? durationWidget?.value, 2.0), 0.05, 120.0);
     const defaultDurationFrames = Math.max(MIN_SEGMENT_FRAMES, secondsToFrames(defaultDurationSeconds, frameRate));
     const musicTracks = pickMusicTracks(root, frameRate);
@@ -806,6 +808,8 @@ function parsePlannerState(widgetMap) {
         let length = defaultDurationFrames;
         if (segment.duration_frames != null) {
             length = Math.max(MIN_SEGMENT_FRAMES, Math.round(asNumber(segment.duration_frames, defaultDurationFrames)));
+        } else if (segment.length != null) {
+            length = Math.max(MIN_SEGMENT_FRAMES, Math.round(asNumber(segment.length, defaultDurationFrames)));
         } else if (segment.duration_seconds != null) {
             length = Math.max(MIN_SEGMENT_FRAMES, secondsToFrames(asNumber(segment.duration_seconds, defaultDurationSeconds), frameRate));
         }
@@ -892,10 +896,10 @@ function buildPlannerJson(state) {
         }
         if (speechAudio) output.speech_audio = speechAudio;
         if (segment.speech_trim_start > 0) {
-            output.speech_trim_start_seconds = Number(framesToSeconds(segment.speech_trim_start, state.frame_rate).toFixed(3));
+            output.trim_start_seconds = Number(framesToSeconds(segment.speech_trim_start, state.frame_rate).toFixed(3));
         }
         if (Math.abs((segment.speech_gain ?? 1.0) - 1.0) > 0.0001) {
-            output.speech_gain = Number(segment.speech_gain.toFixed(2));
+            output.gain = Number(segment.speech_gain.toFixed(2));
         }
         if (segment.mode === "i2v") {
             if (imagePath) output.image = imagePath;
@@ -925,6 +929,7 @@ function buildPlannerJson(state) {
                 id: musicTrack.id,
                 audio: String(musicTrack.audio || "").trim(),
             };
+            if (musicTrack.label) output.label = musicTrack.label;
             if ((musicTrack.start || 0) > 0) {
                 output.start_seconds = Number(framesToSeconds(musicTrack.start, state.frame_rate).toFixed(3));
             }
@@ -965,7 +970,9 @@ class SmartTimelinePlannerEditor {
         };
 
         this.state = parsePlannerState(this.widgetMap);
-        this.selectedIndex = this.state.segments.length ? 0 : -1;
+        const savedSelectedId = this.widgetMap.selectedSegmentIdWidget?.value;
+        const savedIndex = this.state.segments.findIndex((segment) => segment.id === savedSelectedId);
+        this.selectedIndex = savedIndex >= 0 ? savedIndex : (this.state.segments.length ? 0 : -1);
         this.currentFrame = 0;
         this.rulerHeight = RULER_HEIGHT;
         this.blockHeight = TRACK_HEIGHT;
@@ -1180,7 +1187,7 @@ class SmartTimelinePlannerEditor {
         if (this.musicTrimWrapper) this.musicTrimWrapper.classList.toggle("stp-hidden", !hasDuration);
 
         if (!hasDuration) {
-            this.musicTrimSummary.textContent = "Loading preview...";
+            this.musicTrimSummary.textContent = this.musicAudioEl.error ? "Preview unavailable" : "Loading preview...";
             return;
         }
 
@@ -1337,23 +1344,23 @@ class SmartTimelinePlannerEditor {
 
     createDOM() {
         this.wrapper = document.createElement("div");
-        this.wrapper.className = "pr-wrapper";
+        this.wrapper.className = "stp-wrapper";
 
         const toolbar = document.createElement("div");
-        toolbar.className = "pr-toolbar";
+        toolbar.className = "stp-toolbar";
 
         const actionGroup = document.createElement("div");
-        actionGroup.className = "pr-actions";
+        actionGroup.className = "stp-actions";
         actionGroup.appendChild(this.makeToolbarButton("Add Image", () => this.addModeSegmentFreeSpace("i2v")));
         actionGroup.appendChild(this.makeToolbarButton("Add Text", () => this.addModeSegmentFreeSpace("t2v")));
         actionGroup.appendChild(this.makeToolbarButton("Add Video", () => this.addModeSegmentFreeSpace("v2v")));
         actionGroup.appendChild(this.makeToolbarButton("Add First/Last", () => this.addModeSegmentFreeSpace("fflf")));
-        actionGroup.appendChild(this.makeToolbarButton("Delete", () => this.deleteSelectedSegment(), "pr-btn-danger"));
+        actionGroup.appendChild(this.makeToolbarButton("Delete", () => this.deleteSelectedSegment(), "stp-btn-danger"));
 
         const rightGroup = document.createElement("div");
-        rightGroup.className = "pr-right-group";
+        rightGroup.className = "stp-right-group";
         this.settingsButton = document.createElement("button");
-        this.settingsButton.className = "pr-btn";
+        this.settingsButton.className = "stp-btn";
         this.settingsButton.textContent = "Settings";
         this.settingsButton.addEventListener("click", (event) => {
             event.stopPropagation();
@@ -1367,7 +1374,7 @@ class SmartTimelinePlannerEditor {
         this.wrapper.appendChild(toolbar);
 
         this.viewport = document.createElement("div");
-        this.viewport.className = "pr-timeline-viewport";
+        this.viewport.className = "stp-timeline-viewport";
         this.viewport.addEventListener("wheel", (event) => {
             if (!(event.ctrlKey || event.metaKey)) return;
             event.preventDefault();
@@ -1388,7 +1395,7 @@ class SmartTimelinePlannerEditor {
         }, { passive: false, capture: true });
 
         this.canvas = document.createElement("canvas");
-        this.canvas.className = "pr-canvas";
+        this.canvas.className = "stp-canvas";
         this.canvas.style.width = "100%";
         this.canvas.style.height = `${CANVAS_HEIGHT}px`;
         this.ctx = this.canvas.getContext("2d");
@@ -1398,25 +1405,26 @@ class SmartTimelinePlannerEditor {
         this.wrapper.appendChild(this.viewport);
 
         const controlsGroup = document.createElement("div");
-        controlsGroup.className = "pr-controls-group";
+        controlsGroup.className = "stp-controls-group";
 
         const infoRow = document.createElement("div");
-        infoRow.className = "pr-strength-row";
+        infoRow.className = "stp-strength-row";
         this.timeCodeDisplay = document.createElement("div");
-        this.timeCodeDisplay.className = "pr-timecode";
+        this.timeCodeDisplay.className = "stp-timecode";
         this.segmentBoundsDisplay = document.createElement("div");
-        this.segmentBoundsDisplay.className = "pr-segment-bounds";
+        this.segmentBoundsDisplay.className = "stp-segment-bounds";
         this.summaryDisplay = document.createElement("div");
-        this.summaryDisplay.className = "pr-segment-bounds";
+        this.summaryDisplay.className = "stp-segment-bounds";
         this.inlineGuideLabel = document.createElement("span");
-        this.inlineGuideLabel.className = "pr-strength-label";
+        this.inlineGuideLabel.className = "stp-strength-label";
         this.inlineGuideLabel.textContent = "Guide Strength:";
         this.inlineGuideStrengthInput = document.createElement("input");
         this.inlineGuideStrengthInput.type = "number";
         this.inlineGuideStrengthInput.min = "0";
         this.inlineGuideStrengthInput.max = "1";
         this.inlineGuideStrengthInput.step = "0.01";
-        this.inlineGuideStrengthInput.className = "pr-strength-input";
+        this.inlineGuideStrengthInput.className = "stp-strength-input";
+        this.trackTyping(this.inlineGuideStrengthInput);
         this.inlineGuideStrengthInput.addEventListener("input", () => {
             const segmentId = this.getSelectedSegmentId();
             if (!segmentId) return;
@@ -1433,10 +1441,10 @@ class SmartTimelinePlannerEditor {
         infoRow.appendChild(this.inlineGuideStrengthInput);
 
         const playerControls = document.createElement("div");
-        playerControls.className = "pr-player-controls";
+        playerControls.className = "stp-player-controls";
         this.seekBar = document.createElement("input");
         this.seekBar.type = "range";
-        this.seekBar.className = "pr-seek-bar";
+        this.seekBar.className = "stp-seek-bar";
         this.seekBar.min = "0";
         this.seekBar.value = "0";
         this.seekBar.addEventListener("input", (event) => {
@@ -1445,9 +1453,9 @@ class SmartTimelinePlannerEditor {
         });
 
         const zoomControls = document.createElement("div");
-        zoomControls.className = "pr-zoom-controls";
+        zoomControls.className = "stp-zoom-controls";
         const zoomOutButton = document.createElement("button");
-        zoomOutButton.className = "pr-icon-btn";
+        zoomOutButton.className = "stp-icon-btn";
         zoomOutButton.textContent = "-";
         zoomOutButton.title = "Zoom Out";
         zoomOutButton.addEventListener("click", () => {
@@ -1458,7 +1466,7 @@ class SmartTimelinePlannerEditor {
 
         this.zoomSlider = document.createElement("input");
         this.zoomSlider.type = "range";
-        this.zoomSlider.className = "pr-zoom-slider";
+        this.zoomSlider.className = "stp-zoom-slider";
         this.zoomSlider.min = "1";
         this.zoomSlider.max = "1";
         this.zoomSlider.step = "0.1";
@@ -1479,7 +1487,7 @@ class SmartTimelinePlannerEditor {
         });
 
         const zoomInButton = document.createElement("button");
-        zoomInButton.className = "pr-icon-btn";
+        zoomInButton.className = "stp-icon-btn";
         zoomInButton.textContent = "+";
         zoomInButton.title = "Zoom In";
         zoomInButton.addEventListener("click", () => {
@@ -1489,7 +1497,7 @@ class SmartTimelinePlannerEditor {
         });
 
         const zoomFitButton = document.createElement("button");
-        zoomFitButton.className = "pr-icon-btn";
+        zoomFitButton.className = "stp-icon-btn";
         zoomFitButton.textContent = "Fit";
         zoomFitButton.title = "Zoom to Fit";
         zoomFitButton.addEventListener("click", () => {
@@ -1513,7 +1521,7 @@ class SmartTimelinePlannerEditor {
         this.wrapper.appendChild(controlsGroup);
 
         this.propContainer = document.createElement("div");
-        this.propContainer.className = "pr-prop-container";
+        this.propContainer.className = "stp-prop-container";
 
         const topGrid = document.createElement("div");
         topGrid.className = "stp-prop-grid";
@@ -1534,7 +1542,7 @@ class SmartTimelinePlannerEditor {
         const promptLabel = document.createElement("label");
         promptLabel.textContent = "Prompt";
         this.promptInput = document.createElement("textarea");
-        this.promptInput.className = "pr-prompt-area";
+        this.promptInput.className = "stp-prompt-area";
         this.promptInput.addEventListener("input", () => this.commitSegmentChanges());
         promptWrapper.appendChild(promptLabel);
         promptWrapper.appendChild(this.promptInput);
@@ -1583,17 +1591,17 @@ class SmartTimelinePlannerEditor {
         this.propContainer.appendChild(speechGrid);
 
         const musicGroup = document.createElement("div");
-        musicGroup.className = "pr-controls-group";
+        musicGroup.className = "stp-controls-group";
         const musicHeader = document.createElement("div");
         musicHeader.className = "stp-header-row";
         const musicTitle = document.createElement("div");
-        musicTitle.className = "pr-settings-title";
+        musicTitle.className = "stp-settings-title";
         musicTitle.textContent = "Music Bed";
         musicHeader.appendChild(musicTitle);
         const musicActions = document.createElement("div");
         musicActions.className = "stp-inline-actions";
         this.addMusicTrackButton = this.makeToolbarButton("Add Music", () => this.addMusicTrack());
-        this.removeMusicTrackButton = this.makeToolbarButton("Remove Selected", () => this.removeSelectedMusicTrack(), "pr-btn-danger");
+        this.removeMusicTrackButton = this.makeToolbarButton("Remove Selected", () => this.removeSelectedMusicTrack(), "stp-btn-danger");
         musicActions.appendChild(this.addMusicTrackButton);
         musicActions.appendChild(this.removeMusicTrackButton);
         musicHeader.appendChild(musicActions);
@@ -1681,10 +1689,11 @@ class SmartTimelinePlannerEditor {
         musicGroup.appendChild(musicPreview);
 
         this.musicAudioEl.onloadedmetadata = () => {
-            this.musicSourceDuration = this.musicAudioEl.duration || 0;
+            this.musicSourceDuration = Number.isFinite(this.musicAudioEl.duration) ? this.musicAudioEl.duration : 0;
             this.updateMusicPreviewRuler();
             this.updateMusicPreviewUI();
         };
+        this.musicAudioEl.onerror = () => this.updateMusicPreviewUI();
         this.musicAudioEl.onplay = () => {
             const selection = this.getMusicTrimSelection();
             if (this.musicAudioEl.currentTime < selection.trimStart || this.musicAudioEl.currentTime >= selection.trimEnd) {
@@ -1881,7 +1890,7 @@ class SmartTimelinePlannerEditor {
         if (segment) {
             this.segmentBoundsDisplay.textContent = `Start: ${this.formatTime(segment.start, true)} | End: ${this.formatTime(getSegmentEnd(segment), true)}`;
             if (this.inlineGuideStrengthInput) {
-                this.inlineGuideStrengthInput.value = String(Number(segment.guide_strength.toFixed(2)));
+                this.setNumberField(this.inlineGuideStrengthInput, String(Number(segment.guide_strength.toFixed(2))));
                 this.inlineGuideStrengthInput.disabled = segment.mode !== "i2v";
             }
             if (this.inlineGuideLabel) {
@@ -2027,7 +2036,7 @@ class SmartTimelinePlannerEditor {
     }
 
     commitGlobalChanges(patch = {}) {
-        this.state.frame_rate = clamp(asNumber(patch.frame_rate ?? this.state.frame_rate, this.state.frame_rate), 1, 240);
+        this.state.frame_rate = clamp(Math.round(asNumber(patch.frame_rate ?? this.state.frame_rate, this.state.frame_rate)), 1, 240);
         this.state.default_width = clamp(asNumber(patch.default_width ?? this.state.default_width, this.state.default_width), 64, 4096);
         this.state.default_height = clamp(asNumber(patch.default_height ?? this.state.default_height, this.state.default_height), 64, 4096);
         this.state.default_duration_seconds = clamp(asNumber(patch.default_duration_seconds ?? this.state.default_duration_seconds, this.state.default_duration_seconds), 0.05, 120.0);
@@ -2072,7 +2081,7 @@ class SmartTimelinePlannerEditor {
 
     makeToolbarButton(label, onClick, extraClass = "") {
         const button = document.createElement("button");
-        button.className = `pr-btn ${extraClass}`.trim();
+        button.className = `stp-btn ${extraClass}`.trim();
         button.textContent = label;
         button.addEventListener("click", onClick);
         return button;
@@ -2110,12 +2119,26 @@ class SmartTimelinePlannerEditor {
         input.min = String(min);
         input.max = String(max);
         input.step = String(step);
+        this.trackTyping(input);
         input.addEventListener("input", onChange);
         wrapper.appendChild(labelEl);
         wrapper.appendChild(input);
         parent.appendChild(wrapper);
         input._wrapper = wrapper;
         return input;
+    }
+
+    // Every commit and render refreshes the fields. Rewriting the one being typed in drops the trailing dot, so "0.5" becomes "50".
+    trackTyping(input) {
+        input.addEventListener("input", () => { this._typingField = input; });
+        input.addEventListener("blur", () => {
+            this._typingField = null;
+            this.updateUIFromSelection();
+        });
+    }
+
+    setNumberField(input, value) {
+        if (input !== this._typingField) input.value = value;
     }
 
     makeTextField(parent, label, onChange, options = {}) {
@@ -2135,7 +2158,7 @@ class SmartTimelinePlannerEditor {
         if (options.uploadAccept && options.uploadKind && (options.assetKey || typeof options.onUploaded === "function")) {
             const uploadButton = document.createElement("button");
             uploadButton.type = "button";
-            uploadButton.className = "pr-btn stp-upload-btn";
+            uploadButton.className = "stp-btn stp-upload-btn";
             uploadButton.textContent = "Upload";
             uploadButton.addEventListener("click", () => this.promptAssetUpload(input, label, options));
             inputRow.appendChild(uploadButton);
@@ -2270,6 +2293,7 @@ class SmartTimelinePlannerEditor {
             picker.value = "";
             picker.remove();
         };
+        picker.addEventListener("cancel", cleanup);
 
         picker.addEventListener("change", async (event) => {
             const file = event.target.files?.[0];
@@ -2397,9 +2421,9 @@ class SmartTimelinePlannerEditor {
         this.negativePromptInput.value = segment.negative_prompt;
         this.seedInput.value = segment.seed;
         this.speechAudioInput.value = segment.speech_audio || "";
-        this.speechTrimInput.value = String(Number(framesToSeconds(segment.speech_trim_start || 0, this.state.frame_rate).toFixed(3)));
-        this.speechGainField.value = String(Number((segment.speech_gain ?? 1.0).toFixed(2)));
-        this.inlineGuideStrengthInput.value = String(Number(segment.guide_strength.toFixed(2)));
+        this.setNumberField(this.speechTrimInput, String(Number(framesToSeconds(segment.speech_trim_start || 0, this.state.frame_rate).toFixed(3))));
+        this.setNumberField(this.speechGainField, String(Number((segment.speech_gain ?? 1.0).toFixed(2))));
+        this.setNumberField(this.inlineGuideStrengthInput, String(Number(segment.guide_strength.toFixed(2))));
         this.inlineGuideStrengthInput.disabled = segment.mode !== "i2v";
         this.inlineGuideLabel.style.opacity = segment.mode === "i2v" ? "1" : "0.45";
 
@@ -2430,12 +2454,12 @@ class SmartTimelinePlannerEditor {
     updateMusicUI() {
         const musicTrack = this.getSelectedMusicTrack() || createEmptyMusicTrack(1);
         this.musicInput.value = musicTrack.audio || "";
-        this.musicStartInput.value = String(Number(framesToSeconds(musicTrack.start || 0, this.state.frame_rate).toFixed(3)));
-        this.musicDurationInput.value = musicTrack.length > 0
+        this.setNumberField(this.musicStartInput, String(Number(framesToSeconds(musicTrack.start || 0, this.state.frame_rate).toFixed(3))));
+        this.setNumberField(this.musicDurationInput, musicTrack.length > 0
             ? String(Number(framesToSeconds(musicTrack.length, this.state.frame_rate).toFixed(3)))
-            : "";
-        this.musicTrimInput.value = String(Number(framesToSeconds(musicTrack.trim_start || 0, this.state.frame_rate).toFixed(3)));
-        this.musicGainField.value = String(Number((musicTrack.gain ?? 1.0).toFixed(2)));
+            : "");
+        this.setNumberField(this.musicTrimInput, String(Number(framesToSeconds(musicTrack.trim_start || 0, this.state.frame_rate).toFixed(3))));
+        this.setNumberField(this.musicGainField, String(Number((musicTrack.gain ?? 1.0).toFixed(2))));
         if (this.musicInput._uploadButton) this.musicInput._uploadButton.disabled = false;
         if (this.removeMusicTrackButton) {
             const activeTracks = this.getMusicTracks().filter((track) => String(track.audio || "").trim()).length;
@@ -2653,7 +2677,7 @@ class SmartTimelinePlannerEditor {
     showGapMenu(clientX, clientY, gap) {
         this.dismissGapMenu();
         const menu = document.createElement("div");
-        menu.className = "pr-gap-menu";
+        menu.className = "stp-gap-menu";
         menu.style.left = `${clientX + 6}px`;
         menu.style.top = `${clientY - 10}px`;
 
@@ -2666,7 +2690,7 @@ class SmartTimelinePlannerEditor {
 
         for (const [label, mode] of options) {
             const button = document.createElement("button");
-            button.className = "pr-gap-menu-btn";
+            button.className = "stp-gap-menu-btn";
             button.textContent = label;
             button.addEventListener("click", () => {
                 this.addSegmentInGap(gap.frameStart, gap.frameEnd, mode);
@@ -2698,9 +2722,9 @@ class SmartTimelinePlannerEditor {
 
     makeSettingsRow(label, input) {
         const row = document.createElement("div");
-        row.className = "pr-settings-row";
+        row.className = "stp-settings-row";
         const labelEl = document.createElement("span");
-        labelEl.className = "pr-settings-label";
+        labelEl.className = "stp-settings-label";
         labelEl.textContent = label;
         row.appendChild(labelEl);
         row.appendChild(input);
@@ -2709,7 +2733,7 @@ class SmartTimelinePlannerEditor {
 
     makeSettingsNumberInput(value, step, min, max, onCommit) {
         const input = document.createElement("input");
-        input.className = "pr-settings-input";
+        input.className = "stp-settings-input";
         input.type = "number";
         input.value = String(value);
         input.step = String(step);
@@ -2722,14 +2746,14 @@ class SmartTimelinePlannerEditor {
     showSettingsMenu(anchorEl) {
         this.dismissSettingsMenu();
         const menu = document.createElement("div");
-        menu.className = "pr-settings-menu";
+        menu.className = "stp-settings-menu";
 
         const title = document.createElement("div");
-        title.className = "pr-settings-title";
+        title.className = "stp-settings-title";
         const titleLabel = document.createElement("span");
         titleLabel.textContent = "Planner Settings";
         const closeButton = document.createElement("button");
-        closeButton.className = "pr-settings-close-btn";
+        closeButton.className = "stp-settings-close-btn";
         closeButton.textContent = "x";
         closeButton.addEventListener("click", () => this.dismissSettingsMenu());
         title.appendChild(titleLabel);
@@ -3051,7 +3075,7 @@ class SmartTimelinePlannerEditor {
         if (rightBound - leftBound >= draggingSegment.length) {
             clampedStart = clamp(clampedStart, leftBound, rightBound - draggingSegment.length);
         } else {
-            clampedStart = (leftBound + rightBound) / 2 - draggingSegment.length / 2;
+            clampedStart = Math.round((leftBound + rightBound) / 2 - draggingSegment.length / 2);
         }
 
         const testing = [];
@@ -3203,6 +3227,8 @@ app.registerExtension({
             ];
 
             setTimeout(() => {
+                // Clones made by Ctrl+C never join a graph, so destroy() would never run for them
+                if (!this.graph) return;
                 try {
                     this._smartTimelinePlannerEditor = new SmartTimelinePlannerEditor(this, container, widget);
                 } catch (error) {

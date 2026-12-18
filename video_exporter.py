@@ -5,6 +5,7 @@ import av
 import folder_paths
 import numpy as np
 import torch
+from av.video.reformatter import ColorRange, Colorspace
 
 
 CONTAINER_EXTENSIONS = {
@@ -38,6 +39,9 @@ PIXEL_FORMAT_DEFAULTS = {
     "mov": "yuv420p",
     "mkv": "yuv420p",
 }
+
+OPUS_SAMPLE_RATES = (8000, 12000, 16000, 24000, 48000)
+BT709 = 1  # AVCOL_SPC_BT709, AVCOL_PRI_BT709 and AVCOL_TRC_BT709 share this value
 
 
 def _parse_bitrate(bitrate: str) -> int | None:
@@ -77,7 +81,7 @@ def _normalize_images(images: torch.Tensor) -> torch.Tensor:
         images = images.unsqueeze(0)
     if images.ndim != 4:
         raise ValueError(f"Expected IMAGE tensor with 3 or 4 dims, got shape {tuple(images.shape)}")
-    return torch.nan_to_num(images.detach().float().cpu(), nan=0.0, posinf=1.0, neginf=0.0).clamp(0.0, 1.0)
+    return torch.nan_to_num(images[..., :3].detach().float().cpu(), nan=0.0, posinf=1.0, neginf=0.0).clamp(0.0, 1.0)
 
 
 def _normalize_audio(audio: dict | None) -> tuple[torch.Tensor, int] | tuple[None, None]:
@@ -100,7 +104,7 @@ def _normalize_audio(audio: dict | None) -> tuple[torch.Tensor, int] | tuple[Non
 
 
 def _ensure_even_dimensions(images: torch.Tensor, pixel_format: str) -> torch.Tensor:
-    if pixel_format not in {"yuv420p", "yuva420p"}:
+    if pixel_format not in {"yuv420p", "yuva420p", "yuv422p10le"}:
         return images
 
     frame_count, height, width, channels = images.shape
@@ -139,6 +143,11 @@ def _add_video_stream(container, container_name: str, requested_codec: str, fram
             stream.width = width
             stream.height = height
             stream.pix_fmt = pixel_format
+            if pixel_format.startswith("yuv"):
+                stream.codec_context.colorspace = BT709
+                stream.codec_context.color_primaries = BT709
+                stream.codec_context.color_trc = BT709
+                stream.codec_context.color_range = ColorRange.MPEG
 
             bit_rate = _parse_bitrate(bitrate)
             if bit_rate is not None:
@@ -168,7 +177,10 @@ def _add_audio_stream(container, container_name: str, requested_codec: str, samp
         if codec == "none":
             return None, "none"
         try:
-            stream = container.add_stream(codec, rate=sample_rate)
+            # PyAV resamples the frames to the stream rate while encoding
+            stream = container.add_stream(codec, rate=48000 if "opus" in codec and sample_rate not in OPUS_SAMPLE_RATES else sample_rate)
+            if codec == "vorbis":
+                stream.options = {"strict": "experimental"}
             bit_rate = _parse_bitrate(bitrate)
             if bit_rate is not None:
                 stream.bit_rate = bit_rate
@@ -181,9 +193,14 @@ def _add_audio_stream(container, container_name: str, requested_codec: str, samp
 
 def _encode_video_frames(container, stream, images: torch.Tensor, frame_rate: int) -> None:
     time_base = Fraction(1, frame_rate)
-    image_array = (images.numpy() * 255.0).round().astype(np.uint8)
-    for frame_index, image in enumerate(image_array):
-        video_frame = av.VideoFrame.from_ndarray(image, format="rgb24")
+    for frame_index, image in enumerate(images):
+        video_frame = av.VideoFrame.from_ndarray((image.numpy() * 255.0).round().astype(np.uint8), format="rgb24")
+        if stream.pix_fmt.startswith("yuv"):
+            video_frame = video_frame.reformat(format=stream.pix_fmt, dst_colorspace=Colorspace.ITU709, dst_color_range=ColorRange.MPEG)
+            video_frame.colorspace = BT709
+            video_frame.color_primaries = BT709
+            video_frame.color_trc = BT709
+            video_frame.color_range = ColorRange.MPEG
         video_frame.pts = frame_index
         video_frame.time_base = time_base
         for packet in stream.encode(video_frame):
@@ -267,7 +284,8 @@ class GAPVideoExporter:
         audio=None,
     ):
         images = _normalize_images(images)
-        pixel_format = PIXEL_FORMAT_DEFAULTS[container] if pixel_format == "auto" else pixel_format
+        if pixel_format == "auto":
+            pixel_format = "yuv422p10le" if video_codec == "prores_ks" and container in {"mov", "mkv"} else PIXEL_FORMAT_DEFAULTS[container]
         images = _ensure_even_dimensions(images, pixel_format)
 
         frame_rate = max(1, int(frame_rate))
@@ -289,7 +307,7 @@ class GAPVideoExporter:
             elif waveform.shape[-1] > target_samples:
                 waveform = waveform[:, :target_samples]
 
-        with av.open(output_path, mode="w", format=container) as output_container:
+        with av.open(output_path, mode="w") as output_container:
             video_stream, _selected_video_codec = _add_video_stream(
                 output_container,
                 container,
@@ -317,4 +335,6 @@ class GAPVideoExporter:
             if waveform is not None and audio_stream is not None:
                 _encode_audio_frames(output_container, audio_stream, waveform, sample_rate)
 
-        return output_path, relative_path
+        subfolder, _, file_name = relative_path.rpartition("/")
+        preview = {"images": [{"filename": file_name, "subfolder": subfolder, "type": "output"}], "animated": (container != "gif",)}
+        return {"ui": preview, "result": (output_path, relative_path)}

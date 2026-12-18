@@ -1,6 +1,7 @@
 import types
 import torch
 import comfy.ldm.modules.attention
+import comfy.patcher_extension
 
 
 def _masked_attention(q, k, v, heads, mask, transformer_options={}, **kwargs):
@@ -13,6 +14,31 @@ def _masked_attention(q, k, v, heads, mask, transformer_options={}, **kwargs):
     )
 
 
+def _relay_attention(q, k, v, heads, relay_mask, mask=None, transformer_options={}, **kwargs):
+    chunks = transformer_options.get("cond_or_uncond", [])
+    if 1 not in chunks:
+        mask = relay_mask if mask is None else mask + relay_mask
+        return _masked_attention(q, k, v, heads, mask=mask, transformer_options=transformer_options, **kwargs)
+
+    # Cond and uncond share this batch. The token ranges only describe the positive prompt, so leave the negative rows alone.
+    rows = q.shape[0] // len(chunks)
+    out = []
+    for index, chunk in enumerate(chunks):
+        part = slice(index * rows, (index + 1) * rows)
+        part_mask = mask[part] if mask is not None and mask.shape[0] > 1 else mask
+        if chunk != 1:
+            part_mask = relay_mask if part_mask is None else part_mask + relay_mask
+        if part_mask is None:
+            out.append(comfy.ldm.modules.attention.optimized_attention(
+                q[part], k[part], v[part], heads, transformer_options=transformer_options, **kwargs,
+            ))
+        else:
+            out.append(_masked_attention(
+                q[part], k[part], v[part], heads, mask=part_mask, transformer_options=transformer_options, **kwargs,
+            ))
+    return torch.cat(out)
+
+
 def _wan_t2v_forward(self, mask_fn, x, context, transformer_options={}, **kwargs):
     q = self.norm_q(self.q(x))
     k = self.norm_k(self.k(context))
@@ -20,8 +46,7 @@ def _wan_t2v_forward(self, mask_fn, x, context, transformer_options={}, **kwargs
 
     mask = mask_fn(q, k, transformer_options)
     if mask is not None:
-        x = _masked_attention(q, k, v, heads=self.num_heads, mask=mask,
-                              transformer_options=transformer_options)
+        x = _relay_attention(q, k, v, self.num_heads, mask, transformer_options=transformer_options)
     else:
         x = comfy.ldm.modules.attention.optimized_attention(
             q, k, v, heads=self.num_heads, transformer_options=transformer_options,
@@ -38,7 +63,7 @@ def _wan_i2v_forward(self, mask_fn, x, context, context_img_len, transformer_opt
     k_img = self.norm_k_img(self.k_img(context_img))
     v_img = self.v_img(context_img)
     img_x = comfy.ldm.modules.attention.optimized_attention(
-        q, k_img, v_img, heads=self.num_heads, transformer_options=transformer_options,
+        q, k_img, v_img, heads=self.num_heads, transformer_options=transformer_options, low_precision_attention=False,
     )
 
     k = self.norm_k(self.k(context_text))
@@ -46,8 +71,7 @@ def _wan_i2v_forward(self, mask_fn, x, context, context_img_len, transformer_opt
 
     mask = mask_fn(q, k, transformer_options)
     if mask is not None:
-        x = _masked_attention(q, k, v, heads=self.num_heads, mask=mask,
-                              transformer_options=transformer_options)
+        x = _relay_attention(q, k, v, self.num_heads, mask, transformer_options=transformer_options)
     else:
         x = comfy.ldm.modules.attention.optimized_attention(
             q, k, v, heads=self.num_heads, transformer_options=transformer_options,
@@ -70,12 +94,12 @@ def _ltx_forward(self, mask_fn, x, context=None, mask=None, pe=None, k_pe=None, 
         q = apply_rotary_emb(q, pe)
         k = apply_rotary_emb(k, pe if k_pe is None else k_pe)
 
-    if not is_self_attn:
-        temporal_mask = mask_fn(q, k, transformer_options)
-        if temporal_mask is not None:
-            mask = temporal_mask if mask is None else mask + temporal_mask
-
-    if mask is None:
+    temporal_mask = None if is_self_attn else mask_fn(q, k, transformer_options)
+    if temporal_mask is not None:
+        out = _relay_attention(q, k, v, self.heads, temporal_mask, mask=mask,
+                               attn_precision=self.attn_precision,
+                               transformer_options=transformer_options)
+    elif mask is None:
         out = comfy.ldm.modules.attention.optimized_attention(
             q, k, v, self.heads, attn_precision=self.attn_precision,
             transformer_options=transformer_options,
@@ -93,6 +117,13 @@ def _ltx_forward(self, mask_fn, x, context=None, mask=None, pe=None, k_pe=None, 
         out = out.view(b, t, self.heads * self.dim_head)
 
     return self.to_out(out)
+
+
+def _ltx_grid_sizes_wrapper(executor, x, timestep, context, attention_mask, frame_rate, transformer_options, *args, **kwargs):
+    # Wan publishes this itself. LTX does not, and its latent can hold appended guide frames.
+    video = x[0] if isinstance(x, list) else x
+    transformer_options["grid_sizes"] = video.shape[2:]
+    return executor(x, timestep, context, attention_mask, frame_rate, transformer_options, *args, **kwargs)
 
 
 class _CrossAttnPatch:
@@ -154,6 +185,9 @@ def apply_patches(model_clone, arch, mask_fn):
         return
 
     if arch == "ltx":
+        model_clone.add_wrapper_with_key(
+            comfy.patcher_extension.WrappersMP.DIFFUSION_MODEL, "geekatplay_prompt_relay", _ltx_grid_sizes_wrapper,
+        )
         for idx, block in enumerate(diffusion_model.transformer_blocks):
             for attr in ("attn2", "audio_attn2"):
                 module = getattr(block, attr, None)

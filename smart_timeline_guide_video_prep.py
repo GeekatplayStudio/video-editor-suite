@@ -1,4 +1,5 @@
 from .load_video_ui import GAPLoadVideoUI
+from .media_utils import media_fingerprint
 
 
 class GAPSmartTimelineGuideVideoPrep:
@@ -45,6 +46,10 @@ class GAPSmartTimelineGuideVideoPrep:
             return float(override)
         return float(value)
 
+    @classmethod
+    def IS_CHANGED(cls, guide_video_path, **kwargs):
+        return media_fingerprint(guide_video_path)
+
     def prepare_guide_video(
         self,
         guide_video_path,
@@ -77,7 +82,7 @@ class GAPSmartTimelineGuideVideoPrep:
             end_time=0.0,
             duration=0.0,
             start_frame=0,
-            end_frame=0,
+            end_frame=active_duration_frames,
             duration_frames=active_duration_frames,
             custom_width=active_width,
             custom_height=active_height,

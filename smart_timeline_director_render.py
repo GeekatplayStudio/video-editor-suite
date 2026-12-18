@@ -3,6 +3,7 @@ import logging
 import os
 
 from .ltx_director import GAPDirector
+from .smart_timeline_planner import contiguous_segment_lengths
 
 
 log = logging.getLogger(__name__)
@@ -186,7 +187,7 @@ class GAPSmartTimelineDirectorRender:
             "start": max(0, int(track.get("start", 0) or 0)),
             "length": max(1, int(track.get("length", 1) or 1)),
             "trimStart": max(0, int(track.get("trim_start", track.get("trimStart", 0)) or 0)),
-            "gain": float(track.get("gain", 1.0) or 1.0),
+            "gain": float(1.0 if track.get("gain") is None else track["gain"]),
         }
 
         label = str(track.get("label", "") or "").strip()
@@ -216,7 +217,6 @@ class GAPSmartTimelineDirectorRender:
         if not isinstance(plan_segments, list) or not plan_segments:
             return None
 
-        director_source_segments = []
         director_segments = []
         image_guide_strengths = []
         for segment in plan_segments:
@@ -225,10 +225,10 @@ class GAPSmartTimelineDirectorRender:
             mode = str(segment.get("mode", "") or "").strip().lower()
             if mode not in {"t2v", "i2v"}:
                 continue
-            director_source_segments.append(segment)
             director_segments.append(cls._build_director_segment(segment))
             if mode == "i2v":
-                image_guide_strengths.append(f"{float(segment.get('guide_strength', 1.0) or 1.0):.2f}")
+                guide_strength = segment.get("guide_strength")
+                image_guide_strengths.append(f"{float(1.0 if guide_strength is None else guide_strength):.2f}")
 
         if not director_segments:
             return None
@@ -243,17 +243,18 @@ class GAPSmartTimelineDirectorRender:
             "segments": director_segments,
             "audioSegments": audio_segments,
         }
+        duration_frames = max(1, int(timeline_plan_payload.get("duration_frames", 0) or cls._derive_duration_frames(director_segments)))
         return {
             "timeline_text": json.dumps(timeline_payload, indent=2),
             "timeline_payload": timeline_payload,
             "segments": director_segments,
-            "duration_frames": max(1, int(timeline_plan_payload.get("duration_frames", cls._derive_duration_frames(director_segments)) or cls._derive_duration_frames(director_segments))),
+            "duration_frames": duration_frames,
             "duration_seconds": float(timeline_plan_payload.get("duration_seconds", 0.0) or 0.0),
             "frame_rate": float(timeline_plan_payload.get("frame_rate", 0.0) or 0.0),
             "global_prompt": str(defaults.get("prompt", "") or ""),
             "negative_prompt": str(defaults.get("negative_prompt", "") or "").strip(),
-            "local_prompts": " | ".join(str(segment.get("prompt", "") or "").strip() for segment in director_source_segments if str(segment.get("prompt", "") or "").strip()),
-            "segment_lengths": ",".join(str(max(1, int(segment.get("length", 1) or 1))) for segment in director_source_segments),
+            "local_prompts": " | ".join(str(segment.get("prompt", "") or "").strip() for segment in director_segments if str(segment.get("prompt", "") or "").strip()),
+            "segment_lengths": contiguous_segment_lengths(director_segments, duration_frames),
             "guide_strength": ",".join(image_guide_strengths),
             "custom_width": max(0, int(defaults.get("width", 0) or 0)),
             "custom_height": max(0, int(defaults.get("height", 0) or 0)),
@@ -399,7 +400,7 @@ class GAPSmartTimelineDirectorRender:
             raw_frame_rate = self._coerce_float(plan_render["frame_rate"], 0.0)
             raw_duration_seconds = self._coerce_float(plan_render["duration_seconds"], 0.0)
         else:
-            duration_frames = max(1, self._coerce_int(duration_frames_input, derived_duration_frames))
+            duration_frames = max(1, self._coerce_int(duration_frames_input, 0) or derived_duration_frames)
             raw_frame_rate = self._coerce_float(frame_rate_input, 0.0)
             raw_duration_seconds = self._coerce_float(duration_seconds_input, 0.0)
 

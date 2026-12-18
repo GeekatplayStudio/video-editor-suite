@@ -1,6 +1,8 @@
 import torch
 import torch.nn.functional as F
 
+from .media_utils import pad_or_trim_waveform
+
 
 class GAPClipEditor:
     @classmethod
@@ -151,9 +153,8 @@ class GAPClipEditor:
 
         waveform, sample_rate = self._ensure_waveform(audio, duration_seconds)
         start_sample = int(round((start_frame / frame_rate) * sample_rate))
-        end_sample = waveform.shape[-1] if trim_end_frame <= 0 else int(round((end_frame / frame_rate) * sample_rate))
-        end_sample = max(start_sample + 1, min(end_sample, waveform.shape[-1]))
-        waveform = waveform[..., start_sample:end_sample]
+        end_sample = max(start_sample + 1, int(round((end_frame / frame_rate) * sample_rate)))
+        waveform = pad_or_trim_waveform(waveform[..., start_sample:], end_sample - start_sample)
 
         if reverse:
             waveform = torch.flip(waveform, dims=[-1])

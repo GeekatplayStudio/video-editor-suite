@@ -1,10 +1,9 @@
-import os
-
-import folder_paths
 import numpy as np
 import torch
 import torch.nn.functional as F
 from PIL import Image, ImageOps
+
+from .media_utils import media_fingerprint, resolve_media_path
 
 
 class GAPSmartTimelineFirstLastGuidePrep:
@@ -54,22 +53,9 @@ class GAPSmartTimelineFirstLastGuidePrep:
             return int(override)
         return int(value)
 
-    @staticmethod
-    def _resolve_path(path: str) -> str:
-        if not path:
-            return ""
-        if os.path.exists(path):
-            return path
-        try:
-            annotated = folder_paths.get_annotated_filepath(path)
-            if os.path.exists(annotated):
-                return annotated
-        except Exception:
-            pass
-        input_path = os.path.join(folder_paths.get_input_directory(), path)
-        if os.path.exists(input_path):
-            return input_path
-        return path
+    @classmethod
+    def IS_CHANGED(cls, first_frame_path, last_frame_path, **kwargs):
+        return [media_fingerprint(first_frame_path), media_fingerprint(last_frame_path)]
 
     @staticmethod
     def _target_size(custom_width: int, custom_height: int, source_width: int, source_height: int) -> tuple[int, int]:
@@ -85,8 +71,8 @@ class GAPSmartTimelineFirstLastGuidePrep:
 
     @classmethod
     def _load_image(cls, path: str, custom_width: int, custom_height: int) -> torch.Tensor:
-        resolved_path = cls._resolve_path(path)
-        if not os.path.exists(resolved_path):
+        resolved_path = resolve_media_path(path)
+        if resolved_path is None:
             raise FileNotFoundError(f"Smart Timeline First/Last Guide Prep: image file not found: {path}")
 
         image = Image.open(resolved_path)

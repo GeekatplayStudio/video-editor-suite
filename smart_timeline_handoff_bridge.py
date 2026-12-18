@@ -142,7 +142,8 @@ class GAPSmartTimelineHandoffBridge:
         handoff_ready = int(mode in {"v2v", "fflf"} and bool(guide_video_path or first_frame_path or last_frame_path))
         speech_audio_path = str(contract.get("speech_audio", workflow_handoff.get("speech_audio", "")) or "")
         speech_trim_start = int(contract.get("speech_trim_start", workflow_handoff.get("speech_trim_start", 0)) or 0)
-        speech_gain = float(contract.get("speech_gain", workflow_handoff.get("speech_gain", 1.0)) or 1.0)
+        speech_gain = contract.get("speech_gain", workflow_handoff.get("speech_gain"))
+        speech_gain = float(1.0 if speech_gain is None else speech_gain)
         lipsync_audio_ready = int(bool(contract.get("lipsync_audio_ready", speech_audio_path)))
 
         summary = (

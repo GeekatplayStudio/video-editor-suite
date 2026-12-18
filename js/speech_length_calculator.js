@@ -211,9 +211,9 @@ app.registerExtension({
                 this._getCurrentText = () => {
                     const inputSlot = this.inputs && this.inputs.find(i => i.name === "text_input" || (i.name === "text" && i.link));
                     if (inputSlot && inputSlot.link) {
-                        const link = app.graph.links[inputSlot.link];
+                        const link = this.graph?.links[inputSlot.link];
                         if (link) {
-                            const sourceNode = app.graph.getNodeById(link.origin_id);
+                            const sourceNode = this.graph.getNodeById(link.origin_id);
                             if (sourceNode && sourceNode.widgets) {
                                 const w = sourceNode.widgets.find(w => w.name === "value" || w.name === "text" || w.name === "Text" || w.type === "customtext" || w.type === "STRING");
                                 if (w && typeof w.value === "string") return w.value;
@@ -261,9 +261,10 @@ app.registerExtension({
                         const baseMins = wordCount / wpm;
                         const totalSecs = (baseMins * 60) + additionalTime;
                         
-                        const mins = Math.floor(totalSecs / 60);
-                        let secs = totalSecs % 60;
-                        secs = Math.ceil(secs * 10) / 10;
+                        // Round up before splitting, otherwise 119.97s shows as "1m 60.0s"
+                        const shownSecs = Math.ceil(totalSecs * 10) / 10;
+                        const mins = Math.floor(shownSecs / 60);
+                        const secs = shownSecs % 60;
                         const frames = Math.ceil(totalSecs * fps);
 
                         const secsStr = secs.toFixed(1);

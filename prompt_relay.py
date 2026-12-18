@@ -2,6 +2,8 @@ import logging
 import math
 import torch
 
+import comfy.model_prefetch
+
 log = logging.getLogger(__name__)
 
 
@@ -135,9 +137,6 @@ def create_mask_fn(q_token_idx, fallback_tokens_per_frame, latent_frames):
     def mask_fn(q, k, transformer_options):
         Lq, Lk = q.shape[1], k.shape[1]
 
-        if Lq == Lk:
-            return None
-
         # Only apply on conditional pass — not unconditional (negative prompt)
         cond_or_uncond = transformer_options.get("cond_or_uncond", [])
         if 1 in cond_or_uncond and 0 not in cond_or_uncond:
@@ -147,24 +146,28 @@ def create_mask_fn(q_token_idx, fallback_tokens_per_frame, latent_frames):
         video_tpf = int(grid_sizes[1]) * int(grid_sizes[2]) if grid_sizes is not None else fallback_tokens_per_frame
         video_lq = latent_frames * video_tpf
 
-        # Skip cross-modal attention — text keys are padded to a fixed length ≥ max_token_idx and != video_lq
-        if Lk == video_lq or Lk < max_token_idx:
+        if Lk < max_token_idx:
             return None
 
-        mode = "video" if Lq == video_lq else "scaled"
+        # LTX appends guide frames after the generated ones; they get no penalty and must not stretch the time axis
+        has_guide_tokens = grid_sizes is not None and int(grid_sizes[0]) > latent_frames and Lq == int(grid_sizes[0]) * video_tpf
+        mode = "video" if Lq == video_lq else "video/scaled-padded" if has_guide_tokens else "scaled"
 
         key = (Lq, Lk, mode, q.device)
         if key not in cache:
             analysis = enforce_penalty_matrix_budget(mode, Lq, Lk)
-            if mode == "video":
-                cost = build_temporal_cost(q_token_idx, Lq, Lk, q.device, q.dtype, video_tpf)
-            else:
-                cost = build_temporal_cost_scaled(q_token_idx, Lq, Lk, q.device, q.dtype, latent_frames)
-            log.info(
-                "[PromptRelay] Built penalty matrix (%s): Lq=%d, Lk=%d, nonzero=%d/%d | ~%.0f MiB cache / ~%.0f MiB working set",
-                mode, Lq, Lk, (cost > 0).sum().item(), cost.numel(), analysis["cache_mib"], analysis["working_mib"],
-            )
-            cache[key] = -cost
+            # The cached mask outlives this forward pass, so it must not come from the memory compiler's allocation graph
+            with comfy.model_prefetch.pause_malloc_graph():
+                if mode == "scaled":
+                    cost = build_temporal_cost_scaled(q_token_idx, Lq, Lk, q.device, q.dtype, latent_frames)
+                else:
+                    cost = build_temporal_cost(q_token_idx, Lq, Lk, q.device, q.dtype, video_tpf)
+                    cost[video_lq:] = 0
+                log.info(
+                    "[PromptRelay] Built penalty matrix (%s): Lq=%d, Lk=%d, nonzero=%d/%d | ~%.0f MiB cache / ~%.0f MiB working set",
+                    mode, Lq, Lk, (cost > 0).sum().item(), cost.numel(), analysis["cache_mib"], analysis["working_mib"],
+                )
+                cache[key] = -cost
 
         return cache[key].to(q.dtype)
 

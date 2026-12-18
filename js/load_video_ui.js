@@ -151,7 +151,7 @@ app.registerExtension({
                     const fr = frameRateWidget.value || 24;
                     if (startTimeWidget && startFrameWidget) startTimeWidget.value = parseFloat((startFrameWidget.value / fr).toFixed(3));
                     if (endTimeWidget && endFrameWidget) endTimeWidget.value = parseFloat((endFrameWidget.value / fr).toFixed(3));
-                    if (durationWidget && durationFramesWidget) durationFramesWidget.value = parseFloat((durationFramesWidget.value / fr).toFixed(3));
+                    if (durationWidget && durationFramesWidget) durationWidget.value = parseFloat((durationFramesWidget.value / fr).toFixed(3));
                     isSyncing = false;
                 };
 
@@ -184,10 +184,12 @@ app.registerExtension({
                     let url;
 
                     // Check if absolute path (Starts with C:\ or /)
-                    if (filename.match(/^[a-zA-Z]:\\/) || filename.startsWith('/')) {
+                    if (filename.match(/^[a-zA-Z]:[\\/]/) || filename.startsWith('/')) {
                         url = api.apiURL(`/gap_video_suite/preview?filename=${encodeURIComponent(filename)}`);
                     } else {
-                        url = api.apiURL(`/view?filename=${encodeURIComponent(filename)}&type=input`);
+                        const parts = filename.split(/[\\/]/);
+                        const name = parts.pop();
+                        url = api.apiURL(`/view?filename=${encodeURIComponent(name)}&type=input&subfolder=${encodeURIComponent(parts.join("/"))}`);
                     }
 
                     if (videoPreview) videoPreview.src = url;
@@ -211,8 +213,6 @@ app.registerExtension({
                 const fileInput = document.createElement("input");
                 fileInput.type = "file";
                 fileInput.accept = "video/*";
-                fileInput.style.display = "none";
-                document.body.appendChild(fileInput);
 
                 const btnWidget = this.addWidget("button", "choose file to upload", null, () => {
                     fileInput.click();
@@ -315,13 +315,6 @@ app.registerExtension({
                         return true;
                     }
                     return false;
-                };
-
-                // Clean up DOM elements strictly tied to this node instance
-                const originalOnRemove = node.onRemoved;
-                node.onRemoved = function () {
-                    if (fileInput && fileInput.parentNode) fileInput.parentNode.removeChild(fileInput);
-                    if (originalOnRemove) originalOnRemove.apply(this, arguments);
                 };
 
                 // ====================================================================
@@ -1353,8 +1346,12 @@ app.registerExtension({
                 }, 50);
 
                 videoPreview.onloadedmetadata = () => {
-                    duration = videoPreview.duration;
-                    if (endTimeWidget && (endTimeWidget.value === 0 || endTimeWidget.value > duration)) {
+                    duration = Number.isFinite(videoPreview.duration) ? videoPreview.duration : 0;
+                    if (duration && startTimeWidget && startTimeWidget.value >= duration) {
+                        startTimeWidget.value = 0;
+                        node.syncFramesFromTime();
+                    }
+                    if (duration && endTimeWidget && (endTimeWidget.value === 0 || endTimeWidget.value > duration)) {
                         endTimeWidget.value = duration;
                         node.syncFramesFromTime();
                     }

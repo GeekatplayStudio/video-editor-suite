@@ -32,6 +32,8 @@ function syncFullStateAcrossNodes(sourceNode) {
     
     for (const targetNode of window._GAPSequencerGlobalNodes) {
         if (targetNode === sourceNode) continue;
+        // Nodes of other open workflow tabs stay alive in the registry
+        if (targetNode.graph?.rootGraph !== sourceNode.graph?.rootGraph) continue;
 
         // 1. Mirror the properties object completely
         // We use a shallow copy to ensure we don't accidentally share object references
@@ -265,6 +267,8 @@ app.registerExtension({
             if (this.widgets) {
                 this.widgets.forEach(w => {
                     if (w.name.startsWith("insert_") || w.name.startsWith("strength_") || ["num_images", "insert_mode", "frame_rate"].includes(w.name)) {
+                        // The frontend saves named values only for the widgets shown at that moment, the other slots live in properties
+                        if (info.widgets_values_named && !(w.name in info.widgets_values_named) && info.properties?.[w.name] !== undefined) w.value = info.properties[w.name];
                         if (w.type !== "button") this.properties[w.name] = w.value;
                     }
                 });
@@ -358,6 +362,7 @@ app.registerExtension({
 
         const pollInterval = setInterval(() => {
             if (!node.graph) {
+                window._GAPSequencerGlobalNodes.delete(node);
                 clearInterval(pollInterval);
                 return;
             }

@@ -1,11 +1,10 @@
 import json
-import os
 
-import folder_paths
 import torch
 import torch.nn.functional as F
 
 from .load_audio_ui import load_audio_file
+from .media_utils import pad_or_trim_waveform, resolve_media_path
 
 
 MAX_SMART_TIMELINE_SEGMENTS = 12
@@ -164,7 +163,8 @@ class GAPSmartTimelineAssembler:
             return waveform.contiguous()
         if current_samples > target_samples:
             return waveform[:, :target_samples].contiguous()
-        if fit_mode == "strict":
+        # Frame-to-sample rounding and resampling can leave a clip a few samples short
+        if fit_mode == "strict" and target_samples - current_samples > TARGET_AUDIO_RATE // 100:
             raise ValueError(
                 f"Smart Timeline Assembler: segment audio is {current_samples} samples but the plan expects {target_samples}."
             )
@@ -193,31 +193,13 @@ class GAPSmartTimelineAssembler:
             raise ValueError("Smart Timeline Assembler: at least one segment clip is required to determine the output resolution.")
         return int(first_images.shape[1]), int(first_images.shape[2])
 
-    @staticmethod
-    def _resolve_audio_path(asset: str) -> str:
-        cleaned = str(asset or "").strip()
-        if not cleaned or _looks_like_data_uri(cleaned):
-            return ""
-        if os.path.exists(cleaned):
-            return cleaned
-        try:
-            annotated = folder_paths.get_annotated_filepath(cleaned)
-            if os.path.exists(annotated):
-                return annotated
-        except Exception:
-            pass
-        input_path = os.path.join(folder_paths.get_input_directory(), cleaned)
-        if os.path.exists(input_path):
-            return input_path
-        return ""
-
     @classmethod
     def _load_track_waveform(cls, track: dict, target_device: torch.device, target_dtype: torch.dtype) -> torch.Tensor | None:
         asset = str(track.get("audio", track.get("asset", "")) or "").strip()
         if not asset or _looks_like_data_uri(asset):
             return None
-        path = cls._resolve_audio_path(asset)
-        if not path:
+        path = resolve_media_path(asset)
+        if path is None:
             return None
         try:
             waveform, sample_rate = load_audio_file(path)
@@ -248,29 +230,20 @@ class GAPSmartTimelineAssembler:
                 break
         return [(range_start, range_end) for range_start, range_end in ranges if range_end > range_start]
 
-    @classmethod
-    def _overlay_planner_music(cls, waveform: torch.Tensor, plan: dict, effective_frame_rate: int, prepared_audio: dict[int, torch.Tensor]) -> tuple[torch.Tensor, list[str]]:
-        summary_lines = []
-        if not isinstance(plan, dict):
-            return waveform, summary_lines
+    @staticmethod
+    def _output_frame(plan_frame: int, placements: list[tuple[int, int, int]]) -> int:
+        for plan_start, length, output_start in placements:
+            if plan_frame < plan_start + length:
+                return output_start + max(0, plan_frame - plan_start)
+        _, length, output_start = placements[-1]
+        return output_start + length
 
+    @classmethod
+    def _overlay_planner_music(cls, waveform: torch.Tensor, plan: dict, effective_frame_rate: int, placements: list[tuple[int, int, int]], skip_intervals: list[tuple[int, int]]) -> tuple[torch.Tensor, list[str]]:
+        summary_lines = []
         plan_tracks = plan.get("audio_tracks", [])
-        plan_segments = plan.get("segments", [])
         if not isinstance(plan_tracks, list) or not plan_tracks:
             return waveform, summary_lines
-
-        skip_intervals = []
-        if isinstance(plan_segments, list):
-            for default_index, segment in enumerate(plan_segments, start=1):
-                if not isinstance(segment, dict):
-                    continue
-                slot = int(segment.get("assembly_slot", default_index) or default_index)
-                lane = str(segment.get("execution_lane", "") or "")
-                if slot in prepared_audio and lane in {"director_prompt", "director_guide_image"}:
-                    start_frame = int(segment.get("start", 0) or 0)
-                    end_frame = int(segment.get("end", start_frame + int(segment.get("length", 0) or 0)) or start_frame)
-                    if end_frame > start_frame:
-                        skip_intervals.append((start_frame, end_frame))
 
         overlay_count = 0
         for track in plan_tracks:
@@ -281,14 +254,18 @@ class GAPSmartTimelineAssembler:
 
             music_wave = cls._load_track_waveform(track, waveform.device, waveform.dtype)
             if music_wave is None or music_wave.shape[-1] <= 0:
+                asset = str(track.get("audio", track.get("asset", "")) or "").strip()
+                summary_lines.append(f"- skipped planner music track '{track.get('id', '')}': cannot load audio '{asset[:80]}'")
                 continue
 
+            if music_wave.shape[0] > waveform.shape[0]:
+                waveform = cls._match_channels(waveform, 2)
             music_wave = cls._match_channels(music_wave, int(waveform.shape[0]))
-            start_frame = max(0, int(track.get("start", 0) or 0))
-            length_frames = max(1, int(track.get("length", 1) or 1))
+            plan_start = max(0, int(track.get("start", 0) or 0))
+            start_frame = cls._output_frame(plan_start, placements)
+            end_frame = cls._output_frame(plan_start + max(1, int(track.get("length", 1) or 1)), placements)
             trim_start_frames = max(0, int(track.get("trim_start", track.get("trimStart", 0)) or 0))
-            gain = float(track.get("gain", 1.0) or 1.0)
-            end_frame = start_frame + length_frames
+            gain = float(1.0 if track.get("gain") is None else track["gain"])
             remaining_ranges = cls._subtract_intervals(start_frame, end_frame, skip_intervals)
 
             for range_start, range_end in remaining_ranges:
@@ -368,6 +345,8 @@ class GAPSmartTimelineAssembler:
         ]
         current_frame = 0
         last_frame = None
+        placements = []
+        skip_intervals = []
 
         for default_index, segment in enumerate(segments, start=1):
             slot = int(segment.get("assembly_slot", default_index) or default_index)
@@ -388,6 +367,7 @@ class GAPSmartTimelineAssembler:
                     gap_images = torch.zeros((gap_frames, target_height, target_width, 3), dtype=base_dtype, device=base_device)
                 frame_blocks.append(gap_images)
                 audio_blocks.append(self._silence(channel_count, _frame_samples(gap_frames, effective_frame_rate, TARGET_AUDIO_RATE), base_device, base_dtype))
+                placements.append((current_frame, gap_frames, current_frame))
                 current_frame += gap_frames
                 summary_lines.append(f"- inserted {gap_frames} gap frames before slot {slot} using policy '{gap_policy}'")
             elif planned_start < current_frame:
@@ -403,6 +383,9 @@ class GAPSmartTimelineAssembler:
 
             frame_blocks.append(images)
             audio_blocks.append(audio_wave)
+            placements.append((planned_start, planned_length, current_frame))
+            if slot in prepared_audio and str(segment.get("execution_lane", "") or "") in {"director_prompt", "director_guide_image"}:
+                skip_intervals.append((current_frame, current_frame + planned_length))
             current_frame += planned_length
             last_frame = images[-1:]
 
@@ -422,6 +405,7 @@ class GAPSmartTimelineAssembler:
                 tail_images = torch.zeros((tail_gap, target_height, target_width, 3), dtype=base_dtype, device=base_device)
             frame_blocks.append(tail_images)
             audio_blocks.append(self._silence(channel_count, _frame_samples(tail_gap, effective_frame_rate, TARGET_AUDIO_RATE), base_device, base_dtype))
+            placements.append((current_frame, tail_gap, current_frame))
             current_frame += tail_gap
             summary_lines.append(f"- appended trailing gap of {tail_gap} frames to match plan duration")
 
@@ -431,8 +415,8 @@ class GAPSmartTimelineAssembler:
         images_out = torch.cat(frame_blocks, dim=0).contiguous()
         waveform = torch.cat(audio_blocks, dim=1).contiguous() if audio_blocks else self._silence(channel_count, 1, base_device, base_dtype)
         target_total_samples = _frame_samples(images_out.shape[0], effective_frame_rate, TARGET_AUDIO_RATE)
-        waveform = _fit_waveform_samples(waveform, target_total_samples)
-        waveform, overlay_summary = self._overlay_planner_music(waveform, plan, effective_frame_rate, prepared_audio)
+        waveform = pad_or_trim_waveform(waveform, target_total_samples)
+        waveform, overlay_summary = self._overlay_planner_music(waveform, plan, effective_frame_rate, placements, skip_intervals)
         summary_lines.extend(overlay_summary)
         duration_seconds = float(images_out.shape[0] / float(effective_frame_rate))
         audio_output = {"waveform": waveform.unsqueeze(0), "sample_rate": TARGET_AUDIO_RATE}

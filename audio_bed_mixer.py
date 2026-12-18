@@ -1,6 +1,8 @@
 import torch
 import torch.nn.functional as F
 
+from .media_utils import pad_or_trim_waveform
+
 
 def _frame_samples(frame_count: int, frame_rate: int, sample_rate: int) -> int:
     return max(1, int(round(max(0, frame_count) / float(frame_rate) * sample_rate)))
@@ -111,7 +113,7 @@ class GAPAudioBedMixer:
 
         if base_wave is not None and float(base_audio_gain) > 0.0:
             base_wave = self._match_channels(base_wave, channel_count)
-            base_wave = _fit_waveform_samples(base_wave, output_samples)
+            base_wave = pad_or_trim_waveform(base_wave, output_samples)
             mix += base_wave[:, :output_samples] * float(base_audio_gain)
 
         start_sample = min(output_samples, _frame_samples(music_start_frame, frame_rate, target_rate))

@@ -1,7 +1,7 @@
 import json
 import os
 
-import folder_paths
+from .media_utils import resolve_media_path
 
 
 SAMPLE_TIMELINE = json.dumps(
@@ -100,12 +100,13 @@ def _asset_exists(path):
     if not isinstance(path, str) or not path.strip() or _looks_like_data_uri(path):
         return False
 
-    cleaned = path.strip()
-    if os.path.exists(cleaned):
-        return True
+    return resolve_media_path(path) is not None
 
-    input_path = os.path.join(folder_paths.get_input_directory(), cleaned)
-    return os.path.exists(input_path)
+
+def contiguous_segment_lengths(segments, duration_frames):
+    """Prompt Relay lays the lengths end to end, so each prompt runs until the next segment starts."""
+    boundaries = [0, *(int(segment["start"]) for segment in segments[1:]), int(duration_frames)]
+    return ",".join(str(max(1, end - start)) for start, end in zip(boundaries, boundaries[1:]))
 
 
 DIRECTOR_WORKFLOW_HINTS = [
@@ -227,13 +228,16 @@ class GAPSmartTimelinePlanner:
             return max(0, int(round(_coerce_float(segment.get("trimStartSeconds"), 0.0) * frame_rate)))
         if "trim_start_seconds" in segment:
             return max(0, int(round(_coerce_float(segment.get("trim_start_seconds"), 0.0) * frame_rate)))
+        # Written by earlier versions of the planner UI
+        if "speech_trim_start_seconds" in segment:
+            return max(0, int(round(_coerce_float(segment.get("speech_trim_start_seconds"), 0.0) * frame_rate)))
         return 0
 
     @staticmethod
     def _resolve_audio_gain(segment, fallback=1.0):
         if not isinstance(segment, dict):
             return float(fallback)
-        return _clamp(_coerce_float(segment.get("gain", segment.get("volume", fallback)), fallback), 0.0, 4.0)
+        return _clamp(_coerce_float(segment.get("gain", segment.get("speech_gain", segment.get("volume", fallback))), fallback), 0.0, 4.0)
 
     @classmethod
     def _normalize_audio_track(
@@ -810,7 +814,7 @@ class GAPSmartTimelinePlanner:
                 "audioSegments": [self._audio_payload(track) for track in normalized_audio_tracks],
             }
             local_prompts = " | ".join(segment["prompt"] for segment in normalized_segments)
-            segment_lengths = ",".join(str(segment["length"]) for segment in normalized_segments)
+            segment_lengths = contiguous_segment_lengths(normalized_segments, total_duration_frames)
             guide_strengths = ",".join(
                 f"{segment['guide_strength']:.2f}"
                 for segment in normalized_segments

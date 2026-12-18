@@ -2,10 +2,10 @@ import torch
 import torch.nn.functional as F
 import numpy as np
 from PIL import Image, ImageOps
-import os
-import folder_paths
 import io
 import comfy.utils
+
+from .media_utils import media_fingerprint, resolve_media_path
 
 class GAPMultiImageLoader:
     @classmethod
@@ -27,6 +27,10 @@ class GAPMultiImageLoader:
     RETURN_NAMES = ("multi_output",) + tuple(f"image_{i+1}" for i in range(50))
     FUNCTION = "load_images"
     CATEGORY = "Geekatplay Studio - Vladimir Chopine/Video Editor Suite"
+
+    @classmethod
+    def IS_CHANGED(cls, image_paths, **kwargs):
+        return [media_fingerprint(path) for path in str(image_paths or "").split("\n") if path.strip()]
 
     def resize_image(self, image, width, height, resize_method="keep proportion", interpolation="nearest", multiple_of=0):
         MAX_RESOLUTION = 8192
@@ -126,13 +130,9 @@ class GAPMultiImageLoader:
         for path in valid_paths:
             try:
                 # Resolve full path
-                full_path = path
-                if not os.path.exists(full_path):
-                    full_path = os.path.join(folder_paths.get_input_directory(), path)
-                    
-                if not os.path.exists(full_path):
-                    print(f"Warning: Image path not found: {path}")
-                    continue
+                full_path = resolve_media_path(path)
+                if full_path is None:
+                    raise FileNotFoundError("not found in the ComfyUI input, output, or temp folders")
 
                 # Load image
                 image = Image.open(full_path)
@@ -157,7 +157,8 @@ class GAPMultiImageLoader:
 
                 results.append(image_tensor)
             except Exception as e:
-                print(f"Error loading {path}: {e}")
+                # Skipping an image would shift every later image onto the wrong insert position
+                raise RuntimeError(f"GAPMultiImageLoader: cannot load image {path}: {e}") from e
 
         # Combine all successfully loaded images into a single batched tensor for multi_output
         if len(results) > 0:

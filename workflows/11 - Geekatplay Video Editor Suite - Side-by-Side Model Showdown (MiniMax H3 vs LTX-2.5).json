@@ -1,0 +1,2065 @@
+{
+  "id": "a172e5e2-20df-5745-b5f3-d1d0f47b514c",
+  "revision": 0,
+  "last_node_id": 38,
+  "last_link_id": 43,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        90
+      ],
+      "size": [
+        450,
+        410
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "# Geekatplay Studio \u00b7 Side-by-Side Model Showdown\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## One Prompt -> Two Top Engines -> Labeled Comparison Video!\n1. Type **one shared prompt** in **Shared Showdown Prompt**.\n2. **Branch A** renders **MiniMax H3 Fast (8-step INT8)**.\n3. **Full VRAM Purge** unloads MiniMax H3 cleanly so **Branch B (LTX-2.5 22B Distilled)** fits on a single 24GB RTX 3090.\n4. **`GeekatplayVideoCompareGrid`** adds crisp model title banners and outputs a Side-by-Side (or Stacked / Split Wipe) MP4!\n\n## Required Models (`ComfyUI/models/`)\n- **H3:** `minimax_h3_fl2va_pruned_int8_convrot.safetensors`, `minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`, `qwen3vl_32b_minimax_h3_int8_convrot.safetensors`, `minimax_h3_video_vae_int8_convrot.safetensors`, `minimax_h3_audio_vae_fp32.safetensors`\n- **LTX-2.5:** `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`, `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`, `ltx-2.5-video-vae-bf16.safetensors`, `ltx-2.5-audio-vae-bf16.safetensors`\n"
+      ],
+      "title": "How It Works \u00b7 MiniMax H3 vs LTX-2.5 Showdown",
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 2,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        40,
+        530
+      ],
+      "size": [
+        450,
+        170
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            5,
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "Cinematic 35mm tracking shot of a red fox trotting across a snow-covered pine bridge at sunrise, warm golden light rays through frosted branches, crisp natural winter ambience."
+      ],
+      "title": "Shared Showdown Prompt (Drives Both Models)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
+    },
+    {
+      "id": 3,
+      "type": "GeekatplayResourceMonitor",
+      "pos": [
+        40,
+        730
+      ],
+      "size": [
+        380,
+        365
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "shape": 7,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "links": null
+        },
+        {
+          "name": "telemetry_report",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "vram_used_gb",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "ram_used_gb",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayResourceMonitor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "widgets_values": [
+        "Showdown Live GPU/VRAM Monitor",
+        1000,
+        true
+      ],
+      "title": "Live GPU / VRAM / RAM Monitor",
+      "color": "#152A38",
+      "bgcolor": "#1B384A"
+    },
+    {
+      "id": 4,
+      "type": "UNETLoader",
+      "pos": [
+        550,
+        90
+      ],
+      "size": [
+        350,
+        90
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "default"
+      ],
+      "title": "H3 Pruned INT8",
+      "color": "#34294F",
+      "bgcolor": "#453766"
+    },
+    {
+      "id": 5,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        550,
+        210
+      ],
+      "size": [
+        350,
+        90
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            6,
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+        1.0
+      ],
+      "title": "H3 8-Step LoRA",
+      "color": "#34294F",
+      "bgcolor": "#453766"
+    },
+    {
+      "id": 6,
+      "type": "CLIPLoader",
+      "pos": [
+        550,
+        330
+      ],
+      "size": [
+        350,
+        100
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+        "minimax",
+        "default"
+      ],
+      "title": "Qwen3-VL 32B H3",
+      "color": "#34294F",
+      "bgcolor": "#453766"
+    },
+    {
+      "id": 7,
+      "type": "VAELoader",
+      "pos": [
+        550,
+        460
+      ],
+      "size": [
+        350,
+        80
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            4,
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax_h3_video_vae_int8_convrot.safetensors"
+      ],
+      "title": "H3 Video VAE",
+      "color": "#34294F",
+      "bgcolor": "#453766"
+    },
+    {
+      "id": 8,
+      "type": "VAELoader",
+      "pos": [
+        550,
+        570
+      ],
+      "size": [
+        350,
+        80
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "title": "H3 Audio VAE",
+      "color": "#34294F",
+      "bgcolor": "#453766"
+    },
+    {
+      "id": 9,
+      "type": "MiniMaxH3ImageToVideo",
+      "pos": [
+        940,
+        90
+      ],
+      "size": [
+        330,
+        240
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 4
+        },
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": null
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ImageToVideo"
+      },
+      "widgets_values": [
+        "",
+        864,
+        480,
+        124
+      ],
+      "title": "H3 Conditioning (864x480, 124f)",
+      "color": "#1C3454",
+      "bgcolor": "#264670"
+    },
+    {
+      "id": 10,
+      "type": "BasicGuider",
+      "pos": [
+        940,
+        360
+      ],
+      "size": [
+        240,
+        80
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 6
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 11,
+      "type": "BasicScheduler",
+      "pos": [
+        940,
+        470
+      ],
+      "size": [
+        240,
+        110
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicScheduler"
+      },
+      "widgets_values": [
+        "simple",
+        8,
+        1.0
+      ]
+    },
+    {
+      "id": 12,
+      "type": "KSamplerSelect",
+      "pos": [
+        1310,
+        90
+      ],
+      "size": [
+        240,
+        70
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "res_multistep"
+      ]
+    },
+    {
+      "id": 13,
+      "type": "RandomNoise",
+      "pos": [
+        1310,
+        190
+      ],
+      "size": [
+        240,
+        90
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        1101,
+        "randomize"
+      ]
+    },
+    {
+      "id": 14,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1310,
+        310
+      ],
+      "size": [
+        260,
+        180
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 9
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 10
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 11
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 12
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            14,
+            16
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": [],
+      "title": "H3 Sampler",
+      "color": "#1C3454",
+      "bgcolor": "#264670"
+    },
+    {
+      "id": 15,
+      "type": "VAEDecode",
+      "pos": [
+        1610,
+        120
+      ],
+      "size": [
+        220,
+        80
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 14
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": [],
+      "title": "Decode H3 Video"
+    },
+    {
+      "id": 16,
+      "type": "VAEDecodeAudio",
+      "pos": [
+        1610,
+        240
+      ],
+      "size": [
+        220,
+        80
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 16
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            41,
+            43
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeAudio"
+      },
+      "widgets_values": [],
+      "title": "Decode H3 Audio"
+    },
+    {
+      "id": 17,
+      "type": "GeekatplayLowVRAMOptimizer",
+      "pos": [
+        1610,
+        360
+      ],
+      "size": [
+        300,
+        280
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "shape": 7,
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "links": [
+            38
+          ]
+        },
+        {
+          "name": "model",
+          "type": "MODEL",
+          "links": null
+        },
+        {
+          "name": "safe_width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "safe_height",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "safe_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "vae_tile_size",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "vae_temporal_size",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "tiled_video_vae",
+          "type": "BOOLEAN",
+          "links": null
+        },
+        {
+          "name": "tiled_audio_vae",
+          "type": "BOOLEAN",
+          "links": null
+        },
+        {
+          "name": "memory_report",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayLowVRAMOptimizer",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "widgets_values": [
+        "24GB Workstation",
+        0,
+        true,
+        false,
+        false,
+        864,
+        480,
+        121,
+        "Unload Models + Full Purge (8GB Stage Boundary)"
+      ],
+      "title": "Full VRAM Purge (H3 -> LTX-2.5)",
+      "color": "#4E3719",
+      "bgcolor": "#664821"
+    },
+    {
+      "id": 18,
+      "type": "UNETLoader",
+      "pos": [
+        550,
+        740
+      ],
+      "size": [
+        350,
+        90
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            27
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "default"
+      ],
+      "title": "LTX-2.5 22B Distilled",
+      "color": "#34294F",
+      "bgcolor": "#453766"
+    },
+    {
+      "id": 19,
+      "type": "CLIPLoader",
+      "pos": [
+        550,
+        860
+      ],
+      "size": [
+        350,
+        100
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            19,
+            21
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "ltxv",
+        "default"
+      ],
+      "title": "Gemma-4 12B LTX-2.5",
+      "color": "#34294F",
+      "bgcolor": "#453766"
+    },
+    {
+      "id": 20,
+      "type": "VAELoader",
+      "pos": [
+        550,
+        990
+      ],
+      "size": [
+        350,
+        80
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            37
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "ltx-2.5-video-vae-bf16.safetensors"
+      ],
+      "title": "LTX-2.5 Video VAE",
+      "color": "#34294F",
+      "bgcolor": "#453766"
+    },
+    {
+      "id": 21,
+      "type": "VAELoader",
+      "pos": [
+        550,
+        1100
+      ],
+      "size": [
+        350,
+        80
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "ltx-2.5-audio-vae-bf16.safetensors"
+      ],
+      "title": "LTX-2.5 Audio VAE",
+      "color": "#34294F",
+      "bgcolor": "#453766"
+    },
+    {
+      "id": 22,
+      "type": "CLIPTextEncode",
+      "pos": [
+        940,
+        740
+      ],
+      "size": [
+        320,
+        110
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 19
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            22
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "title": "LTX-2.5 Positive"
+    },
+    {
+      "id": 23,
+      "type": "CLIPTextEncode",
+      "pos": [
+        940,
+        880
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            23
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "blurry, low quality, flickering, static, watermark"
+      ],
+      "title": "LTX-2.5 Negative"
+    },
+    {
+      "id": 24,
+      "type": "LTXVConditioning",
+      "pos": [
+        940,
+        1010
+      ],
+      "size": [
+        320,
+        80
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 22
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            28
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            29
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVConditioning"
+      },
+      "widgets_values": [
+        24.0
+      ]
+    },
+    {
+      "id": 25,
+      "type": "EmptyLTXVLatentVideo",
+      "pos": [
+        940,
+        1120
+      ],
+      "size": [
+        320,
+        120
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyLTXVLatentVideo"
+      },
+      "widgets_values": [
+        864,
+        480,
+        121,
+        1
+      ]
+    },
+    {
+      "id": 26,
+      "type": "LTXVEmptyLatentAudio",
+      "pos": [
+        1300,
+        740
+      ],
+      "size": [
+        260,
+        120
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio_vae",
+          "type": "VAE",
+          "link": 24
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVEmptyLatentAudio"
+      },
+      "widgets_values": [
+        121,
+        24,
+        1
+      ]
+    },
+    {
+      "id": 27,
+      "type": "LTXVConcatAVLatent",
+      "pos": [
+        1300,
+        890
+      ],
+      "size": [
+        260,
+        80
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video_latent",
+          "type": "LATENT",
+          "link": 25
+        },
+        {
+          "name": "audio_latent",
+          "type": "LATENT",
+          "link": 26
+        }
+      ],
+      "outputs": [
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            34
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVConcatAVLatent"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 28,
+      "type": "LTXVDualCFGGuider",
+      "pos": [
+        1300,
+        1000
+      ],
+      "size": [
+        260,
+        120
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 27
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 28
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            31
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVDualCFGGuider"
+      },
+      "widgets_values": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": 29,
+      "type": "ManualSigmas",
+      "pos": [
+        1600,
+        740
+      ],
+      "size": [
+        250,
+        80
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            33
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ManualSigmas"
+      },
+      "widgets_values": [
+        "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+      ]
+    },
+    {
+      "id": 30,
+      "type": "SamplerEulerAncestral",
+      "pos": [
+        1600,
+        850
+      ],
+      "size": [
+        250,
+        90
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            32
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerEulerAncestral"
+      },
+      "widgets_values": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": 31,
+      "type": "RandomNoise",
+      "pos": [
+        1600,
+        970
+      ],
+      "size": [
+        250,
+        90
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            30
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        1101,
+        "randomize"
+      ]
+    },
+    {
+      "id": 32,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1890,
+        760
+      ],
+      "size": [
+        260,
+        180
+      ],
+      "flags": {},
+      "order": 31,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 30
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 31
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 32
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 33
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 34
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": null
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": [
+            35
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": [],
+      "title": "LTX-2.5 Sampler",
+      "color": "#1B422E",
+      "bgcolor": "#24573D"
+    },
+    {
+      "id": 33,
+      "type": "LTXVSeparateAVLatent",
+      "pos": [
+        1890,
+        970
+      ],
+      "size": [
+        260,
+        80
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "av_latent",
+          "type": "LATENT",
+          "link": 35
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video_latent",
+          "type": "LATENT",
+          "links": [
+            36
+          ]
+        },
+        {
+          "name": "audio_latent",
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVSeparateAVLatent"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 34,
+      "type": "VAEDecodeTiled",
+      "pos": [
+        1890,
+        1080
+      ],
+      "size": [
+        260,
+        150
+      ],
+      "flags": {},
+      "order": 33,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 36
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 37
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            39
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeTiled"
+      },
+      "widgets_values": [
+        768,
+        64,
+        4096,
+        64
+      ],
+      "title": "Decode LTX-2.5 Video"
+    },
+    {
+      "id": 35,
+      "type": "GeekatplayVideoCompareGrid",
+      "pos": [
+        2250,
+        320
+      ],
+      "size": [
+        360,
+        290
+      ],
+      "flags": {},
+      "order": 34,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video_a",
+          "type": "IMAGE",
+          "link": 38
+        },
+        {
+          "name": "video_b",
+          "type": "IMAGE",
+          "link": 39
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compared_images",
+          "type": "IMAGE",
+          "links": [
+            40,
+            42
+          ]
+        },
+        {
+          "name": "comparison_summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayVideoCompareGrid",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "widgets_values": [
+        "MiniMax H3 (INT8)",
+        "LTX-2.5 22B Distilled",
+        "Side-by-Side (Horizontal)",
+        "Trim to Shortest",
+        true,
+        44,
+        4
+      ],
+      "title": "Side-by-Side Comparison Grid",
+      "color": "#2B3E54",
+      "bgcolor": "#36506E"
+    },
+    {
+      "id": 36,
+      "type": "CreateVideo",
+      "pos": [
+        2650,
+        320
+      ],
+      "size": [
+        340,
+        230
+      ],
+      "flags": {},
+      "order": 35,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 40
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "shape": 7,
+          "link": 41
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        24.0
+      ],
+      "title": "Join Picture & Sound",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
+    },
+    {
+      "id": 37,
+      "type": "GAPVideoExporter",
+      "pos": [
+        2650,
+        590
+      ],
+      "size": [
+        340,
+        350
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 42
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "shape": 7,
+          "link": 43
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "relative_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GAPVideoExporter",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "widgets_values": [
+        24,
+        "Geekatplay/VideoEditorSuite/Showdown_H3_vs_LTX25",
+        "mp4",
+        "auto",
+        "auto",
+        "medium",
+        18,
+        "",
+        "auto",
+        "192k",
+        true
+      ],
+      "title": "Export File (Format & Quality)",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
+    },
+    {
+      "id": 38,
+      "type": "SaveVideo",
+      "pos": [
+        3030,
+        320
+      ],
+      "size": [
+        480,
+        520
+      ],
+      "flags": {},
+      "order": 37,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "Geekatplay/VideoEditorSuite/Showdown_H3_vs_LTX25",
+        "auto",
+        "auto"
+      ],
+      "title": "Finished Video \u00b7 Preview & Save",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
+    }
+  ],
+  "links": [
+    [
+      1,
+      36,
+      0,
+      38,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      4,
+      0,
+      5,
+      0,
+      "MODEL"
+    ],
+    [
+      3,
+      6,
+      0,
+      9,
+      0,
+      "CLIP"
+    ],
+    [
+      4,
+      7,
+      0,
+      9,
+      1,
+      "VAE"
+    ],
+    [
+      5,
+      2,
+      0,
+      9,
+      4,
+      "STRING"
+    ],
+    [
+      6,
+      5,
+      0,
+      10,
+      0,
+      "MODEL"
+    ],
+    [
+      7,
+      9,
+      0,
+      10,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      8,
+      5,
+      0,
+      11,
+      0,
+      "MODEL"
+    ],
+    [
+      9,
+      13,
+      0,
+      14,
+      0,
+      "NOISE"
+    ],
+    [
+      10,
+      10,
+      0,
+      14,
+      1,
+      "GUIDER"
+    ],
+    [
+      11,
+      12,
+      0,
+      14,
+      2,
+      "SAMPLER"
+    ],
+    [
+      12,
+      11,
+      0,
+      14,
+      3,
+      "SIGMAS"
+    ],
+    [
+      13,
+      9,
+      1,
+      14,
+      4,
+      "LATENT"
+    ],
+    [
+      14,
+      14,
+      0,
+      15,
+      0,
+      "LATENT"
+    ],
+    [
+      15,
+      7,
+      0,
+      15,
+      1,
+      "VAE"
+    ],
+    [
+      16,
+      14,
+      0,
+      16,
+      0,
+      "LATENT"
+    ],
+    [
+      17,
+      8,
+      0,
+      16,
+      1,
+      "VAE"
+    ],
+    [
+      18,
+      15,
+      0,
+      17,
+      0,
+      "IMAGE"
+    ],
+    [
+      19,
+      19,
+      0,
+      22,
+      0,
+      "CLIP"
+    ],
+    [
+      20,
+      2,
+      0,
+      22,
+      1,
+      "STRING"
+    ],
+    [
+      21,
+      19,
+      0,
+      23,
+      0,
+      "CLIP"
+    ],
+    [
+      22,
+      22,
+      0,
+      24,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      23,
+      23,
+      0,
+      24,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      24,
+      21,
+      0,
+      26,
+      0,
+      "VAE"
+    ],
+    [
+      25,
+      25,
+      0,
+      27,
+      0,
+      "LATENT"
+    ],
+    [
+      26,
+      26,
+      0,
+      27,
+      1,
+      "LATENT"
+    ],
+    [
+      27,
+      18,
+      0,
+      28,
+      0,
+      "MODEL"
+    ],
+    [
+      28,
+      24,
+      0,
+      28,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      29,
+      24,
+      1,
+      28,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      30,
+      31,
+      0,
+      32,
+      0,
+      "NOISE"
+    ],
+    [
+      31,
+      28,
+      0,
+      32,
+      1,
+      "GUIDER"
+    ],
+    [
+      32,
+      30,
+      0,
+      32,
+      2,
+      "SAMPLER"
+    ],
+    [
+      33,
+      29,
+      0,
+      32,
+      3,
+      "SIGMAS"
+    ],
+    [
+      34,
+      27,
+      0,
+      32,
+      4,
+      "LATENT"
+    ],
+    [
+      35,
+      32,
+      1,
+      33,
+      0,
+      "LATENT"
+    ],
+    [
+      36,
+      33,
+      0,
+      34,
+      0,
+      "LATENT"
+    ],
+    [
+      37,
+      20,
+      0,
+      34,
+      1,
+      "VAE"
+    ],
+    [
+      38,
+      17,
+      0,
+      35,
+      0,
+      "IMAGE"
+    ],
+    [
+      39,
+      34,
+      0,
+      35,
+      1,
+      "IMAGE"
+    ],
+    [
+      40,
+      35,
+      0,
+      36,
+      0,
+      "IMAGE"
+    ],
+    [
+      41,
+      16,
+      0,
+      36,
+      1,
+      "AUDIO"
+    ],
+    [
+      42,
+      35,
+      0,
+      37,
+      0,
+      "IMAGE"
+    ],
+    [
+      43,
+      16,
+      0,
+      37,
+      1,
+      "AUDIO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE \u00b7 Shared Prompt & Live Monitor",
+      "bounding": [
+        20,
+        20,
+        490,
+        1110
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2A. ENGINE A \u00b7 MiniMax H3 Fast (8-Step INT8)",
+      "bounding": [
+        530,
+        20,
+        1410,
+        660
+      ],
+      "color": "#233E63",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "2B. ENGINE B \u00b7 LTX-2.5 22B Distilled",
+      "bounding": [
+        530,
+        700,
+        1650,
+        580
+      ],
+      "color": "#224F38",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "3. RESULT \u00b7 Side-by-Side Comparison & Export",
+      "bounding": [
+        2220,
+        240,
+        1320,
+        740
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        40,
+        40
+      ]
+    },
+    "ue_links": [],
+    "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
+    "suite_version": "2.1.0"
+  },
+  "version": 0.4
+}

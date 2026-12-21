@@ -1,6 +1,6 @@
 {
   "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license_notice": "MiniMax H3 open weights carry non-commercial / geographic restrictions under the MiniMax H3 Community License; verify official terms before commercial use. Wan 2.2 (Apache 2.0) and Editorial workflows have no commercial restrictions.",
   "categories": [
     "All",
@@ -134,6 +134,142 @@
       "best_for": "Music videos, beat-synced VFX shots, and high-res audio-to-video mastering",
       "when_to_use": "Use when driving video generation directly from a stereo song, voiceover, or SFX stem.",
       "key_tips": "Defaults to 1280x704 -> 2560x1408 for 24GB; bump Stage 1 to 1920x1088 on 32GB+ GPUs for true 3840x2176 4K."
+    },
+    {
+      "id": "wow_h3_actor_recast_swap",
+      "title": "WOW \u00b7 MiniMax H3 Actor Recast & Motion Swap (Viggle-Style)",
+      "filename": "06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap (Viggle-Style).json",
+      "path": "workflows/06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap (Viggle-Style).json",
+      "thumbnail": "catalog/previews/wow_h3_actor_recast_swap.png",
+      "vram_min": "24GB",
+      "speed_tier": "Viral Swap",
+      "category": "MiniMax H3",
+      "low_vram_friendly": false,
+      "description": "Drop any new character portrait (<Picture 1>) into an existing performance video (<Video 1> + <Audio 1>) while preserving choreography, camera motion, lighting, and voice.",
+      "models_required": [
+        "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+        "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+        "vae/minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "best_for": "Viggle-style full-body actor replacement and motion transfer",
+      "when_to_use": "Use to recast a person in a real clip with your custom character while keeping original motion and sound.",
+      "key_tips": "Includes optional Pika H3 Flex Ref2VA LoRA (unbypass with Ctrl+B) and live Resource Monitor."
+    },
+    {
+      "id": "wow_ai_music_video_music3_ltx25",
+      "title": "WOW \u00b7 One-Click AI Music Video (MiniMax Music 3 -> LTX-2.5)",
+      "filename": "07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json",
+      "path": "workflows/07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json",
+      "thumbnail": "catalog/previews/wow_ai_music_video_music3_ltx25.png",
+      "vram_min": "24GB",
+      "speed_tier": "2-Stage Audio+Video",
+      "category": "LTX-2.5 / Kling",
+      "low_vram_friendly": false,
+      "description": "End-to-end AI music video pipeline: MiniMax Music 3 composes an original stereo song from lyrics, purges VRAM, and drives LTX-2.5 to render a beat-synced music video.",
+      "models_required": [
+        "diffusion_models/minimax_music3_dit_int8_convrot.safetensors",
+        "text_encoders/minimax_music3_text_encoder_pruned_int8_convrot.safetensors",
+        "vae/minimax_music3_dav.safetensors",
+        "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "vae/ltx-2.5-video-vae-bf16.safetensors",
+        "vae/ltx-2.5-audio-vae-bf16.safetensors"
+      ],
+      "best_for": "Generating both original stereo music and synchronized visuals in a single click",
+      "when_to_use": "Use for instant AI music video creation with zero external DAW or audio tools.",
+      "key_tips": "Mid-stage GeekatplayLowVRAMOptimizer unloads Music 3 before LTX-2.5 loads; pristine stereo song muxes straight to SaveVideo."
+    },
+    {
+      "id": "wow_ltx25_ripple_restyler",
+      "title": "WOW \u00b7 LTX-2.5 Ripple First-Frame Video Restyler",
+      "filename": "08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json",
+      "path": "workflows/08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json",
+      "thumbnail": "catalog/previews/wow_ltx25_ripple_restyler.png",
+      "vram_min": "16GB",
+      "speed_tier": "Fast Restyle",
+      "category": "LTX-2.5 / Kling",
+      "low_vram_friendly": false,
+      "description": "Viral Ripple Edit workflow: edit just Frame 1 (new outfit, relighting, cyberpunk/anime style) and propagate that exact look across the whole clip while keeping original audio.",
+      "models_required": [
+        "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "vae/ltx-2.5-video-vae-bf16.safetensors",
+        "vae/ltx-2.5-audio-vae-bf16.safetensors"
+      ],
+      "best_for": "Video-to-video restyling, relighting, and wardrobe changes driven by a single edited keyframe",
+      "when_to_use": "Use when you want full creative control over a video's look by editing only its first frame.",
+      "key_tips": "Tune Source Motion Guide strength (default 0.45) up for tighter pose lock or down for freer stylization."
+    },
+    {
+      "id": "wow_fasth3_8step_cinema",
+      "title": "WOW \u00b7 FastH3 8-Step Cinema + Pika H3 Flex (24GB)",
+      "filename": "09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json",
+      "path": "workflows/09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json",
+      "thumbnail": "catalog/previews/wow_fasth3_8step_cinema.png",
+      "vram_min": "24GB",
+      "speed_tier": "Ultra-Fast 8-Step",
+      "category": "MiniMax H3",
+      "low_vram_friendly": false,
+      "description": "High-speed local cinema workflow running distilled FastH3 V2 (int8_convrot) in 8 steps with optional Pika H3 Flex LoRA, native stereo audio, and live resource monitoring.",
+      "models_required": [
+        "diffusion_models/fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
+        "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+        "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+        "vae/minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "best_for": "Rapid 8-step cinematic prototyping with native stereo audio and optional Pika Flex effects",
+      "when_to_use": "Use when you want maximum MiniMax H3 iteration speed without stacking a separate turbo LoRA.",
+      "key_tips": "Unbypass the Pika H3 Flex LoRA node (Ctrl+B) to experiment with Pika Flex motion dynamics."
+    },
+    {
+      "id": "wow_wan22_commercial_4step_moe",
+      "title": "WOW \u00b7 Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0)",
+      "filename": "10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json",
+      "path": "workflows/10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json",
+      "thumbnail": "catalog/previews/wow_wan22_commercial_4step_moe.png",
+      "vram_min": "12GB",
+      "speed_tier": "Turbo (4-Step)",
+      "category": "Tools & Existing",
+      "low_vram_friendly": true,
+      "description": "100% Apache 2.0 commercial-safe Wan 2.2 14B Mixture-of-Experts pipeline pairing High-Noise and Low-Noise LightX2V 4-step LoRAs with mid-stage cache purge.",
+      "models_required": [
+        "diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors",
+        "diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors",
+        "loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors",
+        "loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors",
+        "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae/wan_2.1_vae.safetensors"
+      ],
+      "best_for": "Fast commercial client work requiring permissive Apache 2.0 weights",
+      "when_to_use": "Use whenever commercial licensing rules require Apache 2.0 open weights with 4-step turnaround.",
+      "key_tips": "Zero commercial revenue thresholds or geographic restrictions; outputs 832x480 @ 16fps in just 4 steps."
+    },
+    {
+      "id": "wow_side_by_side_showdown",
+      "title": "WOW \u00b7 Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5)",
+      "filename": "11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json",
+      "path": "workflows/11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json",
+      "thumbnail": "catalog/previews/wow_side_by_side_showdown.png",
+      "vram_min": "24GB",
+      "speed_tier": "Benchmark A/B",
+      "category": "MiniMax H3",
+      "low_vram_friendly": false,
+      "description": "One shared prompt runs MiniMax H3 Fast, purges VRAM, runs LTX-2.5 Distilled, and stitches both into a crisp labeled side-by-side (or split-wipe) comparison MP4.",
+      "models_required": [
+        "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+        "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+        "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+        "vae/minimax_h3_audio_vae_fp32.safetensors",
+        "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "vae/ltx-2.5-video-vae-bf16.safetensors",
+        "vae/ltx-2.5-audio-vae-bf16.safetensors"
+      ],
+      "best_for": "YouTube benchmarks, prompt shootouts, and comparing motion/lighting across top video engines",
+      "when_to_use": "Use to test the exact same prompt across MiniMax H3 and LTX-2.5 in one automated run.",
+      "key_tips": "Switch GeekatplayVideoCompareGrid layout between Side-by-Side, Stacked, or animated Split Wipe."
     },
     {
       "id": "tve_unified_local_generate",

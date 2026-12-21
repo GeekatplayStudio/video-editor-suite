@@ -9,6 +9,7 @@ Routes:
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -16,7 +17,9 @@ import os
 from aiohttp import web
 
 from .v2_nodes import (
+    collect_system_telemetry,
     load_catalog_data,
+    reset_peak_telemetry,
     resolve_catalog_preview_path,
     resolve_catalog_workflow_path,
 )
@@ -105,6 +108,21 @@ def register_catalog_routes() -> bool:
         if preview_path is None:
             return web.json_response({"error": "Preview image not found."}, status=404)
         return web.FileResponse(preview_path, headers={"Cache-Control": "public, max-age=300"})
+
+    @routes.get("/geekatplay/system_stats")
+    async def get_system_stats(request):
+        try:
+            fresh = request.query.get("fresh") == "1"
+            stats = await asyncio.to_thread(collect_system_telemetry, not fresh)
+            return web.json_response(stats)
+        except Exception as exc:
+            LOGGER.warning("Failed to collect system telemetry: %s", exc)
+            return web.json_response({"error": str(exc)}, status=500)
+
+    @routes.post("/geekatplay/system_stats/reset_peak")
+    async def post_reset_peak(request):
+        reset_peak_telemetry()
+        return web.json_response({"ok": True})
 
     return True
 

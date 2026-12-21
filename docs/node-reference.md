@@ -27,7 +27,20 @@ Lightweight JSON scene-manifest loader designed for Local Director (MIT) batch s
 
 Companion node for the Master Workflow Browser UI (`js/geekatplay_catalog.js`) and `PromptServer` routes (`/geekatplay/video_catalog`, `/geekatplay/video_catalog/workflow/{id}`, `/geekatplay/video_catalog/preview/{filename}`).
 
-- Reads `catalog/catalog.json` and `catalog/previews/` so users can browse and load any of the 27 suite workflows directly onto the canvas from the top menu bar (**🎬 Geekatplay Templates**), canvas right-click menu, or the inline button on this node.
+- Reads `catalog/catalog.json` and `catalog/previews/` so users can browse and load any of the 33 suite workflows directly onto the canvas from the top menu bar (**🎬 Geekatplay Templates**), canvas right-click menu, or the inline button on this node.
+
+### `GeekatplayResourceMonitor`
+
+Live GPU / VRAM / System RAM / CPU telemetry node and passthrough (`js/geekatplay_resource_monitor.js` + `GET /geekatplay/system_stats`).
+
+- Renders a live in-node telemetry HUD card directly on the canvas with color-coded VRAM, RAM, GPU Load %, and CPU % bars, GPU temp/power, a 60-second sparkline graph, Peak VRAM tracking, currently executing node & step, elapsed render timer, and a one-click `🧹 Free VRAM` button.
+- Also mounts an always-available compact top-bar pill (next to **🎬 Geekatplay Templates**) that toggles a draggable Floating HUD over any workflow.
+
+### `GeekatplayVideoCompareGrid`
+
+Stitches two video batches (`video_a`, `video_b`) into one labeled comparison clip (`Side-by-Side (Horizontal)`, `Stacked (Vertical)`, or `Split Wipe (Animated)`).
+
+- Automatically resizes `video_b` to match `video_a`, trims or pads frames, renders clean model title banners (`label_a`, `label_b`), and outputs an `IMAGE` batch ready for `CreateVideo -> SaveVideo`.
 
 ## Timeline And Guide Nodes
 

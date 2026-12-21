@@ -1,7 +1,7 @@
 {
   "id": "734f1c63-9b41-50e5-a138-f3588ba5da9b",
   "revision": 0,
-  "last_node_id": 25,
+  "last_node_id": 26,
   "last_link_id": 34,
   "nodes": [
     {
@@ -1198,6 +1198,63 @@
       "color": "#154234",
       "bgcolor": "#1E5E4A",
       "title": "Finished Video \u00b7 Preview & Save"
+    },
+    {
+      "id": 26,
+      "type": "GeekatplayResourceMonitor",
+      "pos": [
+        40,
+        574
+      ],
+      "size": [
+        420,
+        365
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "shape": 7,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "links": null
+        },
+        {
+          "name": "telemetry_report",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "vram_used_gb",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "ram_used_gb",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayResourceMonitor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "widgets_values": [
+        "H3 Upscaler Live Monitor",
+        1000,
+        true
+      ],
+      "color": "#152A38",
+      "bgcolor": "#1B384A",
+      "title": "Live GPU / VRAM / RAM Monitor"
     }
   ],
   "links": [
@@ -1482,7 +1539,7 @@
         20,
         20,
         470,
-        544
+        944
       ],
       "color": "#1D4B5A",
       "font_size": 24,

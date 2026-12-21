@@ -21,11 +21,14 @@ import json
 import logging
 import os
 import re
+import subprocess
+import time
 from typing import Any
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 import torch
+import torch.nn.functional as F
 
 from .media_utils import resolve_media_path
 
@@ -901,11 +904,347 @@ class GeekatplayCatalogLauncher:
         }
 
 
+# =============================================================================
+# 5. GeekatplayResourceMonitor & System Telemetry Collector
+# =============================================================================
+
+_TELEMETRY_CACHE: dict[str, Any] = {"ts": 0.0, "data": None}
+_PEAK_TRACKER: dict[str, float] = {"vram_used_gb": 0.0, "ram_used_gb": 0.0, "gpu_util_pct": 0.0}
+
+
+def reset_peak_telemetry() -> None:
+    """Reset session peak VRAM / RAM / GPU utilization counters."""
+    _PEAK_TRACKER["vram_used_gb"] = 0.0
+    _PEAK_TRACKER["ram_used_gb"] = 0.0
+    _PEAK_TRACKER["gpu_util_pct"] = 0.0
+
+
+def _query_nvidia_smi() -> dict[str, Any]:
+    """Query GPU utilization, temp, power, and memory from nvidia-smi without crashing if unavailable."""
+    try:
+        out = subprocess.check_output(
+            [
+                "nvidia-smi",
+                "--query-gpu=name,utilization.gpu,temperature.gpu,power.draw,memory.used,memory.total",
+                "--format=csv,noheader,nounits",
+            ],
+            text=True,
+            timeout=1.5,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        ).strip()
+        if not out:
+            return {}
+        parts = [p.strip() for p in out.splitlines()[0].split(",")]
+        if len(parts) < 6:
+            return {}
+
+        def _f(val: str) -> float | None:
+            try:
+                return float(val)
+            except Exception:
+                return None
+
+        return {
+            "gpu_name": parts[0],
+            "gpu_util_pct": _f(parts[1]),
+            "gpu_temp_c": _f(parts[2]),
+            "gpu_power_w": _f(parts[3]),
+            "smi_vram_used_gb": round((_f(parts[4]) or 0.0) / 1024.0, 2),
+            "smi_vram_total_gb": round((_f(parts[5]) or 0.0) / 1024.0, 2),
+        }
+    except Exception:
+        return {}
+
+
+def collect_system_telemetry(use_cache: bool = True) -> dict[str, Any]:
+    """Collect real-time GPU/VRAM/RAM/CPU telemetry with lightweight 0.6s caching."""
+    now = time.monotonic()
+    if use_cache and _TELEMETRY_CACHE["data"] is not None and (now - _TELEMETRY_CACHE["ts"]) < 0.6:
+        return dict(_TELEMETRY_CACHE["data"])
+
+    gpu_name = "CPU / No CUDA GPU"
+    vram_used_gb = 0.0
+    vram_total_gb = 0.0
+    vram_pct = 0.0
+    torch_alloc_gb = 0.0
+    torch_reserved_gb = 0.0
+
+    try:
+        if torch.cuda.is_available():
+            gpu_name = torch.cuda.get_device_name(0)
+            free_b, total_b = torch.cuda.mem_get_info()
+            vram_total_gb = round(total_b / (1024**3), 2)
+            vram_used_gb = round((total_b - free_b) / (1024**3), 2)
+            vram_pct = round((vram_used_gb / vram_total_gb * 100.0) if vram_total_gb > 0 else 0.0, 1)
+            torch_alloc_gb = round(torch.cuda.memory_allocated() / (1024**3), 2)
+            torch_reserved_gb = round(torch.cuda.memory_reserved() / (1024**3), 2)
+    except Exception:
+        pass
+
+    smi = _query_nvidia_smi()
+    if smi.get("gpu_name"):
+        gpu_name = smi["gpu_name"]
+    if vram_total_gb <= 0 and smi.get("smi_vram_total_gb"):
+        vram_total_gb = float(smi["smi_vram_total_gb"])
+        vram_used_gb = float(smi.get("smi_vram_used_gb") or 0.0)
+        vram_pct = round((vram_used_gb / vram_total_gb * 100.0) if vram_total_gb > 0 else 0.0, 1)
+
+    gpu_util_pct = float(smi["gpu_util_pct"]) if smi.get("gpu_util_pct") is not None else None
+    gpu_temp_c = float(smi["gpu_temp_c"]) if smi.get("gpu_temp_c") is not None else None
+    gpu_power_w = round(float(smi["gpu_power_w"]), 1) if smi.get("gpu_power_w") is not None else None
+
+    ram_used_gb = 0.0
+    ram_total_gb = 0.0
+    ram_pct = 0.0
+    cpu_pct = 0.0
+    try:
+        import psutil
+
+        vm = psutil.virtual_memory()
+        ram_used_gb = round(vm.used / (1024**3), 2)
+        ram_total_gb = round(vm.total / (1024**3), 2)
+        ram_pct = round(float(vm.percent), 1)
+        cpu_pct = round(float(psutil.cpu_percent(interval=None)), 1)
+    except Exception:
+        pass
+
+    if vram_used_gb > _PEAK_TRACKER["vram_used_gb"]:
+        _PEAK_TRACKER["vram_used_gb"] = vram_used_gb
+    if ram_used_gb > _PEAK_TRACKER["ram_used_gb"]:
+        _PEAK_TRACKER["ram_used_gb"] = ram_used_gb
+    if gpu_util_pct is not None and gpu_util_pct > _PEAK_TRACKER["gpu_util_pct"]:
+        _PEAK_TRACKER["gpu_util_pct"] = gpu_util_pct
+
+    queue_running = 0
+    queue_pending = 0
+    try:
+        from server import PromptServer
+
+        if PromptServer is not None and getattr(PromptServer, "instance", None) is not None:
+            running, pending = PromptServer.instance.prompt_queue.get_current_queue()
+            queue_running = len(running)
+            queue_pending = len(pending)
+    except Exception:
+        pass
+
+    snapshot = {
+        "timestamp": round(time.time(), 2),
+        "gpu_name": gpu_name,
+        "vram_used_gb": vram_used_gb,
+        "vram_total_gb": vram_total_gb,
+        "vram_pct": vram_pct,
+        "torch_alloc_gb": torch_alloc_gb,
+        "torch_reserved_gb": torch_reserved_gb,
+        "gpu_util_pct": gpu_util_pct,
+        "gpu_temp_c": gpu_temp_c,
+        "gpu_power_w": gpu_power_w,
+        "ram_used_gb": ram_used_gb,
+        "ram_total_gb": ram_total_gb,
+        "ram_pct": ram_pct,
+        "cpu_pct": cpu_pct,
+        "peak_vram_gb": round(_PEAK_TRACKER["vram_used_gb"], 2),
+        "peak_ram_gb": round(_PEAK_TRACKER["ram_used_gb"], 2),
+        "peak_gpu_util_pct": round(_PEAK_TRACKER["gpu_util_pct"], 1),
+        "queue_running": queue_running,
+        "queue_pending": queue_pending,
+    }
+    _TELEMETRY_CACHE["ts"] = now
+    _TELEMETRY_CACHE["data"] = snapshot
+    return dict(snapshot)
+
+
+class GeekatplayResourceMonitor:
+    """Live GPU/VRAM/RAM/CPU telemetry node & passthrough for monitoring video renders directly on canvas."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "label": ("STRING", {"default": "Live Render Resource Monitor"}),
+                "poll_interval_ms": ("INT", {"default": 1000, "min": 500, "max": 5000, "step": 250}),
+                "reset_peak_on_run": ("BOOLEAN", {"default": True}),
+            },
+            "optional": {
+                "passthrough": (ANY, {"tooltip": "Optional passthrough to snapshot telemetry at a specific graph stage."}),
+            },
+        }
+
+    RETURN_TYPES = (ANY, "STRING", "FLOAT", "FLOAT")
+    RETURN_NAMES = ("passthrough", "telemetry_report", "vram_used_gb", "ram_used_gb")
+    OUTPUT_NODE = True
+    FUNCTION = "snapshot"
+    CATEGORY = CATEGORY_V2
+    DESCRIPTION = (
+        "Displays live GPU, VRAM, System RAM, CPU, temperature, power draw, and a 60-second sparkline "
+        "directly on the ComfyUI canvas while videos render, with optional stage passthrough."
+    )
+
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        return float("nan")
+
+    def snapshot(self, label: str = "Live Render Resource Monitor", poll_interval_ms: int = 1000, reset_peak_on_run: bool = True, passthrough=None):
+        if reset_peak_on_run:
+            reset_peak_telemetry()
+        stats = collect_system_telemetry(use_cache=False)
+        gpu_bits = f"VRAM {stats['vram_used_gb']:.2f}/{stats['vram_total_gb']:.2f} GB ({stats['vram_pct']:.1f}%)"
+        if stats["gpu_util_pct"] is not None:
+            gpu_bits += f" | GPU {stats['gpu_util_pct']:.0f}%"
+        if stats["gpu_temp_c"] is not None:
+            gpu_bits += f" | {stats['gpu_temp_c']:.0f}°C"
+        if stats["gpu_power_w"] is not None:
+            gpu_bits += f" | {stats['gpu_power_w']:.0f}W"
+        report = (
+            f"[{label}] {stats['gpu_name']}\n"
+            f"{gpu_bits} | Peak VRAM {stats['peak_vram_gb']:.2f} GB\n"
+            f"RAM {stats['ram_used_gb']:.2f}/{stats['ram_total_gb']:.2f} GB ({stats['ram_pct']:.1f}%) | CPU {stats['cpu_pct']:.1f}%"
+        )
+        return {
+            "ui": {"text": [report]},
+            "result": (passthrough, report, float(stats["vram_used_gb"]), float(stats["ram_used_gb"])),
+        }
+
+
+# =============================================================================
+# 6. GeekatplayVideoCompareGrid
+# =============================================================================
+
+
+def _load_banner_font(size: int):
+    for cand in ("C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
+        if os.path.isfile(cand):
+            try:
+                return ImageFont.truetype(cand, size)
+            except Exception:
+                pass
+    return ImageFont.load_default()
+
+
+def _render_label_banner(width: int, height: int, text: str, accent_rgb: tuple[int, int, int]) -> torch.Tensor:
+    img = Image.new("RGB", (max(32, width), max(16, height)), (14, 19, 27))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, height - 3, width, height], fill=accent_rgb)
+    font = _load_banner_font(max(12, int(height * 0.48)))
+    label = str(text or "").strip() or "Model"
+    draw.text((14, max(4, (height - int(height * 0.56)) // 2)), label, fill=(242, 246, 252), font=font)
+    arr = np.asarray(img, dtype=np.float32) / 255.0
+    return torch.from_numpy(arr)  # [H, W, 3]
+
+
+def _match_video_frames(frames: torch.Tensor, target_count: int) -> torch.Tensor:
+    cur = int(frames.shape[0])
+    if cur == target_count:
+        return frames
+    if cur > target_count:
+        return frames[:target_count]
+    pad = frames[-1:].repeat(target_count - cur, 1, 1, 1)
+    return torch.cat([frames, pad], dim=0)
+
+
+class GeekatplayVideoCompareGrid:
+    """Stitch two video batches side-by-side, stacked, or animated split-wipe with crisp model banners."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "video_a": ("IMAGE",),
+                "video_b": ("IMAGE",),
+                "label_a": ("STRING", {"default": "MiniMax H3 (INT8)"}),
+                "label_b": ("STRING", {"default": "LTX-2.5 22B Distilled"}),
+                "layout": (["Side-by-Side (Horizontal)", "Stacked (Vertical)", "Split Wipe (Animated)"], {"default": "Side-by-Side (Horizontal)"}),
+                "match_frames": (["Trim to Shortest", "Pad Last Frame to Longest"], {"default": "Trim to Shortest"}),
+                "show_labels": ("BOOLEAN", {"default": True}),
+                "banner_height": ("INT", {"default": 44, "min": 24, "max": 96, "step": 4}),
+                "divider_px": ("INT", {"default": 4, "min": 0, "max": 24, "step": 2}),
+            }
+        }
+
+    RETURN_TYPES = ("IMAGE", "STRING")
+    RETURN_NAMES = ("compared_images", "comparison_summary")
+    FUNCTION = "compose"
+    CATEGORY = CATEGORY_V2
+    DESCRIPTION = (
+        "Combines two generated videos into a crisp labeled side-by-side, stacked, or animated split-wipe "
+        "comparison clip — ideal for MiniMax H3 vs LTX-2.5 vs Wan 2.2 showdowns."
+    )
+
+    def compose(
+        self,
+        video_a: torch.Tensor,
+        video_b: torch.Tensor,
+        label_a: str,
+        label_b: str,
+        layout: str,
+        match_frames: str,
+        show_labels: bool,
+        banner_height: int,
+        divider_px: int,
+    ):
+        a = video_a[..., :3].float().cpu()
+        b = video_b[..., :3].float().cpu()
+        fa, ha, wa, _ = a.shape
+        fb, hb, wb, _ = b.shape
+
+        # Resize B to match A's spatial dimensions cleanly
+        if (hb, wb) != (ha, wa):
+            b_nchw = b.permute(0, 3, 1, 2)
+            b_resized = F.interpolate(b_nchw, size=(ha, wa), mode="bilinear", align_corners=False)
+            b = b_resized.permute(0, 2, 3, 1).clamp(0.0, 1.0)
+
+        target_frames = min(fa, fb) if match_frames == "Trim to Shortest" else max(fa, fb)
+        a = _match_video_frames(a, target_frames)
+        b = _match_video_frames(b, target_frames)
+
+        if show_labels:
+            bh = max(24, int(banner_height))
+            ban_a = _render_label_banner(wa, bh, label_a, (219, 183, 120)).unsqueeze(0).expand(target_frames, -1, -1, -1)
+            ban_b = _render_label_banner(wa, bh, label_b, (112, 214, 184)).unsqueeze(0).expand(target_frames, -1, -1, -1)
+            a_panel = torch.cat([ban_a, a], dim=1)
+            b_panel = torch.cat([ban_b, b], dim=1)
+        else:
+            a_panel, b_panel = a, b
+
+        ph, pw = int(a_panel.shape[1]), int(a_panel.shape[2])
+        div = max(0, int(divider_px))
+
+        if layout == "Stacked (Vertical)":
+            if div > 0:
+                sep = torch.full((target_frames, div, pw, 3), 0.16, dtype=torch.float32)
+                out = torch.cat([a_panel, sep, b_panel], dim=1)
+            else:
+                out = torch.cat([a_panel, b_panel], dim=1)
+        elif layout == "Split Wipe (Animated)":
+            out = a_panel.clone()
+            for idx in range(target_frames):
+                t = idx / float(max(1, target_frames - 1))
+                split_x = int(round(pw * (0.15 + 0.70 * t)))
+                out[idx, :, split_x:, :] = b_panel[idx, :, split_x:, :]
+                if div > 0:
+                    x0 = max(0, split_x - div // 2)
+                    x1 = min(pw, x0 + div)
+                    out[idx, :, x0:x1, :] = torch.tensor([0.86, 0.72, 0.47], dtype=torch.float32)
+        else:  # Side-by-Side (Horizontal)
+            if div > 0:
+                sep = torch.full((target_frames, ph, div, 3), 0.16, dtype=torch.float32)
+                out = torch.cat([a_panel, sep, b_panel], dim=2)
+            else:
+                out = torch.cat([a_panel, b_panel], dim=2)
+
+        summary = (
+            f"Video Compare Grid ({layout}) | {label_a} ({fa}f) vs {label_b} ({fb}f) -> "
+            f"{out.shape[2]}x{out.shape[1]} x {target_frames}f"
+        )
+        return (out.clamp(0.0, 1.0), summary)
+
+
 V2_NODE_CLASS_MAPPINGS = {
     "GeekatplayH3AcceleratorConfig": GeekatplayH3AcceleratorConfig,
     "GeekatplayLowVRAMOptimizer": GeekatplayLowVRAMOptimizer,
     "GeekatplayLocalDirectorBridge": GeekatplayLocalDirectorBridge,
     "GeekatplayCatalogLauncher": GeekatplayCatalogLauncher,
+    "GeekatplayResourceMonitor": GeekatplayResourceMonitor,
+    "GeekatplayVideoCompareGrid": GeekatplayVideoCompareGrid,
 }
 
 V2_NODE_DISPLAY_NAME_MAPPINGS = {
@@ -913,4 +1252,6 @@ V2_NODE_DISPLAY_NAME_MAPPINGS = {
     "GeekatplayLowVRAMOptimizer": "Geekatplay Low-VRAM Optimizer (8GB)",
     "GeekatplayLocalDirectorBridge": "Geekatplay Local Director Bridge",
     "GeekatplayCatalogLauncher": "Geekatplay Workflow Catalog Launcher",
+    "GeekatplayResourceMonitor": "Geekatplay Live Resource Monitor",
+    "GeekatplayVideoCompareGrid": "Geekatplay Video Compare Grid",
 }

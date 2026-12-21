@@ -4,8 +4,8 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 
 ## Highlights
 
-- **v2 Master Workflow Browser:** Click **🎬 Geekatplay Templates** in ComfyUI's top menu bar (or open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`) to browse all 27 workflows with preview cards, VRAM badges (`0GB` / `8GB` / `12GB` / `16GB` / `24GB`), category filter pills, and one-click canvas loading.
-- **v2 MiniMax H3, 8GB Low-VRAM & LTX-2.5 Suite:** Dedicated nodes (`GeekatplayH3AcceleratorConfig`, `GeekatplayLowVRAMOptimizer`, `GeekatplayLocalDirectorBridge`, `GeekatplayCatalogLauncher` under `Geekatplay/VideoSuite`) plus 6 production workflows unified inside `workflows/` and a synced [Workflow Catalog](WORKFLOW_CATALOG.md).
+- **v2 Master Workflow Browser & Live Resource Monitor:** Click **🎬 Geekatplay Templates** in ComfyUI's top menu bar (or open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`) to browse all **33 workflows** with preview cards, VRAM badges (`0GB` / `8GB` / `12GB` / `16GB` / `24GB`), category filter pills, and one-click loading. Watch live GPU, VRAM, System RAM, CPU, temperature, power draw, Peak VRAM, and a 60-second sparkline from the **top-bar live pill**, the draggable **Floating HUD**, or the embedded **`GeekatplayResourceMonitor`** canvas node.
+- **v2 MiniMax H3, 8GB Low-VRAM, LTX-2.5 & 6 WOW Viral Workflows:** Dedicated nodes (`GeekatplayH3AcceleratorConfig`, `GeekatplayLowVRAMOptimizer`, `GeekatplayLocalDirectorBridge`, `GeekatplayCatalogLauncher`, `GeekatplayResourceMonitor`, `GeekatplayVideoCompareGrid` under `Geekatplay/VideoSuite`) plus 12 flagship v2/WOW workflows unified inside `workflows/` and a synced [Workflow Catalog](WORKFLOW_CATALOG.md).
 - Dedicated `GAP*` node IDs for side-by-side installation with the source node pack.
 - Safer branded upload and preview routes for the interactive video loader.
 - Practical video-editing nodes for trimming, retiming, looping, ping-pong playback, layered video compositing, transitions, text overlays, freeze holds, speed ramps, audio ducking, muxed export, and LTX timeline safety checks.
@@ -116,6 +116,8 @@ Start with `Geekatplay Video Editor Suite - Timeline Video Editor - Unified Loca
 - `GeekatplayLowVRAMOptimizer`: dedicated 8GB VRAM memory-guard passthrough with configurable block-swap offloading (20 blocks on 8GB), safe resolution/frame cap enforcement (832×480 / 81 frames on 8GB), tiled video/audio VAE sizing, and sequential CUDA/RAM cache + model-unload stage purges.
 - `GeekatplayLocalDirectorBridge`: reads a Local Director (MIT) scene manifest JSON (`prompt`, `dialogue`, `duration`, `seed`, `reference_image`) and outputs stitch-ready shot parameters and filename prefixes.
 - `GeekatplayCatalogLauncher`: companion node to the Master Workflow Browser UI (`js/geekatplay_catalog.js`) and `/geekatplay/video_catalog` routes serving `catalog/catalog.json` and `catalog/previews/`.
+- `GeekatplayResourceMonitor`: live GPU, VRAM, System RAM, CPU, temperature, power draw, Peak VRAM, and 60-second sparkline telemetry node + always-available top-bar pill & draggable Floating HUD (`js/geekatplay_resource_monitor.js` + `/geekatplay/system_stats`).
+- `GeekatplayVideoCompareGrid`: stitches two video batches into labeled Side-by-Side, Stacked, or animated Split Wipe comparison videos for side-by-side model showdowns.
 
 ### Timeline And Guide Tools
 
@@ -160,18 +162,24 @@ Start with `Geekatplay Video Editor Suite - Timeline Video Editor - Unified Loca
 
 ## Workflows (`workflows/`)
 
-All **27 workflows** live in one unified `workflows/` folder (compatible with both ComfyUI's built-in **Browse Templates** menu and the **🎬 Geekatplay Templates** top-bar browser). Every video workflow includes native ComfyUI `CreateVideo -> SaveVideo` (`Finished Video · Preview & Save`) or `GAPTimelineResult` preview playback alongside `GAPVideoExporter`.
+All **33 workflows** live in one unified `workflows/` folder (compatible with both ComfyUI's built-in **Browse Templates** menu and the **🎬 Geekatplay Templates** top-bar browser). Every video workflow includes native ComfyUI `CreateVideo -> SaveVideo` (`Finished Video · Preview & Save`) or `GAPTimelineResult` preview playback alongside `GAPVideoExporter`, and all 12 flagship v2/WOW workflows (`00`–`11`) include the live **`GeekatplayResourceMonitor`** on canvas.
 
 See the complete scannable table with VRAM tiers, required models, and tips in **[WORKFLOW_CATALOG.md](WORKFLOW_CATALOG.md)**.
 
-### New v2 Production Workflows (MiniMax H3, 8GB Low-VRAM & LTX-2.5)
+### New v2 & WOW Viral Workflows (`00`–`11`)
 
-- `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json` — Starter hub with the interactive Catalog Launcher node, VRAM/model matrix, and Local Director bridge.
+- `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json` — Starter hub with the interactive Catalog Launcher node, Live Resource Monitor, VRAM/model matrix, and Local Director bridge.
 - `workflows/01 - Geekatplay Video Editor Suite - MiniMax H3 T2V I2V Fast (24GB).json` — Fast RTX 3090 MiniMax H3 `pruned_int8_convrot` + 8-step Turbo LoRA + SageAttention + native stereo audio.
 - `workflows/02 - Geekatplay Video Editor Suite - MiniMax H3 R2V Character Lock (24GB).json` — Reference-to-Video locking identity, wardrobe, scene style, and voice (`<Picture 1>`, `<Picture 2>`, `<Audio 1>`).
 - `workflows/03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json` — 8GB VRAM pipeline with 20-block swap, CPU-offloaded NVFP4 text encoder, 480p / 81-frame guard, tiled VAE, and sequential stage purges.
 - `workflows/04 - Geekatplay Video Editor Suite - MiniMax H3 Temporal Upscaler 4x V2.json` — Two-pass H3 upscale with Pass-1 `VAEDecodeAudio` bypass so first-pass stereo audio stays untouched.
 - `workflows/05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 4K.json` — Audio-driven LTX-2.5 22B distilled generation + 2× latent spatial upscaler for 2.5K/4K VFX mastering.
+- `workflows/06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap (Viggle-Style).json` — Swap a new character (`<Picture 1>`) into any driving performance video (`<Video 1>` + `<Audio 1>`) keeping motion, lighting, and voice.
+- `workflows/07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json` — One-click original stereo song (MiniMax Music 3) -> VRAM purge -> beat-synced LTX-2.5 music video.
+- `workflows/08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json` — Edit Frame 1 and propagate the new look seamlessly across the full clip while keeping original audio.
+- `workflows/09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json` — Ultra-fast distilled FastH3 V2 8-step cinema workflow with optional Pika H3 Flex LoRA.
+- `workflows/10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json` — 100% Apache 2.0 commercial-safe Wan 2.2 14B MoE 4-step lightning workflow.
+- `workflows/11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json` — One shared prompt -> MiniMax H3 -> full VRAM purge -> LTX-2.5 -> labeled Side-by-Side / Split Wipe comparison MP4.
 
 ### Timeline Video Editor, Editorial, Smart Timeline & LTX-2.5 Workflows
 
@@ -297,7 +305,7 @@ The current fork already exposes most of the practical LTX 2.3 workflow surface:
 
 ## Documentation
 
-- [Master Workflow Catalog (All 27 Workflows)](WORKFLOW_CATALOG.md)
+- [Master Workflow Catalog (All 33 Workflows)](WORKFLOW_CATALOG.md)
 - [Getting Started](docs/getting-started.md)
 - [Node Reference](docs/node-reference.md)
 - [Workflows](docs/workflows.md)

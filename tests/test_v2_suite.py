@@ -133,7 +133,7 @@ class VideoSuiteV2Test(unittest.TestCase):
     def test_catalog_and_workflows_integrity(self):
         payload = catalog_routes.build_catalog_response()
         workflows = payload["workflows"]
-        self.assertEqual(len(workflows), 27)
+        self.assertEqual(len(workflows), 33)
         # Ensure single unified workflow folder (no duplicate example_workflows/ folder)
         self.assertFalse((ROOT / "example_workflows").exists())
 
@@ -159,6 +159,35 @@ class VideoSuiteV2Test(unittest.TestCase):
         self.assertIsNone(v2_nodes.resolve_catalog_preview_path("../catalog.json"))
         self.assertIsNone(v2_nodes.resolve_catalog_preview_path("..\\__init__.py"))
 
+    def test_resource_monitor_and_video_compare_grid(self):
+        import torch
+
+        mon = v2_nodes.GeekatplayResourceMonitor()
+        res = mon.snapshot(label="UnitTest", poll_interval_ms=1000, reset_peak_on_run=True, passthrough="ok")
+        passthrough, report, vram_gb, ram_gb = res["result"]
+        self.assertEqual(passthrough, "ok")
+        self.assertIn("UnitTest", report)
+        self.assertGreaterEqual(vram_gb, 0.0)
+        self.assertGreaterEqual(ram_gb, 0.0)
+
+        grid = v2_nodes.GeekatplayVideoCompareGrid()
+        vid_a = torch.zeros((4, 64, 96, 3), dtype=torch.float32)
+        vid_b = torch.ones((6, 48, 80, 3), dtype=torch.float32)
+        out_img, summary = grid.compose(
+            video_a=vid_a,
+            video_b=vid_b,
+            label_a="Model A",
+            label_b="Model B",
+            layout="Side-by-Side (Horizontal)",
+            match_frames="Trim to Shortest",
+            show_labels=True,
+            banner_height=32,
+            divider_px=4,
+        )
+        # Frames=4, Height=64+32=96, Width=96+4+96=196
+        self.assertEqual(tuple(out_img.shape), (4, 96, 196, 3))
+        self.assertIn("Model A", summary)
+
     def test_v2_workflows_have_valid_links_and_groups(self):
         v2_files = [
             "00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json",
@@ -167,11 +196,19 @@ class VideoSuiteV2Test(unittest.TestCase):
             "03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json",
             "04 - Geekatplay Video Editor Suite - MiniMax H3 Temporal Upscaler 4x V2.json",
             "05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 4K.json",
+            "06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap (Viggle-Style).json",
+            "07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json",
+            "08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json",
+            "09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json",
+            "10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json",
+            "11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json",
         ]
         for filename in v2_files:
             with self.subTest(filename=filename):
                 data = json.loads((ROOT / "workflows" / filename).read_text(encoding="utf-8"))
                 node_ids = {n["id"] for n in data["nodes"]}
+                node_types = {n["type"] for n in data["nodes"]}
+                self.assertIn("GeekatplayResourceMonitor", node_types, f"{filename}: missing live resource monitor")
                 self.assertGreaterEqual(len(data["groups"]), 3)
                 for link in data["links"]:
                     lid, src_id, src_slot, dst_id, dst_slot, _ltype = link

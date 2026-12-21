@@ -1,5 +1,34 @@
 # Node Reference
 
+## VideoSuite v2 Nodes (`Geekatplay/VideoSuite`)
+
+### `GeekatplayH3AcceleratorConfig`
+
+Configures fast local MiniMax H3 runs, safe SageAttention patching, Accelerator/Temporal Upscaler 4x V2 flags, and GPU VRAM presets (`24GB Fast`, `12-16GB Balanced`, `8GB Ultra-Low`).
+
+- **Optional `model` input:** Clones the model, attaches `transformer_options["geekatplay_h3_accelerator"]` and MiniMax H3 video/audio sigma shifts, and patches `optimized_attention_override` when `sageattention` is installed (falling back cleanly to stock PyTorch SDPA when absent).
+- **Outputs:** `model`, `width`, `height`, `length` (optionally snapped to H3's `17k + 5` frame grid), `steps`, `shift_video`, `shift_audio`, `config_json`, `summary`.
+
+### `GeekatplayLowVRAMOptimizer`
+
+Dedicated memory-guard passthrough node tuned for 8GB consumer GPUs (and 12–24GB stage boundaries).
+
+- **Controls:** `vram_profile` (`8GB Ultra-Low`, `12GB Balanced`, `16GB Comfort`, `24GB Workstation`), `block_swap_offload` (default `20` on 8GB), `tiled_video_vae`, `tiled_audio_vae`, `enforce_resolution_cap` (caps to `832x480` / `81` frames on 8GB), and `purge_stage` (`Unload Models + Full Purge`, `Cache Only`, `None`).
+- **Behavior:** Place between **Text Encoder -> Sampler -> Tiled VAE Decode** via the wildcard `passthrough` socket to unload cached models and clear CUDA/RAM between heavy stages.
+
+### `GeekatplayLocalDirectorBridge`
+
+Lightweight JSON scene-manifest loader designed for Local Director (MIT) batch shot rendering into MiniMax H3 or LTX-2.5.
+
+- **Inputs:** Inline `scene_manifest_json` or `manifest_file_path` (strictly confined to ComfyUI's `input`/`output`/`temp` directories), `shot_index`, `project_prefix`, `fps`, `fallback_width`, `fallback_height`, `snap_h3_grid`, and optional `reference_image_override`.
+- **Outputs:** `combined_prompt`, `visual_prompt`, `dialogue`, `frames`, `seed`, `width`, `height`, `reference_image`, `clip_filename_prefix`, `total_shots`, `shot_manifest_json`.
+
+### `GeekatplayCatalogLauncher`
+
+Companion node for the Master Workflow Browser UI (`js/geekatplay_catalog.js`) and `PromptServer` routes (`/geekatplay/video_catalog`, `/geekatplay/video_catalog/workflow/{id}`, `/geekatplay/video_catalog/preview/{filename}`).
+
+- Reads `catalog/catalog.json` and `catalog/previews/` so users can browse and load any of the 27 suite workflows directly onto the canvas from the top menu bar (**🎬 Geekatplay Templates**), canvas right-click menu, or the inline button on this node.
+
 ## Timeline And Guide Nodes
 
 ### `GAPDirector`

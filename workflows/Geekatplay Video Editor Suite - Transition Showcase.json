@@ -1,8 +1,8 @@
 {
   "id": "0649ae11-2e13-4b31-b8f1-b0be21dfec1f",
   "revision": 0,
-  "last_node_id": 6,
-  "last_link_id": 8,
+  "last_node_id": 8,
+  "last_link_id": 11,
   "nodes": [
     {
       "id": 1,
@@ -25,7 +25,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio · Transitions\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n## You only need three steps\n1. **Upload two clips**, first on the left and second on the right.\n2. **Choose the transition** and its length.\n3. **Run.** The result is saved.\n\n## Optional\n- Add a title, a freeze or a speed ramp.\n\n**No models needed.** Put your files in `ComfyUI/input` or upload them in the loader. Finished videos go to `output/Geekatplay/VideoEditorSuite`.\n"
+        "# Geekatplay Studio \u00b7 Transitions\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com) \u00b7 [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n## You only need three steps\n1. **Upload two clips**, first on the left and second on the right.\n2. **Choose the transition** and its length.\n3. **Run.** The result is saved.\n\n## Optional\n- Add a title, a freeze or a speed ramp.\n\n**No models needed.** Put your files in `ComfyUI/input` or upload them in the loader. Finished videos go to `output/Geekatplay/VideoEditorSuite`.\n"
       ],
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -98,7 +98,7 @@
       ],
       "color": "#1A4552",
       "bgcolor": "#235B6B",
-      "title": "First Clip · Upload & Trim"
+      "title": "First Clip \u00b7 Upload & Trim"
     },
     {
       "id": 3,
@@ -168,7 +168,7 @@
       ],
       "color": "#1A4552",
       "bgcolor": "#235B6B",
-      "title": "Second Clip · Upload & Trim"
+      "title": "Second Clip \u00b7 Upload & Trim"
     },
     {
       "id": 4,
@@ -281,14 +281,16 @@
           "name": "images",
           "type": "IMAGE",
           "links": [
-            7
+            7,
+            9
           ]
         },
         {
           "name": "audio",
           "type": "AUDIO",
           "links": [
-            8
+            8,
+            10
           ]
         },
         {
@@ -391,6 +393,96 @@
       "color": "#154234",
       "bgcolor": "#1E5E4A",
       "title": "Save the Video (Format & Quality)"
+    },
+    {
+      "id": 7,
+      "type": "CreateVideo",
+      "pos": [
+        3580,
+        90
+      ],
+      "size": [
+        340,
+        140
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": 10
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        24.0
+      ],
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Join Picture & Sound"
+    },
+    {
+      "id": 8,
+      "type": "SaveVideo",
+      "pos": [
+        3580,
+        270
+      ],
+      "size": [
+        460,
+        420
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 11
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "Geekatplay/VideoEditorSuite/Transition_Showcase",
+        "auto",
+        "auto"
+      ],
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Finished Video \u00b7 Preview & Save"
     }
   ],
   "links": [
@@ -457,12 +549,36 @@
       6,
       1,
       "AUDIO"
+    ],
+    [
+      9,
+      5,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      5,
+      1,
+      7,
+      1,
+      "AUDIO"
+    ],
+    [
+      11,
+      7,
+      0,
+      8,
+      0,
+      "VIDEO"
     ]
   ],
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE · Your Two Clips",
+      "title": "1. START HERE \u00b7 Your Two Clips",
       "bounding": [
         0,
         0,
@@ -501,11 +617,11 @@
     },
     {
       "id": 4,
-      "title": "4. RESULT · Save the Video",
+      "title": "4. RESULT \u00b7 Save the Video",
       "bounding": [
         2820,
         0,
-        760,
+        1250,
         1404
       ],
       "color": "#184D3D",

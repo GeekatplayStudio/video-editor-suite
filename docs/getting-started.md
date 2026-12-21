@@ -1,6 +1,18 @@
 # Getting Started
 
-## Install With `install.bat`
+## v2 Quick Start (`install_or_update.bat` + Master Workflow Browser)
+
+1. Place `ComfyUI-Geekatplay-VideoEditorSuite` inside `ComfyUI/custom_nodes`.
+2. Run **`install_or_update.bat`** to detect ComfyUI's Python (`python_embeded` or `.venv`), install lightweight deps (`requirements.txt`, `huggingface_hub`, `psutil`) **without modifying PyTorch or CUDA**, check `sageattention`, and audit your installed MiniMax H3 / LTX-2.5 models.
+   - `install_or_update.bat --download-h3` — Download missing MiniMax H3 (24GB + 8GB) weights.
+   - `install_or_update.bat --download-h3-8gb` — Download missing MiniMax H3 8GB Low-VRAM weights only.
+   - `install_or_update.bat --download-ltx25` — Download missing LTX-2.5 weights (gated Hugging Face repo `Lightricks/LTX-2.5`).
+   - `install_or_update.bat --check-only` — Audit environment and models without downloading.
+3. Restart ComfyUI and click **🎬 Geekatplay Templates** in the top menu bar (or open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`) to browse all **27 workflows** with thumbnails, VRAM badges, category filters, and one-click loading.
+
+> **MiniMax H3 License Note:** MiniMax H3 open weights are governed by the MiniMax H3 Community License (non-commercial local use vs. commercial and regional restrictions). Check official license terms before commercial use.
+
+## Legacy LTX 2.3 Install With `install.bat`
 
 1. Copy `ComfyUI-Geekatplay-VideoEditorSuite` into `ComfyUI/custom_nodes`.
 2. Close ComfyUI before the first install so files are not locked.
@@ -49,47 +61,53 @@ The bundled LTX workflows also expect the `VAELoaderKJ` / `Video VAELoader` node
 
 ## First Workflow To Open
 
-If you want the broadest LTX starting point on one canvas, load:
+To browse every workflow in the suite visually with VRAM tiers and descriptions, click **🎬 Geekatplay Templates** in the top menu bar or open:
 
-- `example_workflows/Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`
+- `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`
+
+For the new v2 MiniMax H3, 8GB Low-VRAM, and LTX-2.5 4K workflows, see **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)**.
+
+If you want the broadest LTX-2.5 Director starting point on one canvas, load:
+
+- `workflows/Geekatplay Video Editor Suite - LTX 2.5 Director Lab.json`
 
 If you want to start with a multi-clip edit, load:
 
-- `example_workflows/Geekatplay Video Editor Suite - Transition Showcase.json`
+- `workflows/Geekatplay Video Editor Suite - Transition Showcase.json`
 
 If you want to start with a layered picture-in-picture or overlay edit, load:
 
-- `example_workflows/Geekatplay Video Editor Suite - Overlay Showcase.json`
+- `workflows/Geekatplay Video Editor Suite - Overlay Showcase.json`
 
 If you want the longer transition -> clip edit -> text FX -> export pipeline, load:
 
-- `example_workflows/Geekatplay Video Editor Suite - Full Edit Chain.json`
+- `workflows/Geekatplay Video Editor Suite - Full Edit Chain.json`
 
 If you want to draft a mixed-mode manifest before building the generation graph, load:
 
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Planner.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline Planner.json`
 
 If you want that same mixed-mode planner surface to render the currently selected Director-compatible shot, load:
 
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Director Render.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline Director Render.json`
 
 If that render workflow finishes too fast and you want planner-only diagnostics for the Director lane, load:
 
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Director Debug.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline Director Debug.json`
 
 If you want a focused reusable guide-video lane for smart-timeline `v2v` shots, load:
 
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`
 
 If you want to start with a single-clip trim and export workflow, load:
 
-- `example_workflows/Geekatplay Video Editor Suite - Clip Editor Export.json`
+- `workflows/Geekatplay Video Editor Suite - Clip Editor Export.json`
 
 These four workflows are the fastest way to confirm that `GAPLoadVideoUI`, `GAPClipEditor`, `GAPLayerComposer`, `GAPTransitionComposer`, `GAPMotionTextFX`, and `GAPVideoExporter` are all wired correctly. They do not require checkpoints, VAEs, or text encoders.
 
 ## Timeline Video Editor
 
-Open `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json`, or add **Geekatplay Video Timeline Editor** to an empty canvas.
+Open `workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json`, or add **Geekatplay Video Timeline Editor** to an empty canvas.
 
 The timeline reads from top to bottom: shots with their first and last frames, time in seconds and frames, transitions, prompts with their reference images, and music. The play controls sit under it, then the preview and the details of the selected shot.
 
@@ -169,7 +187,7 @@ Generate again after an edit and only changed shots render. Music and edit effec
 ## LTX Workflow Quick Start
 
 1. Run `install.bat` first so the bundled LTX model pack lands in the correct folders.
-2. Open one of the LTX workflows from `example_workflows/`.
+2. Open one of the LTX workflows from `workflows/`.
 3. Read the **How It Works** note inside that workflow before queueing anything.
 4. Confirm that the loader nodes inside the workflow are pointed at the downloaded checkpoint, text encoders, VAEs, and upscalers.
 5. If you swap in your own files, keep them in the same ComfyUI model folder type so the workflow structure stays valid.

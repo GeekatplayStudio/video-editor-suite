@@ -1,8 +1,23 @@
 # Workflows
 
-## Included Example Files
+> **Complete 27-Workflow Reference Table:** See **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)** (auto-synced with `catalog/catalog.json` and the in-ComfyUI **🎬 Geekatplay Templates** browser).
 
-Every workflow has the same layout: numbered groups from left to right, with **START HERE** and a **How It Works** note first and the result last. Groups marked *nothing to set here* can be left alone. Named tags replace the long wires between groups.
+## Included Workflows (`workflows/`)
+
+Every workflow follows the same layout: numbered color-coded groups from left to right, with **1. START HERE** and a **How It Works** note (including exact model filenames & folders) first, and **Finished Video · Preview & Save** (`CreateVideo -> SaveVideo` + `GAPVideoExporter`, or `GAPTimelineResult`) last.
+
+### v2 Production Workflows (MiniMax H3, 8GB Low-VRAM & LTX-2.5)
+
+| Workflow (`workflows/…`) | Min VRAM | Highlights |
+| --- | --- | --- |
+| `00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json` | 0GB | Starter hub with Catalog Launcher button, VRAM matrix & Local Director bridge |
+| `01 - Geekatplay Video Editor Suite - MiniMax H3 T2V I2V Fast (24GB).json` | 24GB | Pruned `int8_convrot` + 8-step Turbo LoRA + SageAttention + native stereo audio |
+| `02 - Geekatplay Video Editor Suite - MiniMax H3 R2V Character Lock (24GB).json` | 24GB | Character/wardrobe/style/voice lock using `<Picture 1>`, `<Picture 2>`, `<Audio 1>` |
+| `03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json` | 8GB | 20-block swap, CPU NVFP4 CLIP, 480p / 81f guard, tiled VAE & sequential VRAM purges |
+| `04 - Geekatplay Video Editor Suite - MiniMax H3 Temporal Upscaler 4x V2.json` | 16–24GB | Two-pass H3 upscale with Pass-1 `VAEDecodeAudio` bypass preserving stereo audio |
+| `05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 4K.json` | 24GB+ | Stereo audio-driven LTX-2.5 + 2× latent spatial upscaler for 2.5K/4K VFX mastering |
+
+*All 9 legacy LTX 2.3 and Smart Timeline render workflows (`LTX 2.5 Director Lab`, `LTX 2.5 Director (Subgraphs)`, `LTX 2.5 I2V First-Last 2-Stage / 3-Stage / Custom Audio`, and Smart Timeline render lanes) have been upgraded to **LTX-2.5 22B Distilled** (`int8_convrot`) with `GAPIntAffine` replacing external math nodes.*
 
 ### Timeline Video Editor workflows
 
@@ -273,7 +288,7 @@ The bundled workflows are audio-ready, not a full phoneme lip-sync package:
 
 ## Existing Legacy-Compatible Workflows
 
-The package also keeps the copied LTX workflows from the original suite under `example_workflows/`. Those files were bulk-updated to GAP node IDs and remain useful for timeline-driven LTX generation.
+The package also keeps the copied LTX workflows from the original suite under `workflows/`. Those files were bulk-updated to GAP node IDs and remain useful for timeline-driven LTX generation.
 
 Each LTX workflow now includes in-canvas FAQ notes with the exact filenames and destination folders used by that workflow family:
 - `models/checkpoints/`

@@ -171,7 +171,7 @@
       ],
       "color": "#1A4552",
       "bgcolor": "#235B6B",
-      "title": "START HERE · Prompt Timeline"
+      "title": "START HERE \u00b7 Prompt Timeline"
     },
     {
       "id": 30,
@@ -207,7 +207,7 @@
       ],
       "color": "#154234",
       "bgcolor": "#1E5E4A",
-      "title": "Finished Video · Preview & Save"
+      "title": "Finished Video \u00b7 Preview & Save"
     },
     {
       "id": 96,
@@ -332,11 +332,11 @@
         "proxyWidgets": [
           [
             "77",
-            "ckpt_name"
+            "unet_name"
           ],
           [
             "84",
-            "clip_name1"
+            "clip_name"
           ],
           [
             "4",
@@ -569,7 +569,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio · LTX Director, Compact\n**[geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n*LTX render graph based on the LTX Director workflows by WhatDreamsCost.*\n\n## You only need three steps\n1. **Write your shots** on the prompt timeline. Add images there for image to video.\n2. **Check the models** once. Every loader must show a file you have.\n3. **Run.** The video is rendered, upscaled and saved with sound.\n\n## Which workflow for which job\n- **Here:** text to video and images placed on a timeline.\n- **First and last frame, keyframes:** *LTX I2V First Last Frame 2 Stage* or *3 Stage*.\n- **Your own audio:** *LTX I2V FFLF Custom Audio*. Exact mouth movement: *LipSync GAP Bridge* afterwards.\n- **Follow the motion of a clip:** *Smart Timeline V2V Lane*.\n\nThe loaders and passes are folded into blocks. Open a block to see inside.\n\n## Model Downloads & Folders\n`install.bat` in this package installs the Python packages, ffmpeg, `ComfyUI-KJNodes` and these files. By hand:\n- **LTX-2.3 checkpoint** (`models/checkpoints/`): [ltx-2.3-22b-dev-fp8.safetensors](https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors)\n- **Text encoder** (`models/text_encoders/`): [gemma_3_12B_it_fp4_mixed.safetensors](https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors)\n- **Text projection** (`models/text_encoders/`): [ltx-2.3_text_projection_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/text_encoders/ltx-2.3_text_projection_bf16.safetensors)\n- **Distilled LoRA** (`models/loras/`): [ltx-2.3-22b-distilled-lora-384.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors)\n- **Audio VAE** (`models/vae/`): [LTX23_audio_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors)\n- **Video VAE** (`models/vae/`): [LTX23_video_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors)\n- **Preview VAE** (`models/vae/`): [taeltx2_3.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors)\n- **x2 upscaler** (`models/latent_upscale_models/`): [ltx-2.3-spatial-upscaler-x2-1.1.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors)\n\nThe LoRA loader is set to `ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`. If you downloaded by hand, pick the LoRA above in its loader instead. Other LTX 2.3 files work too: choose them in the loaders. More LTX files: [awesome-ltx2](https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file).\n\n**Errors?** Check that every file is in the folder named above and selected in its loader. The x2 upscaler is the v1.1 hotfix.\n\n[Documentation](https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs)"
+        "# Geekatplay Studio \u00b7 LTX Director, Compact\n**[geekatplay.com](https://geekatplay.com) \u00b7 [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n*LTX render graph based on the LTX Director workflows by WhatDreamsCost.*\n\n## You only need three steps\n1. **Write your shots** on the prompt timeline. Add images there for image to video.\n2. **Check the models** once. Every loader must show a file you have.\n3. **Run.** The video is rendered, upscaled and saved with sound.\n\n## Which workflow for which job\n- **Here:** text to video and images placed on a timeline.\n- **First and last frame, keyframes:** *LTX I2V First Last Frame 2 Stage* or *3 Stage*.\n- **Your own audio:** *LTX I2V FFLF Custom Audio*. Exact mouth movement: *LipSync GAP Bridge* afterwards.\n- **Follow the motion of a clip:** *Smart Timeline V2V Lane*.\n\nThe loaders and passes are folded into blocks. Open a block to see inside.\n\n## Model Downloads & Folders (LTX-2.5)\nRun `install_or_update.bat --download-ltx25` (requires accepting the gated license on [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) and `huggingface-cli login`), or place files manually in `ComfyUI/models/`:\n- **Diffusion Model** (`models/diffusion_models/`): `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- **Text Encoder + Projection** (`models/text_encoders/`): `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- **Video VAE** (`models/vae/`): `ltx-2.5-video-vae-bf16.safetensors`\n- **Audio VAE** (`models/vae/`): `ltx-2.5-audio-vae-bf16.safetensors`\n- **2x Latent Upscaler** (`models/latent_upscale_models/`): `ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors`\n- **Optional Preview VAE** (`models/vae/`): `taeltx2_3.safetensors`\n\n*Note:* The legacy LTX-2.3 distilled LoRA node is bypassed (`mode=4`) because `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors` is already distilled. Keep CFG at `1.0`. Requires `ComfyUI-KJNodes`.\n\n[Documentation](https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs)\n"
       ],
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -772,7 +772,7 @@
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE · Write Your Shots",
+      "title": "1. START HERE \u00b7 Write Your Shots",
       "bounding": [
         0,
         0,
@@ -811,7 +811,7 @@
     },
     {
       "id": 4,
-      "title": "4. RESULT · Finished Video",
+      "title": "4. RESULT \u00b7 Finished Video",
       "bounding": [
         2500,
         0,
@@ -922,7 +922,7 @@
         "nodes": [
           {
             "id": 77,
-            "type": "CheckpointLoaderSimple",
+            "type": "UNETLoader",
             "pos": [
               1240,
               4020
@@ -937,11 +937,11 @@
             "inputs": [
               {
                 "label": "model",
-                "localized_name": "ckpt_name",
-                "name": "ckpt_name",
+                "localized_name": "unet_name",
+                "name": "unet_name",
                 "type": "COMBO",
                 "widget": {
-                  "name": "ckpt_name"
+                  "name": "unet_name"
                 },
                 "link": null
               }
@@ -954,27 +954,14 @@
                 "links": [
                   210
                 ]
-              },
-              {
-                "localized_name": "CLIP",
-                "name": "CLIP",
-                "type": "CLIP",
-                "links": null
-              },
-              {
-                "localized_name": "VAE",
-                "name": "VAE",
-                "type": "VAE",
-                "links": null
               }
             ],
             "properties": {
-              "cnr_id": "comfy-core",
-              "ver": "0.17.2",
-              "Node name for S&R": "CheckpointLoaderSimple"
+              "Node name for S&R": "UNETLoader"
             },
             "widgets_values": [
-              "ltx-2.3-22b-dev-fp8.safetensors"
+              "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+              "default"
             ],
             "color": "#222",
             "bgcolor": "#000"
@@ -992,7 +979,7 @@
             ],
             "flags": {},
             "order": 6,
-            "mode": 0,
+            "mode": 4,
             "inputs": [
               {
                 "localized_name": "model",
@@ -1032,10 +1019,11 @@
             },
             "widgets_values": [
               "ltx2\\ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors",
-              0.5
+              0.0
             ],
             "color": "#222",
-            "bgcolor": "#000"
+            "bgcolor": "#000",
+            "title": "Optional LoRA (Bypassed \u2014 LTX-2.5 Distilled Base)"
           },
           {
             "id": 79,
@@ -1176,7 +1164,7 @@
               "Node name for S&R": "VAELoaderKJ"
             },
             "widgets_values": [
-              "LTX23_audio_vae_bf16.safetensors",
+              "ltx-2.5-audio-vae-bf16.safetensors",
               "main_device",
               "bf16"
             ],
@@ -1226,7 +1214,7 @@
               "Node name for S&R": "VAELoaderKJ"
             },
             "widgets_values": [
-              "LTX23_video_vae_bf16.safetensors",
+              "ltx-2.5-video-vae-bf16.safetensors",
               "main_device",
               "bf16"
             ],
@@ -1235,7 +1223,7 @@
           },
           {
             "id": 84,
-            "type": "DualCLIPLoader",
+            "type": "CLIPLoader",
             "pos": [
               1530,
               4290
@@ -1250,11 +1238,11 @@
             "inputs": [
               {
                 "label": "text_encoder",
-                "localized_name": "clip_name1",
-                "name": "clip_name1",
+                "localized_name": "clip_name",
+                "name": "clip_name",
                 "type": "COMBO",
                 "widget": {
-                  "name": "clip_name1"
+                  "name": "clip_name"
                 },
                 "link": null
               }
@@ -1270,13 +1258,10 @@
               }
             ],
             "properties": {
-              "cnr_id": "comfy-core",
-              "ver": "0.19.3",
-              "Node name for S&R": "DualCLIPLoader"
+              "Node name for S&R": "CLIPLoader"
             },
             "widgets_values": [
-              "gemma_3_12B_it_fp4_mixed.safetensors",
-              "ltx-2.3_text_projection_bf16.safetensors",
+              "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
               "ltxv",
               "default"
             ],
@@ -2894,7 +2879,7 @@
               "Node name for S&R": "LatentUpscaleModelLoader"
             },
             "widgets_values": [
-              "ltx-2.3-spatial-upscaler-x2-1.1.safetensors"
+              "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
             ],
             "color": "#222",
             "bgcolor": "#000"

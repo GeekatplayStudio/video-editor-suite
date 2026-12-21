@@ -1,15 +1,15 @@
 {
   "id": "a41dc75e-fc80-4307-897e-f3118e4fa21b",
   "revision": 0,
-  "last_node_id": 443,
-  "last_link_id": 1080,
+  "last_node_id": 449,
+  "last_link_id": 1095,
   "nodes": [
     {
       "id": 4,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        1830,
-        270
+        490,
+        2300
       ],
       "size": [
         270,
@@ -60,7 +60,7 @@
       "id": 5,
       "type": "SaveVideo",
       "pos": [
-        2660,
+        3190,
         90
       ],
       "size": [
@@ -97,21 +97,21 @@
       ],
       "color": "#154234",
       "bgcolor": "#1E5E4A",
-      "title": "Finished Video · Preview & Save"
+      "title": "Finished Video \u00b7 Preview & Save"
     },
     {
-      "id": 439,
+      "id": 444,
       "type": "MarkdownNote",
       "pos": [
-        60,
-        619
+        40,
+        1388
       ],
       "size": [
-        970,
-        619
+        1240,
+        542
       ],
       "flags": {},
-      "order": 3,
+      "order": 13,
       "mode": 0,
       "inputs": [],
       "outputs": [],
@@ -120,17 +120,607 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio · First & Last Frame, 2 Stage\n**[geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n*LTX render graph based on the LTX Director workflows by WhatDreamsCost.*\n\n## You only need three steps\n1. **Add your images:** one for image to video, two for first and last frame, more for keyframes.\n2. **Write the prompt and set the length** in the *Models & Length* block.\n3. **Run.**\n\n## Placing images\n- One image at full strength is ordinary image to video.\n- `insert_frame` **-1** puts the image on the last frame.\n- `insert_mode` switches between exact frames and exact seconds.\n\n## Optional\n- **Length and models** are inside the *Models & Length* block. Open it to change them.\n- **Third pass:** off means 1.5x, on means 2x. To skip it, bypass *Stage #3* inside the *Render in Passes* block.\n- **Use Optimized Decoding** in the *Decode* block decodes in tiles and needs less VRAM.\n\n## Model Downloads & Folders\n`install.bat` in this package installs the Python packages, ffmpeg, `ComfyUI-KJNodes` and these files. By hand:\n- **LTX-2.3 checkpoint** (`models/checkpoints/`): [ltx-2.3-22b-dev-fp8.safetensors](https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors)\n- **Text encoder** (`models/text_encoders/`): [gemma_3_12B_it_fp4_mixed.safetensors](https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors)\n- **Distilled LoRA** (`models/loras/`): [ltx-2.3-22b-distilled-lora-384.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors)\n- **Audio VAE** (`models/vae/`): [LTX23_audio_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors)\n- **Video VAE** (`models/vae/`): [LTX23_video_vae_bf16.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors)\n- **Preview VAE** (`models/vae/`): [taeltx2_3.safetensors](https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors)\n- **x2 upscaler** (`models/latent_upscale_models/`): [ltx-2.3-spatial-upscaler-x2-1.1.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors)\n- **x1.5 upscaler** (`models/latent_upscale_models/`): [ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors](https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors)\n\nThe LoRA loader is set to `ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`. If you downloaded by hand, pick the LoRA above in its loader instead. Other LTX 2.3 files work too: choose them in the loaders. More LTX files: [awesome-ltx2](https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file).\n\n**Errors?** Check that every file is in the folder named above and selected in its loader. The x2 upscaler is the v1.1 hotfix.\n\n[Documentation](https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs)"
+        "# Geekatplay Studio \u00b7 First & Last Frame Shots\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com) \u00b7 [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n*LTX render graph based on the LTX Director workflows by WhatDreamsCost.*\n\n## You only need three steps\n1. **Build the timeline:** *Add Text*, *Add Image*, *Add Video* or *Add First/Last*. Click a shot to edit its prompt, length and files. Music and speech are added there too.\n2. **Select a first/last shot.** Its prompt, length and both pictures are passed on for you.\n3. **Run.** For a mixed timeline, join the clip with the others in *Smart Timeline Planner*.\n\n## Optional\n- **Length and models** are inside the *Models & Length* block. Open it to change them.\n- **Third pass:** off means 1.5x, on means 2x. To skip it, bypass *Stage #3* inside the *Render in Passes* block.\n- **Use Optimized Decoding** in the *Decode* block decodes in tiles and needs less VRAM.\n\n## Model Downloads & Folders (LTX-2.5)\nRun `install_or_update.bat --download-ltx25` (requires accepting the gated license on [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) and `huggingface-cli login`), or place files manually in `ComfyUI/models/`:\n- **Diffusion Model** (`models/diffusion_models/`): `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- **Text Encoder + Projection** (`models/text_encoders/`): `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- **Video VAE** (`models/vae/`): `ltx-2.5-video-vae-bf16.safetensors`\n- **Audio VAE** (`models/vae/`): `ltx-2.5-audio-vae-bf16.safetensors`\n- **2x Latent Upscaler** (`models/latent_upscale_models/`): `ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors`\n- **Optional Preview VAE** (`models/vae/`): `taeltx2_3.safetensors`\n\n*Note:* The legacy LTX-2.3 distilled LoRA node is bypassed (`mode=4`) because `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors` is already distilled. Keep CFG at `1.0`. Requires `ComfyUI-KJNodes`.\n\n[Documentation](https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs)\n"
       ],
       "color": "#163742",
       "bgcolor": "#1F4C5B"
     },
     {
+      "id": 445,
+      "type": "GAPSmartTimelinePlanner",
+      "pos": [
+        40,
+        90
+      ],
+      "size": [
+        1240,
+        1218
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "timeline_json_input",
+          "type": "STRING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "timeline_plan",
+          "type": "STRING",
+          "links": [
+            1081
+          ]
+        },
+        {
+          "name": "director_timeline_data",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_prompts",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_lengths",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_strength",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelinePlanner"
+      },
+      "widgets_values": [
+        "{\n  \"defaults\": {\n    \"width\": 768,\n    \"height\": 512,\n    \"duration_seconds\": 2.0,\n    \"guide_strength\": 0.85\n  },\n  \"segments\": [\n    {\n      \"mode\": \"fflf\",\n      \"prompt\": \"sunrise over the canyon\",\n      \"first_frame\": \"canyon_start.png\",\n      \"last_frame\": \"canyon_end.png\",\n      \"duration_seconds\": 2.0\n    }\n  ]\n}",
+        24,
+        768,
+        512,
+        2,
+        false
+      ],
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
+      "title": "START HERE \u00b7 Build Your Timeline"
+    },
+    {
+      "id": 446,
+      "type": "GAPSmartTimelineRouter",
+      "pos": [
+        1440,
+        90
+      ],
+      "size": [
+        420,
+        248
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "timeline_plan_input",
+          "type": "STRING",
+          "link": 1081
+        }
+      ],
+      "outputs": [
+        {
+          "name": "timeline_plan",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "director_shots",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_video_shots",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "first_last_frame_shots",
+          "type": "STRING",
+          "links": [
+            1082
+          ]
+        },
+        {
+          "name": "render_queue",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "director_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "guide_video_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "first_last_frame_count",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineRouter"
+      },
+      "widgets_values": [
+        "{}"
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Sort Shots by Type"
+    },
+    {
+      "id": 447,
+      "type": "GAPSmartTimelineContractSelector",
+      "pos": [
+        1440,
+        418
+      ],
+      "size": [
+        420,
+        520
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contracts_json_input",
+          "type": "STRING",
+          "link": 1082
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": [
+            1083
+          ]
+        },
+        {
+          "name": "timeline_data",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_prompts",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_lengths",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_strength",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "workflow_handoff",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "recommended_workflows",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "mode",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "entrypoint",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "matched_index",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "assembly_slot",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "found",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineContractSelector"
+      },
+      "widgets_values": [
+        "[]",
+        "array index",
+        1,
+        0
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Pick the First & Last Shot"
+    },
+    {
+      "id": 448,
+      "type": "GAPSmartTimelineHandoffBridge",
+      "pos": [
+        1990,
+        90
+      ],
+      "size": [
+        420,
+        676
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "contract_json_input",
+          "type": "STRING",
+          "link": 1083
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contract_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "workflow_handoff",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "links": [
+            1084
+          ]
+        },
+        {
+          "name": "negative_prompt",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "guide_video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "first_frame_path",
+          "type": "STRING",
+          "links": [
+            1086
+          ]
+        },
+        {
+          "name": "last_frame_path",
+          "type": "STRING",
+          "links": [
+            1087
+          ]
+        },
+        {
+          "name": "use_case",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "recommended_workflows",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "target_duration_frames",
+          "type": "INT",
+          "links": [
+            1088
+          ]
+        },
+        {
+          "name": "target_duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "custom_width",
+          "type": "INT",
+          "links": [
+            1089
+          ]
+        },
+        {
+          "name": "custom_height",
+          "type": "INT",
+          "links": [
+            1090
+          ]
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "segment_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "mode",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "entrypoint",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "handoff_ready",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "speech_audio_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "speech_trim_start_seconds",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "speech_gain",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "lipsync_audio_ready",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "target_duration_seconds_int",
+          "type": "INT",
+          "links": [
+            1085
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineHandoffBridge"
+      },
+      "widgets_values": [
+        "{}",
+        "",
+        ""
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Shot Values for the Render"
+    },
+    {
+      "id": 449,
+      "type": "GAPSmartTimelineFirstLastGuidePrep",
+      "pos": [
+        1990,
+        846
+      ],
+      "size": [
+        420,
+        322
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "first_frame_path_input",
+          "type": "STRING",
+          "link": 1086
+        },
+        {
+          "name": "last_frame_path_input",
+          "type": "STRING",
+          "link": 1087
+        },
+        {
+          "name": "target_duration_frames_input",
+          "type": "INT",
+          "link": 1088
+        },
+        {
+          "name": "custom_width_input",
+          "type": "INT",
+          "link": 1089
+        },
+        {
+          "name": "custom_height_input",
+          "type": "INT",
+          "link": 1090
+        }
+      ],
+      "outputs": [
+        {
+          "name": "multi_input",
+          "type": "IMAGE",
+          "links": [
+            1046,
+            1047,
+            1048
+          ]
+        },
+        {
+          "name": "num_images",
+          "type": "INT",
+          "links": [
+            1091
+          ]
+        },
+        {
+          "name": "insert_frame_1",
+          "type": "INT",
+          "links": [
+            1092
+          ]
+        },
+        {
+          "name": "insert_frame_2",
+          "type": "INT",
+          "links": [
+            1094
+          ]
+        },
+        {
+          "name": "strength_1",
+          "type": "FLOAT",
+          "links": [
+            1093
+          ]
+        },
+        {
+          "name": "strength_2",
+          "type": "FLOAT",
+          "links": [
+            1095
+          ]
+        },
+        {
+          "name": "summary",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geekatplay-video-editor-suite",
+        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
+        "Node name for S&R": "GAPSmartTimelineFirstLastGuidePrep"
+      },
+      "widgets_values": [
+        "",
+        "",
+        24,
+        0,
+        0,
+        1.0,
+        1.0
+      ],
+      "color": "#1A3E57",
+      "bgcolor": "#235375",
+      "title": "Load First & Last Frame"
+    },
+    {
       "id": 1,
       "type": "34d63160-e149-4935-ab1f-892ffe617fec",
       "pos": [
-        2230,
-        492
+        1290,
+        2120
       ],
       "size": [
         270,
@@ -196,7 +786,7 @@
       "id": 10,
       "type": "958b2c7a-1f75-4a30-84a8-892bddb9e426",
       "pos": [
-        1190,
+        2570,
         90
       ],
       "size": [
@@ -214,7 +804,7 @@
           "widget": {
             "name": "value"
           },
-          "link": null
+          "link": 1084
         },
         {
           "label": "length (seconds)",
@@ -223,7 +813,7 @@
           "widget": {
             "name": "value_1"
           },
-          "link": null
+          "link": 1085
         }
       ],
       "outputs": [
@@ -323,56 +913,11 @@
       "title": "Models & Length (Open to Choose)"
     },
     {
-      "id": 381,
-      "type": "GAPMultiImageLoader",
-      "pos": [
-        60,
-        90
-      ],
-      "size": [
-        420,
-        449
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "multi_output",
-          "type": "IMAGE",
-          "links": [
-            1046,
-            1047,
-            1048
-          ]
-        }
-      ],
-      "properties": {
-        "cnr_id": "comfyui-geekatplay-video-editor-suite",
-        "ver": "3b65410c1ce684663a3dfa6fb073588c35275d83",
-        "Node name for S&R": "GAPMultiImageLoader"
-      },
-      "widgets_values": [
-        "",
-        0,
-        0,
-        "lanczos",
-        "keep proportion",
-        0,
-        18,
-        ""
-      ],
-      "color": "#1A4552",
-      "bgcolor": "#235B6B",
-      "title": "Your Images · First, Last or Keyframes"
-    },
-    {
       "id": 7,
       "type": "2979f3eb-1c4c-45ff-8387-f1f4addb72f4",
       "pos": [
-        1830,
-        90
+        490,
+        2120
       ],
       "size": [
         270,
@@ -439,11 +984,11 @@
       "id": 376,
       "type": "GAPSequencer",
       "pos": [
-        610,
-        90
+        60,
+        2120
       ],
       "size": [
-        420,
+        300,
         374
       ],
       "flags": {},
@@ -474,6 +1019,31 @@
           "name": "multi_input",
           "type": "IMAGE",
           "link": 1047
+        },
+        {
+          "name": "num_images",
+          "type": "INT",
+          "link": 1091
+        },
+        {
+          "name": "insert_frame_1",
+          "type": "INT",
+          "link": 1092
+        },
+        {
+          "name": "strength_1",
+          "type": "FLOAT",
+          "link": 1093
+        },
+        {
+          "name": "insert_frame_2",
+          "type": "INT",
+          "link": 1094
+        },
+        {
+          "name": "strength_2",
+          "type": "FLOAT",
+          "link": 1095
         }
       ],
       "outputs": [
@@ -914,16 +1484,16 @@
         0,
         1
       ],
-      "color": "#1A4552",
-      "bgcolor": "#235B6B",
+      "color": "#1D3554",
+      "bgcolor": "#294B75",
       "title": "Where Each Image Lands"
     },
     {
       "id": 11,
       "type": "360d64f7-96cd-42a6-9b13-6eb0387e17d9",
       "pos": [
-        2230,
-        90
+        890,
+        2120
       ],
       "size": [
         270,
@@ -1172,8 +1742,88 @@
       "LATENT_UPSCALE_MODEL"
     ],
     [
+      1081,
+      445,
+      0,
+      446,
+      0,
+      "STRING"
+    ],
+    [
+      1082,
+      446,
+      3,
+      447,
+      0,
+      "STRING"
+    ],
+    [
+      1083,
+      447,
+      0,
+      448,
+      0,
+      "STRING"
+    ],
+    [
+      1084,
+      448,
+      2,
+      10,
+      0,
+      "STRING"
+    ],
+    [
+      1085,
+      448,
+      24,
+      10,
+      1,
+      "INT"
+    ],
+    [
+      1086,
+      448,
+      5,
+      449,
+      0,
+      "STRING"
+    ],
+    [
+      1087,
+      448,
+      6,
+      449,
+      1,
+      "STRING"
+    ],
+    [
+      1088,
+      448,
+      9,
+      449,
+      2,
+      "INT"
+    ],
+    [
+      1089,
+      448,
+      12,
+      449,
+      3,
+      "INT"
+    ],
+    [
+      1090,
+      448,
+      13,
+      449,
+      4,
+      "INT"
+    ],
+    [
       1046,
-      381,
+      449,
       0,
       11,
       8,
@@ -1181,7 +1831,7 @@
     ],
     [
       1047,
-      381,
+      449,
       0,
       376,
       4,
@@ -1189,22 +1839,62 @@
     ],
     [
       1048,
-      381,
+      449,
       0,
       7,
       0,
       "IMAGE"
+    ],
+    [
+      1091,
+      449,
+      1,
+      376,
+      5,
+      "INT"
+    ],
+    [
+      1092,
+      449,
+      2,
+      376,
+      6,
+      "INT"
+    ],
+    [
+      1093,
+      449,
+      4,
+      376,
+      7,
+      "FLOAT"
+    ],
+    [
+      1094,
+      449,
+      3,
+      376,
+      8,
+      "INT"
+    ],
+    [
+      1095,
+      449,
+      5,
+      376,
+      9,
+      "FLOAT"
     ]
   ],
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE · Your Images",
+      "title": "1. START HERE \u00b7 Build Your Timeline",
       "bounding": [
         0,
         0,
-        1090,
-        1278
+        1320,
+        1970
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -1212,40 +1902,53 @@
     },
     {
       "id": 2,
-      "title": "2. PROMPT, LENGTH & MODELS",
+      "title": "2. PICK THE SHOT (automatic)",
       "bounding": [
-        1150,
+        1380,
+        0,
+        1090,
+        1970
+      ],
+      "color": "#1F4A66",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. MODELS (set once)",
+      "bounding": [
+        2530,
         0,
         560,
-        1278
+        1970
       ],
       "color": "#3F335E",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 3,
-      "title": "3. RENDER ENGINE (nothing to set here)",
+      "id": 4,
+      "title": "5. RESULT \u00b7 Finished Video",
       "bounding": [
-        1770,
+        3150,
         0,
-        790,
-        1278
+        760,
+        1970
       ],
-      "color": "#233E63",
+      "color": "#184D3D",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 4,
-      "title": "4. RESULT · Finished Video",
+      "id": 5,
+      "title": "4. RENDER ENGINE (nothing to set here)",
       "bounding": [
-        2620,
         0,
-        760,
-        1278
+        2030,
+        1620,
+        504
       ],
-      "color": "#184D3D",
+      "color": "#233E63",
       "font_size": 24,
       "flags": {}
     }
@@ -5478,7 +6181,7 @@
               "Node name for S&R": "LatentUpscaleModelLoader"
             },
             "widgets_values": [
-              "ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors"
+              "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
             ],
             "color": "#222",
             "bgcolor": "#000"
@@ -5989,7 +6692,7 @@
               "Node name for S&R": "VAELoaderKJ"
             },
             "widgets_values": [
-              "LTX23_audio_vae_bf16.safetensors",
+              "ltx-2.5-audio-vae-bf16.safetensors",
               "main_device",
               "bf16"
             ],
@@ -6028,7 +6731,7 @@
               "Node name for S&R": "VAELoaderKJ"
             },
             "widgets_values": [
-              "LTX23_video_vae_bf16.safetensors",
+              "ltx-2.5-video-vae-bf16.safetensors",
               "main_device",
               "bf16"
             ],
@@ -6037,7 +6740,7 @@
           },
           {
             "id": 413,
-            "type": "LTXAVTextEncoderLoader",
+            "type": "CLIPLoader",
             "pos": [
               2560,
               5940
@@ -6061,13 +6764,11 @@
               }
             ],
             "properties": {
-              "cnr_id": "comfy-core",
-              "ver": "0.14.1",
-              "Node name for S&R": "LTXAVTextEncoderLoader"
+              "Node name for S&R": "CLIPLoader"
             },
             "widgets_values": [
-              "gemma_3_12B_it_fp4_mixed.safetensors",
-              "ltx-2.3-22b-dev-fp8.safetensors",
+              "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+              "ltxv",
               "default"
             ],
             "color": "#222",
@@ -6271,7 +6972,7 @@
               "Node name for S&R": "LatentUpscaleModelLoader"
             },
             "widgets_values": [
-              "ltx-2.3-spatial-upscaler-x2-1.1.safetensors"
+              "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
             ],
             "color": "#222",
             "bgcolor": "#000"
@@ -6480,7 +7181,7 @@
           },
           {
             "id": 426,
-            "type": "CheckpointLoaderSimple",
+            "type": "UNETLoader",
             "pos": [
               2560,
               5330
@@ -6501,27 +7202,14 @@
                 "links": [
                   1073
                 ]
-              },
-              {
-                "localized_name": "CLIP",
-                "name": "CLIP",
-                "type": "CLIP",
-                "links": null
-              },
-              {
-                "localized_name": "VAE",
-                "name": "VAE",
-                "type": "VAE",
-                "links": null
               }
             ],
             "properties": {
-              "cnr_id": "comfy-core",
-              "ver": "0.17.2",
-              "Node name for S&R": "CheckpointLoaderSimple"
+              "Node name for S&R": "UNETLoader"
             },
             "widgets_values": [
-              "ltx-2.3-22b-dev-fp8.safetensors"
+              "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+              "default"
             ],
             "color": "#222",
             "bgcolor": "#000"
@@ -6539,7 +7227,7 @@
             ],
             "flags": {},
             "order": 9,
-            "mode": 0,
+            "mode": 4,
             "inputs": [
               {
                 "localized_name": "model",
@@ -6579,10 +7267,11 @@
             },
             "widgets_values": [
               "ltx2\\ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors",
-              0.5
+              0.0
             ],
             "color": "#222",
-            "bgcolor": "#000"
+            "bgcolor": "#000",
+            "title": "Optional LoRA (Bypassed \u2014 LTX-2.5 Distilled Base)"
           },
           {
             "id": 441,
@@ -6603,7 +7292,7 @@
             "title": "FAQ",
             "properties": {},
             "widgets_values": [
-              "# FAQ\n\n**How do I set the length of the video?**\n\nSet the duration and model choices in the Model Loader Subgraph ->\n\nWorkflow docs: <https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs>\n\n**What should I install first?**\n\nRun `install.bat` from this package once. It installs the Python deps, ffmpeg setup, `ComfyUI-KJNodes`, and the bundled LTX model set used by these example workflows.\n\n**Where do I download these models??**\n\nShared LTX links: <https://github.com/wildminder/awesome-ltx2?tab=readme-ov-file>\n\nPut these files here before queuing:\n- `ComfyUI/models/checkpoints/ltx-2.3-22b-dev-fp8.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3-fp8/blob/main/ltx-2.3-22b-dev-fp8.safetensors>\n- `ComfyUI/models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n  <https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors>\n- `ComfyUI/models/vae/LTX23_audio_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_audio_vae_bf16.safetensors>\n- `ComfyUI/models/vae/LTX23_video_vae_bf16.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/LTX23_video_vae_bf16.safetensors>\n- `ComfyUI/models/vae/taeltx2_3.safetensors`\n  <https://huggingface.co/Kijai/LTX2.3_comfy/blob/main/vae/taeltx2_3.safetensors>\n- `ComfyUI/models/latent_upscale_models/ltx-2.3-spatial-upscaler-x2-1.1.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors>\n- `ComfyUI/models/latent_upscale_models/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors>\n\nThe LoRA node in this workflow currently points at:\n- `ComfyUI/models/loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`\n\nIf you do not have that exact file, switch the loader to:\n- `ComfyUI/models/loras/ltx-2.3-22b-distilled-lora-384.safetensors`\n  <https://huggingface.co/Lightricks/LTX-2.3/blob/main/ltx-2.3-22b-distilled-lora-384.safetensors>\n\n**I keep getting errors when running this workflow!**\n\nRun `install.bat` first, then double check that every file above is in the matching folder. The x2 upscaler here is the v1.1 hotfix. If you only have older upscalers, change the LatentUpscaleModelLoader selections inside the Model Loader Subgraph.\n\n**I want to use my own models!**\n\nChange the loaders inside the Model Loader Subgraph -> and keep the destination folders the same."
+              "# Model Files (LTX-2.5)\nRun `install_or_update.bat --download-ltx25` (gated repo [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5)), or place manually in `ComfyUI/models/`:\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/ltx-2.5-video-vae-bf16.safetensors`\n- `vae/ltx-2.5-audio-vae-bf16.safetensors`\n- `latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors`\n- `vae/taeltx2_3.safetensors` *(optional preview TAE)*\n\nThe legacy LTX-2.3 distilled LoRA node is bypassed because LTX-2.5 is already distilled."
             ],
             "color": "#163742",
             "bgcolor": "#1F4C5B"
@@ -6816,7 +7505,7 @@
         "nodes": [
           {
             "id": 137,
-            "type": "easy mathInt",
+            "type": "GAPIntAffine",
             "pos": [
               -244.96788124271472,
               4296.913950056486
@@ -6833,10 +7522,8 @@
                 "localized_name": "a",
                 "name": "a",
                 "type": "INT",
-                "widget": {
-                  "name": "a"
-                },
-                "link": 360
+                "link": 360,
+                "shape": 7
               }
             ],
             "outputs": [
@@ -6850,19 +7537,17 @@
               }
             ],
             "properties": {
-              "cnr_id": "comfyui-easy-use",
-              "ver": "1.3.4",
-              "Node name for S&R": "easy mathInt"
+              "cnr_id": "comfyui-geekatplay-video-editor-suite",
+              "Node name for S&R": "GAPIntAffine"
             },
             "widgets_values": [
-              0,
               24,
-              "multiply"
+              0
             ]
           },
           {
             "id": 138,
-            "type": "easy mathInt",
+            "type": "GAPIntAffine",
             "pos": [
               -14.206714340203394,
               4288.737373276474
@@ -6879,10 +7564,8 @@
                 "localized_name": "a",
                 "name": "a",
                 "type": "INT",
-                "widget": {
-                  "name": "a"
-                },
-                "link": 358
+                "link": 358,
+                "shape": 7
               }
             ],
             "outputs": [
@@ -6896,14 +7579,12 @@
               }
             ],
             "properties": {
-              "cnr_id": "comfyui-easy-use",
-              "ver": "1.3.4",
-              "Node name for S&R": "easy mathInt"
+              "cnr_id": "comfyui-geekatplay-video-editor-suite",
+              "Node name for S&R": "GAPIntAffine"
             },
             "widgets_values": [
-              0,
               1,
-              "add"
+              1
             ]
           },
           {
@@ -7916,34 +8597,61 @@
         "hidden": true,
         "label": "video_vae"
       },
-      "799": {
-        "hidden": true,
-        "label": "guided_positive"
-      },
-      "800": {
-        "hidden": true,
-        "label": "guided_negative"
-      },
-      "802": {
-        "hidden": true,
-        "label": "guided_latent"
-      },
-      "803": {
-        "hidden": true,
-        "label": "latent"
-      },
       "1037": {
         "hidden": true,
         "label": "x2_upscaler"
       },
+      "1081": {
+        "hidden": true,
+        "label": "timeline_plan"
+      },
+      "1084": {
+        "hidden": true,
+        "label": "prompt"
+      },
+      "1085": {
+        "hidden": true,
+        "label": "target_duration_seconds_int"
+      },
       "1046": {
         "hidden": true,
-        "label": "images"
+        "label": "multi_input"
+      },
+      "1047": {
+        "hidden": true,
+        "label": "multi_input"
       },
       "1048": {
         "hidden": true,
-        "label": "images"
+        "label": "multi_input"
+      },
+      "1091": {
+        "hidden": true,
+        "label": "num_images"
+      },
+      "1092": {
+        "hidden": true,
+        "label": "insert_frame_1"
+      },
+      "1093": {
+        "hidden": true,
+        "label": "strength_1"
+      },
+      "1094": {
+        "hidden": true,
+        "label": "insert_frame_2"
+      },
+      "1095": {
+        "hidden": true,
+        "label": "strength_2"
       }
+    },
+    "geekatplay_brand": {
+      "studio": "Geekatplay Studio",
+      "author": "Vladimir Chopine",
+      "website": "https://geekatplay.com",
+      "youtube": "https://www.youtube.com/@geekatplay",
+      "package": "ComfyUI-Geekatplay-VideoEditorSuite"
     },
     "workflowRendererVersion": "LG",
     "VHS_latentpreview": false,

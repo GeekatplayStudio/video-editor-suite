@@ -33,6 +33,8 @@ from .smart_timeline_assembler import GAPSmartTimelineAssembler
 from .int_math import GAPIntAffine
 from .timeline import routes
 from .timeline.nodes import GAPTimelineFrame, GAPTimelineGenerate, GAPTimelineResult, GAPTimelineSaveShot, GAPVideoTimelineEditor
+from .v2_nodes import V2_NODE_CLASS_MAPPINGS, V2_NODE_DISPLAY_NAME_MAPPINGS
+from . import catalog_routes
 from comfy_api.latest import ComfyExtension, io
 from typing_extensions import override
 
@@ -80,6 +82,7 @@ NODE_CLASS_MAPPINGS = {
     "GAPTimelineResult": GAPTimelineResult,
     "GAPTimelineFrame": GAPTimelineFrame,
     "GAPTimelineSaveShot": GAPTimelineSaveShot,
+    **V2_NODE_CLASS_MAPPINGS,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -115,6 +118,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "GAPTimelineResult": "Geekatplay Timeline Result",
     "GAPTimelineFrame": "Geekatplay Timeline Frame",
     "GAPTimelineSaveShot": "Geekatplay Timeline Save Shot",
+    **V2_NODE_DISPLAY_NAME_MAPPINGS,
 }
 
 WEB_DIRECTORY = "./js"

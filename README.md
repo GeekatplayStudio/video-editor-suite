@@ -4,6 +4,8 @@ Geekatplay Video Editor Suite is a dedicated ComfyUI package for clip loading, t
 
 ## Highlights
 
+- **v2 Master Workflow Browser:** Click **🎬 Geekatplay Templates** in ComfyUI's top menu bar (or open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`) to browse all 27 workflows with preview cards, VRAM badges (`0GB` / `8GB` / `12GB` / `16GB` / `24GB`), category filter pills, and one-click canvas loading.
+- **v2 MiniMax H3, 8GB Low-VRAM & LTX-2.5 Suite:** Dedicated nodes (`GeekatplayH3AcceleratorConfig`, `GeekatplayLowVRAMOptimizer`, `GeekatplayLocalDirectorBridge`, `GeekatplayCatalogLauncher` under `Geekatplay/VideoSuite`) plus 6 production workflows unified inside `workflows/` and a synced [Workflow Catalog](WORKFLOW_CATALOG.md).
 - Dedicated `GAP*` node IDs for side-by-side installation with the source node pack.
 - Safer branded upload and preview routes for the interactive video loader.
 - Practical video-editing nodes for trimming, retiming, looping, ping-pong playback, layered video compositing, transitions, text overlays, freeze holds, speed ramps, audio ducking, muxed export, and LTX timeline safety checks.
@@ -69,6 +71,19 @@ Start with `Geekatplay Video Editor Suite - Timeline Video Editor - Unified Loca
 
 ## One-Click Install
 
+### v2 MiniMax H3 / LTX-2.5 Updater (`install_or_update.bat`)
+
+1. Double-click `install_or_update.bat` to detect ComfyUI's Python (`python_embeded` or `.venv`), install lightweight dependencies (`huggingface_hub`, `psutil`, `requirements.txt`) **without modifying PyTorch/CUDA**, check `sageattention`, and audit installed models in `ComfyUI/models/`.
+2. Optional flags:
+   - `install_or_update.bat --download-h3` — Download missing MiniMax H3 (24GB + 8GB) weights.
+   - `install_or_update.bat --download-h3-8gb` — Download missing MiniMax H3 8GB Low-VRAM weights only.
+   - `install_or_update.bat --download-ltx25` — Download missing LTX-2.5 weights (requires Hugging Face gated access).
+   - `install_or_update.bat --check-only` — Audit environment and models without downloading.
+
+> **MiniMax H3 License Notice:** MiniMax H3 open weights are governed by the **MiniMax H3 Community License** (non-commercial local use vs. commercial and regional restrictions). Review official MiniMax H3 license terms before commercial deployment.
+
+### Legacy LTX 2.3 Bundle Installer (`install.bat`)
+
 1. Place `ComfyUI-Geekatplay-VideoEditorSuite` inside `ComfyUI/custom_nodes`.
 2. Double-click `install.bat` from the package folder.
 3. Wait for dependency installation, ffmpeg setup, and model downloads to finish.
@@ -94,6 +109,13 @@ Start with `Geekatplay Video Editor Suite - Timeline Video Editor - Unified Loca
   Useful when running from an existing terminal.
 
 ## Node Groups
+
+### VideoSuite v2 Nodes (`Geekatplay/VideoSuite`)
+
+- `GeekatplayH3AcceleratorConfig`: configures local MiniMax H3 runs (`pruned_int8_convrot` / FastH3 / Ref2VA), optional SageAttention patching (`auto` / `off` / `sage2_fallback` with safe PyTorch SDPA fallback), step-forecasting / token-caching flags, Temporal Upscaler 4x V2 mode, and `24GB Fast` / `12-16GB Balanced` / `8GB Ultra-Low` presets.
+- `GeekatplayLowVRAMOptimizer`: dedicated 8GB VRAM memory-guard passthrough with configurable block-swap offloading (20 blocks on 8GB), safe resolution/frame cap enforcement (832×480 / 81 frames on 8GB), tiled video/audio VAE sizing, and sequential CUDA/RAM cache + model-unload stage purges.
+- `GeekatplayLocalDirectorBridge`: reads a Local Director (MIT) scene manifest JSON (`prompt`, `dialogue`, `duration`, `seed`, `reference_image`) and outputs stitch-ready shot parameters and filename prefixes.
+- `GeekatplayCatalogLauncher`: companion node to the Master Workflow Browser UI (`js/geekatplay_catalog.js`) and `/geekatplay/video_catalog` routes serving `catalog/catalog.json` and `catalog/previews/`.
 
 ### Timeline And Guide Tools
 
@@ -136,41 +158,56 @@ Start with `Geekatplay Video Editor Suite - Timeline Video Editor - Unified Loca
 - `GAPMotionTextFX`: text overlays, freeze inserts, and speed ramps.
 - `GAPVideoExporter`: container, codec, preset, bitrate, and audio mux controls.
 
-## Example Workflows
+## Workflows (`workflows/`)
 
-- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json`
+All **27 workflows** live in one unified `workflows/` folder (compatible with both ComfyUI's built-in **Browse Templates** menu and the **🎬 Geekatplay Templates** top-bar browser). Every video workflow includes native ComfyUI `CreateVideo -> SaveVideo` (`Finished Video · Preview & Save`) or `GAPTimelineResult` preview playback alongside `GAPVideoExporter`.
+
+See the complete scannable table with VRAM tiers, required models, and tips in **[WORKFLOW_CATALOG.md](WORKFLOW_CATALOG.md)**.
+
+### New v2 Production Workflows (MiniMax H3, 8GB Low-VRAM & LTX-2.5)
+
+- `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json` — Starter hub with the interactive Catalog Launcher node, VRAM/model matrix, and Local Director bridge.
+- `workflows/01 - Geekatplay Video Editor Suite - MiniMax H3 T2V I2V Fast (24GB).json` — Fast RTX 3090 MiniMax H3 `pruned_int8_convrot` + 8-step Turbo LoRA + SageAttention + native stereo audio.
+- `workflows/02 - Geekatplay Video Editor Suite - MiniMax H3 R2V Character Lock (24GB).json` — Reference-to-Video locking identity, wardrobe, scene style, and voice (`<Picture 1>`, `<Picture 2>`, `<Audio 1>`).
+- `workflows/03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json` — 8GB VRAM pipeline with 20-block swap, CPU-offloaded NVFP4 text encoder, 480p / 81-frame guard, tiled VAE, and sequential stage purges.
+- `workflows/04 - Geekatplay Video Editor Suite - MiniMax H3 Temporal Upscaler 4x V2.json` — Two-pass H3 upscale with Pass-1 `VAEDecodeAudio` bypass so first-pass stereo audio stays untouched.
+- `workflows/05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 4K.json` — Audio-driven LTX-2.5 22B distilled generation + 2× latent spatial upscaler for 2.5K/4K VFX mastering.
+
+### Timeline Video Editor, Editorial, Smart Timeline & LTX-2.5 Workflows
+
+- `workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json`
   The complete journey in one editor, text-only so it runs without extra media.
-- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Local Model Templates.json`
+- `workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Local Model Templates.json`
   One small project per supported model, each with a shot for every mode and the exact files it needs.
-- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Music Timing.json`
+- `workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Music Timing.json`
   Waveform, audible scrubbing, beat markers and a cut to fix by snapping.
-- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Reference and First-Last Shots.json`
+- `workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Reference and First-Last Shots.json`
   Text, first-frame, first-and-last-frame and reference shots with `@imageN` mentions and a generated bridge.
-- `example_workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Resume and Reassemble.json`
+- `workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Resume and Reassemble.json`
   Regenerate one changed shot, reuse the others and load the film into a graph.
-- `example_workflows/Geekatplay Video Editor Suite - Overlay Showcase.json`
+- `workflows/Geekatplay Video Editor Suite - Overlay Showcase.json`
   A base clip feeds `GAPLayerComposer`, then `GAPMotionTextFX`, then `GAPVideoExporter` for picture-in-picture and overlay-style edits.
-- `example_workflows/Geekatplay Video Editor Suite - Transition Showcase.json`
+- `workflows/Geekatplay Video Editor Suite - Transition Showcase.json`
   Two loaded clips feed `GAPTransitionComposer`, then `GAPMotionTextFX`, then `GAPVideoExporter`.
-- `example_workflows/Geekatplay Video Editor Suite - Clip Editor Export.json`
+- `workflows/Geekatplay Video Editor Suite - Clip Editor Export.json`
   A single loaded clip feeds `GAPClipEditor` and then `GAPVideoExporter` for trim, retime, loop, and fade workflows.
-- `example_workflows/Geekatplay Video Editor Suite - Full Edit Chain.json`
+- `workflows/Geekatplay Video Editor Suite - Full Edit Chain.json`
   Two source clips feed `GAPTransitionComposer`, then `GAPClipEditor`, with optional uploaded music through `GAPLoadAudioUI` plus `GAPAudioBedMixer`, then `GAPMotionTextFX`, then `GAPVideoExporter` for a longer editorial stack.
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Planner.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline Planner.json`
   A mixed-mode visual planning canvas that lets you add text, image, video, and first/last-frame segments on one planner timeline, then drills into routed shots with `GAPSmartTimelineContractSelector`, converts Director-compatible shots with `GAPSmartTimelineDirectorBridge`, converts non-Director shots with `GAPSmartTimelineHandoffBridge`, prepares guide clips with `GAPSmartTimelineGuideVideoPrep`, points the guide-video lane at `GAPSmartTimelineGuideVideoSequencer`, prepares first/last-frame guide batches with `GAPSmartTimelineFirstLastGuidePrep`, routes lane-specific contracts through `GAPSmartTimelineRouter`, checks slot readiness with `GAPSmartTimelineSupervisor`, and then feeds the normalized plan into `GAPSmartTimelineAssembler` for stitching pre-rendered segment clips. Queueing the planner alone is expected to finish quickly and write a summary text file; it is not a full render workflow by itself.
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Director Render.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline Director Render.json`
   A slimmer render-capable companion to the planner workflow that sends routed Director-compatible contracts through `GAPSmartTimelineDirectorBridge`, `GAPSmartTimelineDirectorRender`, and `SaveVideo`. The wrapper keeps the standalone `GAPDirector` editor widgets hidden while preserving multi-segment text prompts for Director-compatible timeline segments.
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Director Debug.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline Director Debug.json`
   A small diagnostic workflow that skips the heavy render branch and only writes the planner, router, selector, bridge, and supervisor state to text or JSON files so you can see exactly why a selected shot does or does not qualify for `GAPDirector`.
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json`
   A focused guide-video LTX lane that replaces the manual multi-image guide setup with `GAPSmartTimelineGuideVideoPrep` plus `GAPSmartTimelineGuideVideoSequencer`, while keeping the stable two-stage LTX render path for reusable v2v shots.
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json`
   A focused first/last-frame Smart Timeline lane that routes one `fflf` contract through `GAPSmartTimelineHandoffBridge`, `GAPSmartTimelineFirstLastGuidePrep`, and the bundled LTX first/last-frame render path.
-- `example_workflows/Geekatplay Video Editor Suite - Smart Timeline Unified Render.json`
+- `workflows/Geekatplay Video Editor Suite - Smart Timeline Unified Render.json`
   A single Smart Timeline canvas that keeps the working Director render path, adds an in-canvas `Render a First & Last Shot` toggle, and routes either the Director output or the first/last-frame lane into one shared `SaveVideo` preview branch.
-- `example_workflows/Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`
-  A compatibility-safe Director hub built from the fully expanded `LTX Director Example Workflow (Fixed)` canvas, with an in-canvas note that points you to the companion first/last-frame, custom-audio, and lip-sync workflows.
-- `example_workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`
+- `workflows/Geekatplay Video Editor Suite - LTX 2.5 Director Lab.json`
+  A compatibility-safe LTX-2.5 Director hub with an in-canvas note pointing to the companion first/last-frame, custom-audio, and lip-sync workflows. All 9 legacy LTX 2.3 and Smart Timeline render workflows are now upgraded to **LTX-2.5 22B Distilled** (`diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors` + Gemma-4 12B + LTX-2.5 video/audio VAEs + 2× latent upscaler) with zero external math-pack dependencies (`GAPIntAffine`).
+- `workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`
   An optional post-generation bridge workflow for exact mouth-sync work when `GeekatplayStudio/ComfyUI-LipSync-GAP` is installed.
 
 Bundled workflow refresh note: these JSON files were refreshed to the current local node snapshots. If ComfyUI still shows missing linked audio inputs or older Smart Timeline sockets after updating, close the old canvas copy and reload the workflow from disk so the new node surfaces are picked up.
@@ -260,6 +297,7 @@ The current fork already exposes most of the practical LTX 2.3 workflow surface:
 
 ## Documentation
 
+- [Master Workflow Catalog (All 27 Workflows)](WORKFLOW_CATALOG.md)
 - [Getting Started](docs/getting-started.md)
 - [Node Reference](docs/node-reference.md)
 - [Workflows](docs/workflows.md)

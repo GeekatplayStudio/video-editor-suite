@@ -1,0 +1,916 @@
+"""
+v2_nodes.py — Geekatplay Video Editor Suite v2 Nodes (MiniMax H3, 8GB Low-VRAM, Local Director, Catalog)
+Geekatplay Studio - Vladimir Chopine | https://www.geekatplay.com
+
+Nodes (Category: Geekatplay/VideoSuite):
+- GeekatplayH3AcceleratorConfig
+- GeekatplayLowVRAMOptimizer
+- GeekatplayLocalDirectorBridge
+- GeekatplayCatalogLauncher
+
+Security & Privacy:
+- Zero credentials, tokens, or hardcoded API keys.
+- All file paths are strictly confined to ComfyUI's input/output/temp or suite directories.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import gc
+import json
+import logging
+import os
+import re
+from typing import Any
+
+import numpy as np
+from PIL import Image
+import torch
+
+from .media_utils import resolve_media_path
+
+try:
+    import folder_paths
+except Exception:  # pragma: no cover - allows standalone unit tests without ComfyUI runtime
+    folder_paths = None
+
+
+LOGGER = logging.getLogger("Geekatplay.VideoSuite")
+SUITE_ROOT = os.path.dirname(os.path.abspath(__file__))
+WORKFLOWS_DIR = os.path.join(SUITE_ROOT, "workflows")
+CATALOG_DIR = os.path.join(SUITE_ROOT, "catalog")
+PREVIEWS_DIR = os.path.join(CATALOG_DIR, "previews")
+CATALOG_PATH = os.path.join(CATALOG_DIR, "catalog.json")
+CATEGORY_V2 = "Geekatplay/VideoSuite"
+
+
+class AnyType(str):
+    """Wildcard ComfyUI socket that connects cleanly to any upstream/downstream type."""
+
+    def __ne__(self, other: object) -> bool:
+        return False
+
+
+ANY = AnyType("*")
+
+
+def align_h3_frames(frame_count: int) -> int:
+    """Snap a frame count up to MiniMax H3's 17k + 5 temporal grid (min 5)."""
+    n = max(5, int(frame_count))
+    while n % 17 != 5:
+        n += 1
+    return n
+
+
+def round_multiple(value: int, multiple: int = 32) -> int:
+    """Round a dimension to the nearest positive multiple."""
+    return max(multiple, int(round(int(value) / float(multiple))) * multiple)
+
+
+def memory_stats_line() -> str:
+    """Return a concise human-readable RAM / VRAM usage line."""
+    parts = []
+    try:
+        import psutil
+
+        ram = psutil.virtual_memory()
+        parts.append(f"RAM {ram.used / 2**30:.1f}/{ram.total / 2**30:.1f} GB")
+    except Exception:
+        pass
+    try:
+        if torch.cuda.is_available():
+            free, total = torch.cuda.mem_get_info()
+            parts.append(f"VRAM {(total - free) / 2**30:.1f}/{total / 2**30:.1f} GB")
+    except Exception:
+        pass
+    return " | ".join(parts) or "memory stats unavailable"
+
+
+def purge_vram_and_ram(unload_models: bool = False) -> str:
+    """Run Python GC + ComfyUI/PyTorch CUDA cache cleanup (adapted from GeekatplayVRAMClean)."""
+    before = memory_stats_line()
+    try:
+        import comfy.model_management as mm
+
+        if unload_models:
+            mm.unload_all_models()
+        gc.collect()
+        mm.soft_empty_cache()
+    except Exception as exc:
+        LOGGER.debug("[Geekatplay VideoSuite] model_management cleanup skipped/warn: %s", exc)
+        gc.collect()
+
+    if torch.cuda.is_available():
+        with contextlib.suppress(Exception):
+            torch.cuda.empty_cache()
+        with contextlib.suppress(Exception):
+            torch.cuda.ipc_collect()
+
+    after = memory_stats_line()
+    mode_label = "unload+purge" if unload_models else "cache-only"
+    report = f"Memory Purge ({mode_label}) | before: {before} -> after: {after}"
+    LOGGER.info("[Geekatplay VideoSuite] %s", report)
+    return report
+
+
+def _resolve_sage_attention_fn(mode: str):
+    """Return (callable_or_None, status_message) for SageAttention without crashing if absent."""
+    if mode == "off":
+        return None, "off (stock ComfyUI attention)"
+
+    try:
+        import sageattention  # type: ignore
+    except Exception:
+        return None, f"{mode} requested, but sageattention package is not installed -> using stock PyTorch SDPA fallback"
+
+    candidates = []
+    if mode == "sage2_fallback":
+        candidates = [
+            ("sageattn_qk_int8_pv_fp16_triton", getattr(sageattention, "sageattn_qk_int8_pv_fp16_triton", None)),
+            ("sageattn_qk_int8_pv_fp16_cuda", getattr(sageattention, "sageattn_qk_int8_pv_fp16_cuda", None)),
+            ("sageattn", getattr(sageattention, "sageattn", None)),
+        ]
+    else:  # auto
+        candidates = [
+            ("sageattn", getattr(sageattention, "sageattn", None)),
+            ("sageattn_qk_int8_pv_fp16_cuda", getattr(sageattention, "sageattn_qk_int8_pv_fp16_cuda", None)),
+            ("sageattn_qk_int8_pv_fp16_triton", getattr(sageattention, "sageattn_qk_int8_pv_fp16_triton", None)),
+        ]
+
+    for fn_name, fn in candidates:
+        if callable(fn):
+            return fn, f"active ({fn_name})"
+
+    return None, "sageattention imported without callable kernel -> using stock SDPA fallback"
+
+
+def _make_sage_attention_override(sage_fn):
+    """Wrap sageattention safely for ComfyUI's `optimized_attention_override` hook."""
+
+    def _override(orig_func, q, k, v, heads, mask=None, attn_precision=None, skip_reshape=False, skip_output_reshape=False, **kwargs):
+        # Fall back cleanly when a mask is present or tensors are not on CUDA / half-precision.
+        if mask is not None or not q.is_cuda or q.dtype not in (torch.float16, torch.bfloat16):
+            return orig_func(
+                q, k, v, heads,
+                mask=mask,
+                attn_precision=attn_precision,
+                skip_reshape=skip_reshape,
+                skip_output_reshape=skip_output_reshape,
+                **kwargs,
+            )
+        try:
+            if skip_reshape:
+                # [B, H, N, D]
+                out = sage_fn(q, k, v, tensor_layout="HND", is_causal=False)
+                if skip_output_reshape:
+                    return out
+                b, h, n, d = out.shape
+                return out.transpose(1, 2).reshape(b, n, h * d)
+            b, n, dim = q.shape
+            head_dim = dim // heads
+            qh = q.view(b, n, heads, head_dim)
+            kh = k.view(b, k.shape[1], heads, head_dim)
+            vh = v.view(b, v.shape[1], heads, head_dim)
+            out = sage_fn(qh, kh, vh, tensor_layout="NHD", is_causal=False)
+            if skip_output_reshape:
+                return out.transpose(1, 2)
+            return out.reshape(b, n, dim)
+        except Exception:
+            return orig_func(
+                q, k, v, heads,
+                mask=mask,
+                attn_precision=attn_precision,
+                skip_reshape=skip_reshape,
+                skip_output_reshape=skip_output_reshape,
+                **kwargs,
+            )
+
+    return _override
+
+
+def _is_within_root(root: str, candidate: str) -> bool:
+    root_abs = os.path.abspath(root)
+    cand_abs = os.path.abspath(candidate)
+    try:
+        return os.path.commonpath([root_abs, cand_abs]) == root_abs
+    except ValueError:
+        return False
+
+
+def load_catalog_data() -> dict[str, Any]:
+    """Read workflows/catalog.json safely and return a normalized dictionary."""
+    if not os.path.isfile(CATALOG_PATH):
+        return {"suite": "ComfyUI-Geekatplay-VideoEditorSuite", "version": "2.0.0", "workflows": []}
+    with open(CATALOG_PATH, "r", encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, dict):
+        return {"suite": "ComfyUI-Geekatplay-VideoEditorSuite", "version": "2.0.0", "workflows": []}
+    workflows = data.get("workflows")
+    if not isinstance(workflows, list):
+        data["workflows"] = []
+    return data
+
+
+def resolve_catalog_workflow_path(entry: dict[str, Any]) -> str | None:
+    """Resolve a catalog entry's workflow path safely inside SUITE_ROOT."""
+    rel_path = str(entry.get("path") or "").strip()
+    filename = str(entry.get("filename") or "").strip()
+    candidates = []
+    if rel_path:
+        candidates.append(os.path.join(SUITE_ROOT, rel_path))
+    if filename:
+        candidates.append(os.path.join(WORKFLOWS_DIR, filename))
+    for path in candidates:
+        if _is_within_root(SUITE_ROOT, path) and os.path.isfile(path) and path.lower().endswith(".json"):
+            return os.path.abspath(path)
+    return None
+
+
+def resolve_catalog_preview_path(filename: str) -> str | None:
+    """Resolve a preview image strictly inside workflows/previews/."""
+    clean = os.path.basename(str(filename or "").strip())
+    if not clean or clean in {".", ".."}:
+        return None
+    if os.path.splitext(clean)[1].lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+        return None
+    candidate = os.path.join(PREVIEWS_DIR, clean)
+    if _is_within_root(PREVIEWS_DIR, candidate) and os.path.isfile(candidate):
+        return os.path.abspath(candidate)
+    return None
+
+
+def _installed_model_names() -> set[str]:
+    if folder_paths is None:
+        return set()
+    installed: set[str] = set()
+    for folder in ("diffusion_models", "checkpoints", "text_encoders", "vae", "loras", "latent_upscale_models", "upscale_models"):
+        try:
+            for item in folder_paths.get_filename_list(folder):
+                installed.add(os.path.basename(item.replace("\\", "/")).lower())
+        except Exception:
+            continue
+    return installed
+
+
+def _preferred_h3_checkpoint(preference: str) -> str:
+    preferred_map = {
+        "pruned_int8_convrot": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "fasth3_8step_v2_pruned_int8_convrot": "fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
+        "ref2va_pruned_int8_convrot": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    }
+    if preference in preferred_map:
+        return preferred_map[preference]
+    installed = _installed_model_names()
+    for candidate in (
+        "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
+        "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    ):
+        if candidate.lower() in installed:
+            return candidate
+    return "minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+
+
+# =============================================================================
+# 1. GeekatplayH3AcceleratorConfig
+# =============================================================================
+
+H3_VRAM_PRESETS = {
+    "24GB Fast": {"width": 1344, "height": 768, "length": 124, "block_swap": 0, "tiled_vae": False},
+    "12-16GB Balanced": {"width": 1024, "height": 576, "length": 124, "block_swap": 12, "tiled_vae": True},
+    "8GB Ultra-Low": {"width": 832, "height": 480, "length": 81, "block_swap": 20, "tiled_vae": True},
+}
+
+H3_ACCELERATOR_MODES = {
+    "h3_accelerator_turbo_8step": {"steps": 8, "shift_video": 12.0, "shift_audio": 3.0},
+    "h3_accelerator_turbo_4step": {"steps": 4, "shift_video": 12.0, "shift_audio": 3.0},
+    "temporal_upscaler_4x_v2": {"steps": 6, "shift_video": 7.0, "shift_audio": 3.0},
+    "standard_20step": {"steps": 20, "shift_video": 12.0, "shift_audio": 3.0},
+}
+
+H3_DURATION_MAP = {
+    "Preset Default": None,
+    "8GB Safe (~3.4s / 81f)": 81,
+    "5s (~124f)": 124,
+    "8s (~192f)": 192,
+    "10s (~243f)": 243,
+    "15s (~362f)": 362,
+}
+
+
+class GeekatplayH3AcceleratorConfig:
+    """Configure fast local MiniMax H3 runs, SageAttention patching, Accelerator flags, and VRAM presets."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "vram_preset": (list(H3_VRAM_PRESETS.keys()), {"default": "24GB Fast"}),
+                "checkpoint_preference": (
+                    [
+                        "pruned_int8_convrot",
+                        "fasth3_8step_v2_pruned_int8_convrot",
+                        "ref2va_pruned_int8_convrot",
+                        "auto_best_installed",
+                    ],
+                    {"default": "pruned_int8_convrot"},
+                ),
+                "sage_attention": (["auto", "off", "sage2_fallback"], {"default": "auto"}),
+                "accelerator_mode": (list(H3_ACCELERATOR_MODES.keys()), {"default": "h3_accelerator_turbo_8step"}),
+                "step_forecasting": ("BOOLEAN", {"default": True}),
+                "token_caching": ("BOOLEAN", {"default": True}),
+                "aspect_ratio": (["16:9 Landscape", "9:16 Portrait", "1:1 Square"], {"default": "16:9 Landscape"}),
+                "duration_preset": (list(H3_DURATION_MAP.keys()), {"default": "Preset Default"}),
+                "snap_to_h3_grid": ("BOOLEAN", {"default": True}),
+            },
+            "optional": {
+                "model": ("MODEL",),
+            },
+        }
+
+    RETURN_TYPES = ("MODEL", "INT", "INT", "INT", "INT", "FLOAT", "FLOAT", "STRING", "STRING")
+    RETURN_NAMES = (
+        "model",
+        "width",
+        "height",
+        "length",
+        "steps",
+        "shift_video",
+        "shift_audio",
+        "config_json",
+        "summary",
+    )
+    FUNCTION = "configure"
+    CATEGORY = CATEGORY_V2
+    DESCRIPTION = (
+        "Configures MiniMax H3 pruned int8_convrot runs, optional SageAttention patching, "
+        "step-forecasting / token-caching accelerator metadata, Temporal Upscaler 4x V2 settings, "
+        "and 24GB / 12-16GB / 8GB VRAM presets."
+    )
+
+    def configure(
+        self,
+        vram_preset: str,
+        checkpoint_preference: str,
+        sage_attention: str,
+        accelerator_mode: str,
+        step_forecasting: bool,
+        token_caching: bool,
+        aspect_ratio: str,
+        duration_preset: str,
+        snap_to_h3_grid: bool,
+        model=None,
+    ):
+        preset = H3_VRAM_PRESETS.get(vram_preset, H3_VRAM_PRESETS["24GB Fast"])
+        accel = H3_ACCELERATOR_MODES.get(accelerator_mode, H3_ACCELERATOR_MODES["h3_accelerator_turbo_8step"])
+
+        base_w, base_h = preset["width"], preset["height"]
+        if aspect_ratio == "9:16 Portrait":
+            width, height = base_h, base_w
+        elif aspect_ratio == "1:1 Square":
+            side = round_multiple(int(round((base_w * base_h) ** 0.5)), 32)
+            width, height = side, side
+        else:
+            width, height = base_w, base_h
+
+        raw_length = H3_DURATION_MAP.get(duration_preset)
+        if raw_length is None:
+            raw_length = preset["length"]
+        length = align_h3_frames(raw_length) if snap_to_h3_grid else int(raw_length)
+
+        steps = int(accel["steps"])
+        shift_video = float(accel["shift_video"])
+        shift_audio = float(accel["shift_audio"])
+
+        sage_fn, sage_status = _resolve_sage_attention_fn(sage_attention)
+        recommended_checkpoint = _preferred_h3_checkpoint(checkpoint_preference)
+
+        config_payload = {
+            "vram_preset": vram_preset,
+            "checkpoint_preference": checkpoint_preference,
+            "recommended_checkpoint": recommended_checkpoint,
+            "sage_attention_requested": sage_attention,
+            "sage_attention_status": sage_status,
+            "accelerator_mode": accelerator_mode,
+            "step_forecasting": bool(step_forecasting),
+            "token_caching": bool(token_caching),
+            "width": width,
+            "height": height,
+            "length": length,
+            "steps": steps,
+            "shift_video": shift_video,
+            "shift_audio": shift_audio,
+            "recommended_block_swap": preset["block_swap"],
+            "recommended_tiled_vae": preset["tiled_vae"],
+        }
+
+        out_model = model
+        if model is not None:
+            out_model = model.clone()
+            to = out_model.model_options["transformer_options"] = out_model.model_options.get("transformer_options", {}).copy()
+            to["geekatplay_h3_accelerator"] = config_payload
+            to["minimax_h3_sigma_shift_video"] = shift_video
+            to["minimax_h3_sigma_shift_audio"] = shift_audio
+            if step_forecasting:
+                to["geekatplay_step_forecasting"] = True
+            if token_caching:
+                to["geekatplay_token_caching"] = True
+            if sage_fn is not None:
+                to["optimized_attention_override"] = _make_sage_attention_override(sage_fn)
+
+        summary = (
+            f"MiniMax H3 Accelerator Config [{vram_preset}]\n"
+            f"Checkpoint: {recommended_checkpoint} ({checkpoint_preference})\n"
+            f"Resolution: {width}x{height} | Frames: {length} @ 24fps | Steps: {steps}\n"
+            f"Mode: {accelerator_mode} | StepForecast={step_forecasting} | TokenCache={token_caching}\n"
+            f"SageAttention: {sage_status} | Shifts: video={shift_video}, audio={shift_audio}"
+        )
+        return (
+            out_model,
+            int(width),
+            int(height),
+            int(length),
+            int(steps),
+            float(shift_video),
+            float(shift_audio),
+            json.dumps(config_payload, indent=2),
+            summary,
+        )
+
+
+# =============================================================================
+# 2. GeekatplayLowVRAMOptimizer
+# =============================================================================
+
+LOW_VRAM_CAPS = {
+    "8GB Ultra-Low": {
+        "max_pixels": 832 * 480,
+        "max_width": 832,
+        "max_height": 480,
+        "max_frames": 81,
+        "default_block_swap": 20,
+        "vae_tile_size": 256,
+        "vae_temporal_size": 32,
+        "tiled_video": True,
+        "tiled_audio": True,
+    },
+    "12GB Balanced": {
+        "max_pixels": 1024 * 576,
+        "max_width": 1024,
+        "max_height": 576,
+        "max_frames": 124,
+        "default_block_swap": 12,
+        "vae_tile_size": 384,
+        "vae_temporal_size": 48,
+        "tiled_video": True,
+        "tiled_audio": True,
+    },
+    "16GB Comfort": {
+        "max_pixels": 1280 * 704,
+        "max_width": 1280,
+        "max_height": 704,
+        "max_frames": 192,
+        "default_block_swap": 6,
+        "vae_tile_size": 512,
+        "vae_temporal_size": 64,
+        "tiled_video": True,
+        "tiled_audio": False,
+    },
+    "24GB Workstation": {
+        "max_pixels": 1344 * 768,
+        "max_width": 1344,
+        "max_height": 768,
+        "max_frames": 362,
+        "default_block_swap": 0,
+        "vae_tile_size": 768,
+        "vae_temporal_size": 96,
+        "tiled_video": False,
+        "tiled_audio": False,
+    },
+}
+
+
+class GeekatplayLowVRAMOptimizer:
+    """Dedicated 8GB/12GB memory-guard node: block swap hints, resolution/frame caps, tiled VAE flags, and stage VRAM purge."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "vram_profile": (list(LOW_VRAM_CAPS.keys()), {"default": "8GB Ultra-Low"}),
+                "block_swap_offload": (
+                    "INT",
+                    {
+                        "default": 20,
+                        "min": 0,
+                        "max": 50,
+                        "step": 1,
+                        "tooltip": "Number of DiT blocks marked for CPU offload / low-VRAM streaming (20 recommended on 8GB cards).",
+                    },
+                ),
+                "tiled_video_vae": ("BOOLEAN", {"default": True}),
+                "tiled_audio_vae": ("BOOLEAN", {"default": True}),
+                "enforce_resolution_cap": ("BOOLEAN", {"default": True}),
+                "requested_width": ("INT", {"default": 832, "min": 64, "max": 4096, "step": 32}),
+                "requested_height": ("INT", {"default": 480, "min": 64, "max": 4096, "step": 32}),
+                "requested_frames": ("INT", {"default": 81, "min": 5, "max": 362, "step": 1}),
+                "purge_stage": (
+                    [
+                        "Unload Models + Full Purge (8GB Stage Boundary)",
+                        "Cache Only (Fast)",
+                        "None",
+                    ],
+                    {"default": "Unload Models + Full Purge (8GB Stage Boundary)"},
+                ),
+            },
+            "optional": {
+                "passthrough": (ANY, {"tooltip": "Any data passed through unchanged so VRAM purge executes at this stage boundary."}),
+                "model": ("MODEL", {"tooltip": "Optional MODEL to tag with block-swap offload and low-VRAM prefetch hints."}),
+            },
+        }
+
+    RETURN_TYPES = (ANY, "MODEL", "INT", "INT", "INT", "INT", "INT", "BOOLEAN", "BOOLEAN", "STRING")
+    RETURN_NAMES = (
+        "passthrough",
+        "model",
+        "safe_width",
+        "safe_height",
+        "safe_frames",
+        "vae_tile_size",
+        "vae_temporal_size",
+        "tiled_video_vae",
+        "tiled_audio_vae",
+        "memory_report",
+    )
+    OUTPUT_NODE = True
+    FUNCTION = "optimize"
+    CATEGORY = CATEGORY_V2
+    DESCRIPTION = (
+        "Memory-guard node tuned for 8GB VRAM GPUs: configures block-swap offloading, enforces safe "
+        "resolution/frame caps (e.g. 480p / 81 frames on 8GB), outputs tiled VAE settings, and runs "
+        "aggressive CUDA/RAM cache purges between Text Encoder -> Sampler -> VAE Decode stages."
+    )
+
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        if kwargs.get("purge_stage", "None") != "None":
+            return float("nan")
+        return ""
+
+    def optimize(
+        self,
+        vram_profile: str,
+        block_swap_offload: int,
+        tiled_video_vae: bool,
+        tiled_audio_vae: bool,
+        enforce_resolution_cap: bool,
+        requested_width: int,
+        requested_height: int,
+        requested_frames: int,
+        purge_stage: str,
+        passthrough=None,
+        model=None,
+    ):
+        cap = LOW_VRAM_CAPS.get(vram_profile, LOW_VRAM_CAPS["8GB Ultra-Low"])
+        safe_w = round_multiple(requested_width, 32)
+        safe_h = round_multiple(requested_height, 32)
+        safe_frames = max(5, int(requested_frames))
+        capped_notes = []
+
+        if enforce_resolution_cap:
+            if safe_w * safe_h > cap["max_pixels"]:
+                scale = (cap["max_pixels"] / float(safe_w * safe_h)) ** 0.5
+                new_w = round_multiple(int(safe_w * scale), 32)
+                new_h = round_multiple(int(safe_h * scale), 32)
+                capped_notes.append(f"res capped {safe_w}x{safe_h}->{new_w}x{new_h}")
+                safe_w, safe_h = new_w, new_h
+            if safe_frames > cap["max_frames"]:
+                capped_notes.append(f"frames capped {safe_frames}->{cap['max_frames']}")
+                safe_frames = int(cap["max_frames"])
+
+        effective_block_swap = max(0, int(block_swap_offload))
+        vae_tile_size = int(cap["vae_tile_size"])
+        vae_temporal_size = int(cap["vae_temporal_size"])
+
+        purge_report = "Memory Purge (disabled)"
+        if purge_stage == "Unload Models + Full Purge (8GB Stage Boundary)":
+            purge_report = purge_vram_and_ram(unload_models=True)
+        elif purge_stage == "Cache Only (Fast)":
+            purge_report = purge_vram_and_ram(unload_models=False)
+
+        out_model = model
+        if model is not None:
+            out_model = model.clone()
+            to = out_model.model_options["transformer_options"] = out_model.model_options.get("transformer_options", {}).copy()
+            to["geekatplay_low_vram"] = {
+                "profile": vram_profile,
+                "block_swap_offload": effective_block_swap,
+                "tiled_video_vae": bool(tiled_video_vae),
+                "tiled_audio_vae": bool(tiled_audio_vae),
+                "safe_width": safe_w,
+                "safe_height": safe_h,
+                "safe_frames": safe_frames,
+            }
+            if effective_block_swap > 0:
+                # Signal ComfyUI's prefetch / low-VRAM heuristics to stream weights aggressively
+                to["block_swap_offload"] = effective_block_swap
+                to["lowvram_prefetch"] = True
+
+        cap_summary = ", ".join(capped_notes) if capped_notes else "within profile limits"
+        report = (
+            f"Low-VRAM Optimizer [{vram_profile}] | BlockSwap={effective_block_swap} | "
+            f"Safe={safe_w}x{safe_h}x{safe_frames}f ({cap_summary}) | "
+            f"TiledVAE(video={tiled_video_vae}, tile={vae_tile_size}, temp={vae_temporal_size}, audio={tiled_audio_vae})\n"
+            f"{purge_report}"
+        )
+        return {
+            "ui": {"text": [report]},
+            "result": (
+                passthrough,
+                out_model,
+                int(safe_w),
+                int(safe_h),
+                int(safe_frames),
+                int(vae_tile_size),
+                int(vae_temporal_size),
+                bool(tiled_video_vae),
+                bool(tiled_audio_vae),
+                report,
+            ),
+        }
+
+
+# =============================================================================
+# 3. GeekatplayLocalDirectorBridge
+# =============================================================================
+
+DEFAULT_LOCAL_DIRECTOR_MANIFEST = json.dumps(
+    {
+        "project": "Demo_LocalDirector_Short",
+        "fps": 24,
+        "width": 1344,
+        "height": 768,
+        "shots": [
+            {
+                "id": "shot_001",
+                "title": "Opening Establishing",
+                "prompt": "Wide cinematic dolly shot across a misty pine valley at sunrise, golden volumetric light, crisp natural ambience.",
+                "dialogue": "Every frame begins with light and rhythm.",
+                "duration": 5.0,
+                "seed": 1001,
+                "reference_image": "",
+            },
+            {
+                "id": "shot_002",
+                "title": "Close-Up Reaction",
+                "prompt": "Medium close-up of a filmmaker adjusting a cinema lens in warm studio tungsten light, shallow depth of field, subtle camera breath.",
+                "dialogue": "Roll camera. Let's capture this in one clean local pass.",
+                "duration": 5.0,
+                "seed": 1002,
+                "reference_image": "",
+            },
+        ],
+    },
+    indent=2,
+)
+
+
+def _slugify(value: str, fallback: str = "shot") -> str:
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(value or "").strip()).strip("_")
+    return slug[:48] or fallback
+
+
+def _load_image_tensor_safe(image_ref: str, width: int, height: int) -> torch.Tensor:
+    """Load an image inside ComfyUI's input/output/temp directory, or return a neutral black placeholder."""
+    resolved = resolve_media_path(image_ref) if image_ref else None
+    if resolved and os.path.isfile(resolved):
+        with Image.open(resolved) as img:
+            rgb = img.convert("RGB")
+            arr = np.asarray(rgb, dtype=np.float32) / 255.0
+            return torch.from_numpy(arr).unsqueeze(0)
+    return torch.zeros((1, max(64, int(height)), max(64, int(width)), 3), dtype=torch.float32)
+
+
+class GeekatplayLocalDirectorBridge:
+    """JSON scene-list loader & batch naming helper for Local Director (MIT) -> MiniMax H3 / LTX-2.5 pipelines."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "scene_manifest_json": ("STRING", {"multiline": True, "default": DEFAULT_LOCAL_DIRECTOR_MANIFEST}),
+                "manifest_file_path": (
+                    "STRING",
+                    {
+                        "default": "",
+                        "tooltip": "Optional JSON manifest path inside ComfyUI input/output/temp. Overrides inline JSON when provided.",
+                    },
+                ),
+                "shot_index": ("INT", {"default": 0, "min": 0, "max": 999, "step": 1}),
+                "project_prefix": ("STRING", {"default": "Geekatplay/LocalDirector"}),
+                "fps": ("INT", {"default": 24, "min": 1, "max": 120, "step": 1}),
+                "fallback_width": ("INT", {"default": 1344, "min": 64, "max": 4096, "step": 32}),
+                "fallback_height": ("INT", {"default": 768, "min": 64, "max": 4096, "step": 32}),
+                "snap_h3_grid": ("BOOLEAN", {"default": True}),
+            },
+            "optional": {
+                "reference_image_override": ("IMAGE",),
+            },
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "INT", "INT", "INT", "INT", "IMAGE", "STRING", "INT", "STRING")
+    RETURN_NAMES = (
+        "combined_prompt",
+        "visual_prompt",
+        "dialogue",
+        "frames",
+        "seed",
+        "width",
+        "height",
+        "reference_image",
+        "clip_filename_prefix",
+        "total_shots",
+        "shot_manifest_json",
+    )
+    FUNCTION = "load_shot"
+    CATEGORY = CATEGORY_V2
+    DESCRIPTION = (
+        "Reads a Local Director (MIT) scene manifest JSON (prompt, dialogue, duration, seed, reference_image), "
+        "pipes one shot cleanly into MiniMax H3 or LTX-2.5, and emits stitch-ready clip filename prefixes."
+    )
+
+    def load_shot(
+        self,
+        scene_manifest_json: str,
+        manifest_file_path: str,
+        shot_index: int,
+        project_prefix: str,
+        fps: int,
+        fallback_width: int,
+        fallback_height: int,
+        snap_h3_grid: bool,
+        reference_image_override=None,
+    ):
+        raw_text = scene_manifest_json
+        if str(manifest_file_path or "").strip():
+            resolved = resolve_media_path(manifest_file_path)
+            if resolved is None:
+                raise ValueError(
+                    "GeekatplayLocalDirectorBridge: manifest_file_path must point to an existing file inside "
+                    "ComfyUI's input, output, or temp directory."
+                )
+            with open(resolved, "r", encoding="utf-8") as handle:
+                raw_text = handle.read()
+
+        try:
+            parsed = json.loads(raw_text)
+        except Exception as exc:
+            raise ValueError(f"GeekatplayLocalDirectorBridge: invalid JSON manifest - {exc}") from exc
+
+        if isinstance(parsed, list):
+            project_name = "LocalDirector"
+            shots = parsed
+            root_fps = fps
+            root_w, root_h = fallback_width, fallback_height
+        elif isinstance(parsed, dict):
+            project_name = str(parsed.get("project") or parsed.get("name") or "LocalDirector")
+            shots = parsed.get("shots") or parsed.get("scenes") or parsed.get("segments") or []
+            root_fps = int(parsed.get("fps") or fps)
+            root_w = int(parsed.get("width") or fallback_width)
+            root_h = int(parsed.get("height") or fallback_height)
+        else:
+            raise ValueError("GeekatplayLocalDirectorBridge expects a JSON object with a 'shots'/'scenes' array or a list.")
+
+        if not isinstance(shots, list) or not shots:
+            raise ValueError("GeekatplayLocalDirectorBridge: manifest contains no shots.")
+
+        total_shots = len(shots)
+        clamped_idx = max(0, min(int(shot_index), total_shots - 1))
+        shot = shots[clamped_idx]
+        if not isinstance(shot, dict):
+            raise ValueError(f"GeekatplayLocalDirectorBridge: shot #{clamped_idx} must be a JSON object.")
+
+        visual_prompt = str(shot.get("prompt") or shot.get("visual_prompt") or "").strip()
+        dialogue = str(shot.get("dialogue") or shot.get("speech") or "").strip()
+        combined_prompt = visual_prompt
+        if dialogue:
+            quoted = dialogue if (dialogue.startswith('"') and dialogue.endswith('"')) else f'"{dialogue}"'
+            combined_prompt = f"{visual_prompt} Spoken dialogue: {quoted}".strip()
+
+        if "frames" in shot and shot["frames"]:
+            raw_frames = int(shot["frames"])
+        else:
+            duration_sec = float(shot.get("duration") or shot.get("duration_seconds") or 5.0)
+            raw_frames = max(5, int(round(duration_sec * max(1, root_fps))))
+        frames = align_h3_frames(raw_frames) if snap_h3_grid else raw_frames
+
+        seed = int(shot.get("seed") if shot.get("seed") is not None else (1000 + clamped_idx))
+        width = round_multiple(int(shot.get("width") or root_w), 32)
+        height = round_multiple(int(shot.get("height") or root_h), 32)
+
+        if reference_image_override is not None:
+            ref_image = reference_image_override
+        else:
+            ref_path = str(shot.get("reference_image") or shot.get("first_frame") or "").strip()
+            ref_image = _load_image_tensor_safe(ref_path, width, height)
+
+        shot_slug = _slugify(shot.get("id") or shot.get("title") or f"shot_{clamped_idx + 1:03d}")
+        clean_prefix = str(project_prefix or "Geekatplay/LocalDirector").strip().strip("/\\")
+        clip_filename_prefix = f"{clean_prefix}/{_slugify(project_name, 'project')}/{clamped_idx + 1:03d}_{shot_slug}"
+
+        normalized_shot = {
+            "project": project_name,
+            "shot_index": clamped_idx,
+            "total_shots": total_shots,
+            "id": shot.get("id") or f"shot_{clamped_idx + 1:03d}",
+            "title": shot.get("title") or shot_slug,
+            "visual_prompt": visual_prompt,
+            "dialogue": dialogue,
+            "combined_prompt": combined_prompt,
+            "frames": frames,
+            "fps": root_fps,
+            "seed": seed,
+            "width": width,
+            "height": height,
+            "clip_filename_prefix": clip_filename_prefix,
+        }
+
+        return (
+            combined_prompt,
+            visual_prompt,
+            dialogue,
+            int(frames),
+            int(seed),
+            int(width),
+            int(height),
+            ref_image,
+            clip_filename_prefix,
+            int(total_shots),
+            json.dumps(normalized_shot, indent=2),
+        )
+
+
+# =============================================================================
+# 4. GeekatplayCatalogLauncher
+# =============================================================================
+
+
+class GeekatplayCatalogLauncher:
+    """Companion node for the Geekatplay Master Workflow Browser modal and /geekatplay/video_catalog API."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "filter_category": (
+                    ["All", "8GB Low VRAM", "MiniMax H3", "LTX-2.5 / Kling", "Tools & Existing"],
+                    {"default": "All"},
+                ),
+            }
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "INT")
+    RETURN_NAMES = ("catalog_summary", "catalog_json", "workflow_count")
+    OUTPUT_NODE = True
+    FUNCTION = "inspect_catalog"
+    CATEGORY = CATEGORY_V2
+    DESCRIPTION = (
+        "Companion node for the Geekatplay Master Workflow Browser (also available from the top menu bar). "
+        "Reads workflows/catalog.json and reports available workflows and VRAM tiers."
+    )
+
+    def inspect_catalog(self, filter_category: str = "All"):
+        data = load_catalog_data()
+        entries = list(data.get("workflows", []))
+        if filter_category == "8GB Low VRAM":
+            entries = [e for e in entries if str(e.get("vram_min", "")).startswith("8GB") or e.get("vram_min") in ("0GB (CPU/Editorial)", "8GB")]
+        elif filter_category != "All":
+            entries = [e for e in entries if e.get("category") == filter_category]
+
+        lines = [f"Geekatplay Video Editor Suite Catalog ({filter_category}: {len(entries)} workflows)"]
+        for entry in entries:
+            title = entry.get("title", entry.get("id", "Untitled"))
+            vram = entry.get("vram_min", "N/A")
+            cat = entry.get("category", "General")
+            lines.append(f"- [{vram}] ({cat}) {title} -> {entry.get('filename', '')}")
+
+        summary = "\n".join(lines)
+        return {
+            "ui": {"text": [summary]},
+            "result": (summary, json.dumps({"workflows": entries}, indent=2), len(entries)),
+        }
+
+
+V2_NODE_CLASS_MAPPINGS = {
+    "GeekatplayH3AcceleratorConfig": GeekatplayH3AcceleratorConfig,
+    "GeekatplayLowVRAMOptimizer": GeekatplayLowVRAMOptimizer,
+    "GeekatplayLocalDirectorBridge": GeekatplayLocalDirectorBridge,
+    "GeekatplayCatalogLauncher": GeekatplayCatalogLauncher,
+}
+
+V2_NODE_DISPLAY_NAME_MAPPINGS = {
+    "GeekatplayH3AcceleratorConfig": "Geekatplay H3 Accelerator Config",
+    "GeekatplayLowVRAMOptimizer": "Geekatplay Low-VRAM Optimizer (8GB)",
+    "GeekatplayLocalDirectorBridge": "Geekatplay Local Director Bridge",
+    "GeekatplayCatalogLauncher": "Geekatplay Workflow Catalog Launcher",
+}

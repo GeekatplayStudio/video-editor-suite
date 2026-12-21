@@ -352,7 +352,14 @@ function createMonitorPanel(compact = false) {
     </div>
     <div class="gap-rm-metric">
       <div class="gap-rm-metric-top">
-        <span>VRAM <span style="color:#7e93a8" data-ref="vramSub"></span></span>
+        <span>ComfyUI VRAM <span style="color:#48c78e;font-weight:700" data-ref="budgetBadge"></span></span>
+        <span class="gap-rm-metric-val" data-ref="comfyVramVal">--</span>
+      </div>
+      <div class="gap-rm-bar-bg"><div class="gap-rm-bar-fill" data-ref="comfyVramBar" style="width:0%"></div></div>
+    </div>
+    <div class="gap-rm-metric">
+      <div class="gap-rm-metric-top">
+        <span>Total GPU VRAM <span style="color:#7e93a8" data-ref="vramSub"></span></span>
         <span class="gap-rm-metric-val" data-ref="vramVal">--</span>
       </div>
       <div class="gap-rm-bar-bg"><div class="gap-rm-bar-fill" data-ref="vramBar" style="width:0%"></div></div>
@@ -438,9 +445,21 @@ function createMonitorPanel(compact = false) {
       refs.timer.textContent = "";
     }
 
+    const budgetGb = Number(s.vram_budget_gb || 0);
+    const comfyVramGb = Number(s.comfy_vram_gb ?? s.torch_reserved_gb ?? 0);
+    const comfyPeakGb = Number(s.comfy_peak_gb ?? 0);
+    const comfyDenom = budgetGb > 0 ? budgetGb : Number(s.vram_total_gb || 1);
+    const comfyPct = Math.min(100, (comfyVramGb / Math.max(0.1, comfyDenom)) * 100);
+    refs.budgetBadge.textContent = budgetGb > 0 ? `[${budgetGb.toFixed(0)}GB CAP]` : "";
+    refs.comfyVramVal.textContent = budgetGb > 0
+      ? `${comfyVramGb.toFixed(2)} / ${budgetGb.toFixed(0)} GB (Peak ${comfyPeakGb.toFixed(2)}G)`
+      : `${comfyVramGb.toFixed(2)} GB (Peak ${comfyPeakGb.toFixed(2)}G)`;
+    refs.comfyVramBar.style.width = `${comfyPct}%`;
+    refs.comfyVramBar.style.backgroundColor = pctColor(comfyPct, "#48c78e");
+
     const vramPct = Number(s.vram_pct || 0);
     refs.vramVal.textContent = `${s.vram_used_gb.toFixed(1)} / ${s.vram_total_gb.toFixed(1)} GB (${vramPct.toFixed(0)}%)`;
-    refs.vramSub.textContent = s.torch_alloc_gb > 0 ? `(Torch ${s.torch_alloc_gb.toFixed(1)}G)` : "";
+    refs.vramSub.textContent = s.torch_alloc_gb > 0 ? `(Active ${s.torch_alloc_gb.toFixed(1)}G)` : "";
     refs.vramBar.style.width = `${Math.min(100, vramPct)}%`;
     refs.vramBar.style.backgroundColor = pctColor(vramPct, "#dbb778");
 
@@ -459,7 +478,9 @@ function createMonitorPanel(compact = false) {
     refs.cpuBar.style.width = `${Math.min(100, cpuPct)}%`;
     refs.cpuBar.style.backgroundColor = pctColor(cpuPct, "#8e7be8");
 
-    refs.peakTxt.textContent = `Peak VRAM: ${Number(s.peak_vram_gb || 0).toFixed(1)} GB`;
+    refs.peakTxt.textContent = budgetGb > 0
+      ? `ComfyUI Peak: ${comfyPeakGb.toFixed(2)} / ${budgetGb.toFixed(0)} GB`
+      : `Peak Comfy: ${comfyPeakGb.toFixed(1)}G · GPU: ${Number(s.peak_vram_gb || 0).toFixed(1)}G`;
     drawSparkline(refs.spark);
   };
 
@@ -476,9 +497,14 @@ function updateTopPill() {
     dot.className = `gap-rm-dot${s.vram_pct >= 90 ? " hot" : state.rendering || (s.gpu_util_pct || 0) >= 60 ? " busy" : ""}`;
   }
   if (txt) {
-    const gpuStr = s.gpu_util_pct != null ? ` · GPU ${Math.round(s.gpu_util_pct)}%` : "";
+    const budgetGb = Number(s.vram_budget_gb || 0);
+    const comfyGb = Number(s.comfy_vram_gb ?? s.torch_reserved_gb ?? 0);
+    const vramLabel = budgetGb > 0
+      ? `Comfy ${comfyGb.toFixed(1)}/${budgetGb.toFixed(0)}G [${budgetGb.toFixed(0)}G CAP]`
+      : `Comfy ${comfyGb.toFixed(1)}G · GPU ${s.vram_used_gb.toFixed(1)}/${s.vram_total_gb.toFixed(0)}G`;
+    const gpuStr = s.gpu_util_pct != null ? ` · ${Math.round(s.gpu_util_pct)}%` : "";
     const stepStr = state.rendering && state.stepText ? ` · ${state.stepText}` : "";
-    txt.textContent = `VRAM ${s.vram_used_gb.toFixed(1)}/${s.vram_total_gb.toFixed(0)}G · RAM ${Math.round(s.ram_used_gb)}/${Math.round(s.ram_total_gb)}G${gpuStr}${stepStr}`;
+    txt.textContent = `${vramLabel} · RAM ${Math.round(s.ram_used_gb)}/${Math.round(s.ram_total_gb)}G${gpuStr}${stepStr}`;
   }
 }
 
@@ -728,12 +754,12 @@ app.registerExtension({
       });
       widget.serialize = false;
       widget.options = { ...(widget.options || {}), serialize: false };
-      widget.computeSize = (width) => [Math.max(320, width), 252];
+      widget.computeSize = (width) => [Math.max(320, width), 282];
 
       this.__gapResMonUpdate = panel.update;
       subscribers.add(panel.update);
       panel.update();
-      this.setSize([Math.max(this.size?.[0] ?? 0, 360), Math.max(this.size?.[1] ?? 0, 365)]);
+      this.setSize([Math.max(this.size?.[0] ?? 0, 360), Math.max(this.size?.[1] ?? 0, 395)]);
       return res;
     };
 

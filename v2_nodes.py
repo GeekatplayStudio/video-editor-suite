@@ -456,6 +456,7 @@ LOW_VRAM_CAPS = {
         "vae_temporal_size": 32,
         "tiled_video": True,
         "tiled_audio": True,
+        "vram_budget_gb": 8.0,
     },
     "12GB Balanced": {
         "max_pixels": 1024 * 576,
@@ -467,6 +468,7 @@ LOW_VRAM_CAPS = {
         "vae_temporal_size": 48,
         "tiled_video": True,
         "tiled_audio": True,
+        "vram_budget_gb": 12.0,
     },
     "16GB Comfort": {
         "max_pixels": 1280 * 704,
@@ -478,6 +480,7 @@ LOW_VRAM_CAPS = {
         "vae_temporal_size": 64,
         "tiled_video": True,
         "tiled_audio": False,
+        "vram_budget_gb": 16.0,
     },
     "24GB Workstation": {
         "max_pixels": 1344 * 768,
@@ -489,8 +492,64 @@ LOW_VRAM_CAPS = {
         "vae_temporal_size": 96,
         "tiled_video": False,
         "tiled_audio": False,
+        "vram_budget_gb": 0.0,
     },
 }
+
+_VRAM_BUDGET_STATE: dict[str, Any] = {
+    "saved": False,
+    "orig_reserved": None,
+    "orig_vram_state": None,
+    "active_budget_gb": 0.0,
+}
+
+
+def apply_comfy_vram_budget(budget_gb: float) -> str:
+    """Enforce a real ComfyUI VRAM ceiling (e.g. 8GB on a 24GB RTX 3090) via model_management."""
+    try:
+        import comfy.model_management as mm
+    except Exception:
+        _VRAM_BUDGET_STATE["active_budget_gb"] = float(budget_gb or 0.0)
+        return f"VRAM budget {budget_gb:.0f}GB recorded (standalone mode)" if budget_gb > 0 else "VRAM budget unrestricted"
+
+    if not _VRAM_BUDGET_STATE["saved"]:
+        _VRAM_BUDGET_STATE["orig_reserved"] = int(getattr(mm, "EXTRA_RESERVED_VRAM", 600 * 1024 * 1024))
+        _VRAM_BUDGET_STATE["orig_vram_state"] = getattr(mm, "vram_state", None)
+        _VRAM_BUDGET_STATE["saved"] = True
+
+    orig_reserved = int(_VRAM_BUDGET_STATE["orig_reserved"] or 600 * 1024 * 1024)
+    orig_state = _VRAM_BUDGET_STATE["orig_vram_state"]
+
+    if not budget_gb or budget_gb <= 0:
+        mm.EXTRA_RESERVED_VRAM = orig_reserved
+        if orig_state is not None:
+            mm.vram_state = orig_state
+        _VRAM_BUDGET_STATE["active_budget_gb"] = 0.0
+        return "VRAM budget: Full GPU (restored default)"
+
+    total_bytes = 0
+    try:
+        if torch.cuda.is_available():
+            _, total_bytes = torch.cuda.mem_get_info()
+    except Exception:
+        total_bytes = 0
+
+    budget_bytes = int(budget_gb * (1024**3))
+    # Leave ~1.0 GB activation headroom inside the target budget so ComfyUI peak stays under budget_gb
+    usable_weight_ceiling = max(int(2.5 * (1024**3)), budget_bytes - int(1.0 * (1024**3)))
+    if total_bytes > budget_bytes:
+        reserve_bytes = max(orig_reserved, total_bytes - usable_weight_ceiling)
+    else:
+        reserve_bytes = orig_reserved
+
+    mm.EXTRA_RESERVED_VRAM = int(reserve_bytes)
+    if hasattr(mm, "VRAMState"):
+        mm.vram_state = mm.VRAMState.LOW_VRAM
+    _VRAM_BUDGET_STATE["active_budget_gb"] = float(budget_gb)
+    return (
+        f"VRAM cap ENFORCED <= {budget_gb:.1f} GB "
+        f"(ComfyUI LOW_VRAM + reserved {reserve_bytes / (1024**3):.1f} GB of {total_bytes / (1024**3):.1f} GB)"
+    )
 
 
 class GeekatplayLowVRAMOptimizer:
@@ -595,6 +654,10 @@ class GeekatplayLowVRAMOptimizer:
         vae_tile_size = int(cap["vae_tile_size"])
         vae_temporal_size = int(cap["vae_temporal_size"])
 
+        # Enforce actual ComfyUI VRAM budget cap (e.g. <= 8GB even on a 24GB RTX 3090!)
+        budget_gb = float(cap.get("vram_budget_gb", 0.0)) if enforce_resolution_cap else 0.0
+        budget_report = apply_comfy_vram_budget(budget_gb)
+
         purge_report = "Memory Purge (disabled)"
         if purge_stage == "Unload Models + Full Purge (8GB Stage Boundary)":
             purge_report = purge_vram_and_ram(unload_models=True)
@@ -624,6 +687,7 @@ class GeekatplayLowVRAMOptimizer:
             f"Low-VRAM Optimizer [{vram_profile}] | BlockSwap={effective_block_swap} | "
             f"Safe={safe_w}x{safe_h}x{safe_frames}f ({cap_summary}) | "
             f"TiledVAE(video={tiled_video_vae}, tile={vae_tile_size}, temp={vae_temporal_size}, audio={tiled_audio_vae})\n"
+            f"{budget_report}\n"
             f"{purge_report}"
         )
         return {
@@ -909,14 +973,27 @@ class GeekatplayCatalogLauncher:
 # =============================================================================
 
 _TELEMETRY_CACHE: dict[str, Any] = {"ts": 0.0, "data": None}
-_PEAK_TRACKER: dict[str, float] = {"vram_used_gb": 0.0, "ram_used_gb": 0.0, "gpu_util_pct": 0.0}
+_PEAK_TRACKER: dict[str, float] = {
+    "vram_used_gb": 0.0,
+    "torch_peak_alloc_gb": 0.0,
+    "torch_peak_reserved_gb": 0.0,
+    "ram_used_gb": 0.0,
+    "gpu_util_pct": 0.0,
+}
 
 
 def reset_peak_telemetry() -> None:
-    """Reset session peak VRAM / RAM / GPU utilization counters."""
+    """Reset session peak VRAM / PyTorch peak / RAM / GPU utilization counters."""
     _PEAK_TRACKER["vram_used_gb"] = 0.0
+    _PEAK_TRACKER["torch_peak_alloc_gb"] = 0.0
+    _PEAK_TRACKER["torch_peak_reserved_gb"] = 0.0
     _PEAK_TRACKER["ram_used_gb"] = 0.0
     _PEAK_TRACKER["gpu_util_pct"] = 0.0
+    try:
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+    except Exception:
+        pass
 
 
 def _query_nvidia_smi() -> dict[str, Any]:
@@ -968,6 +1045,8 @@ def collect_system_telemetry(use_cache: bool = True) -> dict[str, Any]:
     vram_pct = 0.0
     torch_alloc_gb = 0.0
     torch_reserved_gb = 0.0
+    torch_peak_alloc_gb = 0.0
+    torch_peak_reserved_gb = 0.0
 
     try:
         if torch.cuda.is_available():
@@ -978,6 +1057,8 @@ def collect_system_telemetry(use_cache: bool = True) -> dict[str, Any]:
             vram_pct = round((vram_used_gb / vram_total_gb * 100.0) if vram_total_gb > 0 else 0.0, 1)
             torch_alloc_gb = round(torch.cuda.memory_allocated() / (1024**3), 2)
             torch_reserved_gb = round(torch.cuda.memory_reserved() / (1024**3), 2)
+            torch_peak_alloc_gb = round(torch.cuda.max_memory_allocated() / (1024**3), 2)
+            torch_peak_reserved_gb = round(torch.cuda.max_memory_reserved() / (1024**3), 2)
     except Exception:
         pass
 
@@ -1010,6 +1091,10 @@ def collect_system_telemetry(use_cache: bool = True) -> dict[str, Any]:
 
     if vram_used_gb > _PEAK_TRACKER["vram_used_gb"]:
         _PEAK_TRACKER["vram_used_gb"] = vram_used_gb
+    if torch_peak_alloc_gb > _PEAK_TRACKER["torch_peak_alloc_gb"]:
+        _PEAK_TRACKER["torch_peak_alloc_gb"] = torch_peak_alloc_gb
+    if torch_peak_reserved_gb > _PEAK_TRACKER["torch_peak_reserved_gb"]:
+        _PEAK_TRACKER["torch_peak_reserved_gb"] = torch_peak_reserved_gb
     if ram_used_gb > _PEAK_TRACKER["ram_used_gb"]:
         _PEAK_TRACKER["ram_used_gb"] = ram_used_gb
     if gpu_util_pct is not None and gpu_util_pct > _PEAK_TRACKER["gpu_util_pct"]:
@@ -1027,6 +1112,12 @@ def collect_system_telemetry(use_cache: bool = True) -> dict[str, Any]:
     except Exception:
         pass
 
+    active_budget_gb = float(_VRAM_BUDGET_STATE.get("active_budget_gb") or 0.0)
+    comfy_vram_gb = round(max(torch_alloc_gb, torch_reserved_gb), 2)
+    comfy_peak_gb = round(max(_PEAK_TRACKER["torch_peak_alloc_gb"], _PEAK_TRACKER["torch_peak_reserved_gb"]), 2)
+    comfy_denom_gb = active_budget_gb if active_budget_gb > 0 else (vram_total_gb or 1.0)
+    comfy_vram_pct = round(min(100.0, (comfy_vram_gb / comfy_denom_gb) * 100.0), 1)
+
     snapshot = {
         "timestamp": round(time.time(), 2),
         "gpu_name": gpu_name,
@@ -1035,13 +1126,17 @@ def collect_system_telemetry(use_cache: bool = True) -> dict[str, Any]:
         "vram_pct": vram_pct,
         "torch_alloc_gb": torch_alloc_gb,
         "torch_reserved_gb": torch_reserved_gb,
-        "gpu_util_pct": gpu_util_pct,
-        "gpu_temp_c": gpu_temp_c,
-        "gpu_power_w": gpu_power_w,
+        "comfy_vram_gb": comfy_vram_gb,
+        "comfy_peak_gb": comfy_peak_gb,
+        "comfy_vram_pct": comfy_vram_pct,
+        "vram_budget_gb": active_budget_gb,
         "ram_used_gb": ram_used_gb,
         "ram_total_gb": ram_total_gb,
         "ram_pct": ram_pct,
         "cpu_pct": cpu_pct,
+        "gpu_util_pct": gpu_util_pct,
+        "gpu_temp_c": gpu_temp_c,
+        "gpu_power_w": gpu_power_w,
         "peak_vram_gb": round(_PEAK_TRACKER["vram_used_gb"], 2),
         "peak_ram_gb": round(_PEAK_TRACKER["ram_used_gb"], 2),
         "peak_gpu_util_pct": round(_PEAK_TRACKER["gpu_util_pct"], 1),

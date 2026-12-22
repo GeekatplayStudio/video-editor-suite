@@ -1,12 +1,12 @@
 # Workflows
 
-> **Complete 33-Workflow Reference Table:** See **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)** (auto-synced with `catalog/catalog.json` and the in-ComfyUI **🎬 Geekatplay Templates** browser).
+> **Complete 34-Workflow Reference Table:** See **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)** (auto-synced with `catalog/catalog.json` and the in-ComfyUI **🎬 Geekatplay Templates** browser).
 
 ## Included Workflows (`workflows/`)
 
-Every workflow follows the same layout: numbered color-coded groups from left to right, with **1. START HERE** and a **How It Works** note (including exact model filenames & folders) first, and **Finished Video · Preview & Save** (`CreateVideo -> SaveVideo` + `GAPVideoExporter`, or `GAPTimelineResult`) last. All 12 flagship v2/WOW workflows (`00`–`11`) also include the embedded **`GeekatplayResourceMonitor`** live GPU/VRAM/RAM HUD right on the canvas.
+Every workflow follows the same layout: numbered color-coded groups from left to right, with **1. START HERE** and a **How It Works** note (including exact model filenames & folders) first, and **Finished Video · Preview & Save** (`CreateVideo -> SaveVideo` + `GAPVideoExporter`, or `GAPTimelineResult`) last. All 13 flagship v2/WOW workflows (`00`–`12`) also include the embedded **`GeekatplayResourceMonitor`** live GPU/VRAM/RAM HUD right on the canvas.
 
-### v2 & WOW Viral Workflows (`00`–`11`)
+### v2 & WOW Viral Workflows (`00`–`12`)
 
 | Workflow (`workflows/…`) | Min VRAM | Highlights |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ Every workflow follows the same layout: numbered color-coded groups from left to
 | `09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json` | 24GB | Distilled FastH3 V2 8-step cinema workflow + optional Pika H3 Flex LoRA |
 | `10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json` | 12GB | 100% Apache 2.0 commercial-safe Wan 2.2 14B High/Low-Noise 4-step lightning workflow |
 | `11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json` | 24GB | One prompt -> MiniMax H3 -> full VRAM purge -> LTX-2.5 -> labeled Side-by-Side comparison |
+| `12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json` | 16–24GB | One idea -> Qwen 3.5 9B local LLM screenplay -> MiniMax H3 Image `<Picture 1>` character-locked keyframes -> MiniMax Music 3 score -> 4× MiniMax H3 8-Step video+dialogue/SFX -> cuts, hook/reveal titles, music ducking & 9:16 MP4 |
 
 *All 9 legacy LTX 2.3 and Smart Timeline render workflows (`LTX 2.5 Director Lab`, `LTX 2.5 Director (Subgraphs)`, `LTX 2.5 I2V First-Last 2-Stage / 3-Stage / Custom Audio`, and Smart Timeline render lanes) have been upgraded to **LTX-2.5 22B Distilled** (`int8_convrot`) with `GAPIntAffine` replacing external math nodes.*
 

@@ -27,7 +27,7 @@ Lightweight JSON scene-manifest loader designed for Local Director (MIT) batch s
 
 Companion node for the Master Workflow Browser UI (`js/geekatplay_catalog.js`) and `PromptServer` routes (`/geekatplay/video_catalog`, `/geekatplay/video_catalog/workflow/{id}`, `/geekatplay/video_catalog/preview/{filename}`).
 
-- Reads `catalog/catalog.json` and `catalog/previews/` so users can browse and load any of the 33 suite workflows directly onto the canvas from the top menu bar (**🎬 Geekatplay Templates**), canvas right-click menu, or the inline button on this node.
+- Reads `catalog/catalog.json` and `catalog/previews/` so users can browse and load any of the 34 suite workflows directly onto the canvas from the top menu bar (**🎬 Geekatplay Templates**), canvas right-click menu, or the inline button on this node.
 
 ### `GeekatplayResourceMonitor`
 
@@ -41,6 +41,20 @@ Live GPU / VRAM / System RAM / CPU telemetry node and passthrough (`js/geekatpla
 Stitches two video batches (`video_a`, `video_b`) into one labeled comparison clip (`Side-by-Side (Horizontal)`, `Stacked (Vertical)`, or `Split Wipe (Animated)`).
 
 - Automatically resizes `video_b` to match `video_a`, trims or pads frames, renders clean model title banners (`label_a`, `label_b`), and outputs an `IMAGE` batch ready for `CreateVideo -> SaveVideo`.
+
+### `GeekatplayIdeaToScreenplayBrief`
+
+Turns a single short or detailed movie idea into a strict JSON screenplay director prompt for ComfyUI's native local LLM (`TextGenerateV2`), plus aligned canvas dimensions, MiniMax H3 `17k + 5` frame counts, and music duration.
+
+- **Controls:** `movie_idea` (pre-loaded with a vertical 9:16 comedy about a cook trying to cook eggs with a hook and funny reveal), `format_preset` (`9:16 Vertical Short 768x1344`, `9:16 Vertical Fast 576x1024`, `16:9 Cinema`, `1:1 Square`), `visual_style`, `story_structure`, `music_style`, `shot_frames`, and `custom_style_notes`.
+- **Outputs:** `system_prompt`, `user_prompt`, `width`, `height`, `shot_frames`, `music_seconds`.
+
+### `GeekatplayScreenplayTimelineCompiler`
+
+Parses the local LLM's structured screenplay output (with resilient fallback if a small model emits markdown/prose) into all downstream prompts, music cues, title overlays, and a `GAPVideoTimelineEditor` schema-v1 project JSON.
+
+- **Key feature (`lock_character_picture1`):** Prepends `<Picture 1>` continuity lock to Keyframes 2, 3, and 4 so MiniMax H3 Image preserves the exact same actor, wardrobe, lighting, and location across all 4 shots.
+- **Outputs:** `screenplay_markdown`, `frame_prompt_1..4`, `video_prompt_1..4`, `music_caption`, `music_lyrics`, `hook_caption`, `reveal_caption`, and `timeline_project_json`.
 
 ## Timeline And Guide Nodes
 

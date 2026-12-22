@@ -1333,6 +1333,595 @@ class GeekatplayVideoCompareGrid:
         return (out.clamp(0.0, 1.0), summary)
 
 
+# =============================================================================
+# 7. GeekatplayIdeaToScreenplayBrief & 8. GeekatplayScreenplayTimelineCompiler
+#    All-Local One-Idea -> LLM Screenplay -> Keyframes -> Music -> Video -> Edit
+# =============================================================================
+
+DEFAULT_STORY_IDEA = (
+    "Create a short vertical 9:16 comedy movie with a dramatic hook at the beginning "
+    "and a funny reveal at the end about a confident cook trying to cook simple eggs."
+)
+
+IDEA_FORMAT_PRESETS = {
+    "9:16 Vertical Short (768x1344)": (768, 1344, "vertical 9:16 framing"),
+    "9:16 Vertical Fast (576x1024)": (576, 1024, "vertical 9:16 framing"),
+    "16:9 Cinema (1344x768)": (1344, 768, "widescreen 16:9 cinematic framing"),
+    "1:1 Square (1024x1024)": (1024, 1024, "square 1:1 framing"),
+}
+
+IDEA_STYLE_LOCKS = {
+    "Cinematic Live-Action Comedy": (
+        "cinematic live-action comedy film, crisp 35mm lens, vibrant warm practical lighting, "
+        "shallow depth of field, natural skin texture, expressive comedic acting, zero on-screen text or watermarks"
+    ),
+    "3D Pixar / Disney CGI": (
+        "polished 3D CGI feature animation, expressive stylized character acting, warm subsurface lighting, "
+        "rich material detail, cinematic depth of field, zero on-screen text or watermarks"
+    ),
+    "Anime / Studio Ghibli": (
+        "high-budget theatrical anime style, expressive hand-drawn faces, warm cel shading, lush kitchen detail, "
+        "dynamic comedic motion lines, zero on-screen text or watermarks"
+    ),
+    "Vintage 35mm Film": (
+        "warm 1970s 35mm Kodak film look, soft halation, natural film grain, rich amber highlights, "
+        "authentic practical lighting, zero on-screen text or watermarks"
+    ),
+    "Cyberpunk Neon Noir": (
+        "neon-lit cyberpunk comedy aesthetic, teal and amber reflections, atmospheric steam, "
+        "anamorphic bokeh, crisp facial expressions, zero on-screen text or watermarks"
+    ),
+    "Custom": (
+        "consistent cinematic look, cohesive wardrobe, lighting, and color grade across every shot, "
+        "zero on-screen text or watermarks"
+    ),
+}
+
+IDEA_PACING_GUIDES = {
+    "Hook -> Build -> Chaos -> Funny Reveal": (
+        "Beat 1 (OPENING HOOK): Grab attention in the first second with dramatic confidence and an intriguing promise. "
+        "Beat 2 (CONFIDENT BUILD): Over-the-top swagger and theatrical technique that hints something is slightly off. "
+        "Beat 3 (ESCALATING CHAOS): Comic disaster peaks with fast physical comedy, sizzles, smoke, or flying props. "
+        "Beat 4 (FUNNY REVEAL): Unexpected visual punchline reveal at the very end with deadpan comedic timing."
+    ),
+    "Hook -> Tension -> Twist -> Payoff": (
+        "Beat 1 (HOOK): High-stakes intriguing opener. Beat 2 (TENSION): Rising suspense and close-up reactions. "
+        "Beat 3 (TWIST): Surprising turn of events. Beat 4 (PAYOFF): Satisfying, memorable closing shot."
+    ),
+    "Setup -> Journey -> Climax -> Heartfelt Ending": (
+        "Beat 1 (SETUP): Warm introduction to character and goal. Beat 2 (JOURNEY): Active progression. "
+        "Beat 3 (CLIMAX): Emotional turning point. Beat 4 (RESOLUTION): Uplifting final visual moment."
+    ),
+    "Product Hook -> Demo -> Transformation -> CTA": (
+        "Beat 1 (HOOK): Bold scroll-stopping problem or visual hook. Beat 2 (DEMO): Crisp close-up action showcase. "
+        "Beat 3 (TRANSFORMATION): Dramatic before-and-after payoff. Beat 4 (CLOSER): Confident hero finish."
+    ),
+}
+
+IDEA_MUSIC_HINTS = {
+    "Playful Pizzicato & Upbeat Comedy": "Playful pizzicato strings, jaunty clarinet, upbeat comedic percussion, light mischievous rhythm, 118 BPM, clean acoustic studio mix, instrumental comedy score",
+    "Cinematic Orchestral Swell": "Dramatic cinematic orchestra starting serious then flipping playful, warm brass swells, crisp strings, punchy timpani accents, 112 BPM, film score mix",
+    "Punchy Funk & Percussion": "Groovy upbeat funk bassline, snappy snare and claps, playful brass stabs, energetic short-form rhythm, 120 BPM, crisp modern mix",
+    "Warm Acoustic & Lo-Fi": "Warm acoustic guitar plucks, lighthearted marimba, gentle brush drums, cozy upbeat indie film mood, 104 BPM, clean stereo mix",
+    "High-Energy Action Synth": "Punchy modern synth bass, tight electronic drums, dramatic risers and comedic stop-hits, 126 BPM, crisp trailer mix",
+}
+
+
+class GeekatplayIdeaToScreenplayBrief:
+    """Turn a single short or detailed movie idea into a structured local-LLM director prompt + vertical/cinema timing."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "movie_idea": ("STRING", {"multiline": True, "default": DEFAULT_STORY_IDEA}),
+                "format_preset": (list(IDEA_FORMAT_PRESETS.keys()), {"default": "9:16 Vertical Short (768x1344)"}),
+                "visual_style": (list(IDEA_STYLE_LOCKS.keys()), {"default": "Cinematic Live-Action Comedy"}),
+                "story_structure": (list(IDEA_PACING_GUIDES.keys()), {"default": "Hook -> Build -> Chaos -> Funny Reveal"}),
+                "music_style": (list(IDEA_MUSIC_HINTS.keys()), {"default": "Playful Pizzicato & Upbeat Comedy"}),
+                "shot_frames": (
+                    "INT",
+                    {
+                        "default": 124,
+                        "min": 56,
+                        "max": 243,
+                        "step": 17,
+                        "tooltip": "Frames per shot at 24fps (snapped to MiniMax H3's 17k+5 grid; 124f = ~5.17s/shot -> ~20s 4-shot movie).",
+                    },
+                ),
+                "custom_style_notes": (
+                    "STRING",
+                    {
+                        "default": "",
+                        "tooltip": "Optional extra look, wardrobe, or character notes appended to the director brief.",
+                    },
+                ),
+            }
+        }
+
+    RETURN_TYPES = ("STRING", "STRING", "INT", "INT", "INT", "FLOAT")
+    RETURN_NAMES = ("system_prompt", "user_prompt", "width", "height", "shot_frames", "music_seconds")
+    FUNCTION = "build_brief"
+    CATEGORY = CATEGORY_V2
+    DESCRIPTION = (
+        "Converts a single short or long movie idea into a strict JSON screenplay director prompt for ComfyUI's "
+        "native local LLM (TextGenerateV2), plus aligned dimensions, H3 frame counts, and music duration."
+    )
+
+    def build_brief(
+        self,
+        movie_idea: str,
+        format_preset: str,
+        visual_style: str,
+        story_structure: str,
+        music_style: str,
+        shot_frames: int,
+        custom_style_notes: str = "",
+    ):
+        width, height, framing_desc = IDEA_FORMAT_PRESETS.get(
+            format_preset, (768, 1344, "vertical 9:16 framing")
+        )
+        style_lock = IDEA_STYLE_LOCKS.get(visual_style, IDEA_STYLE_LOCKS["Cinematic Live-Action Comedy"])
+        if str(custom_style_notes or "").strip():
+            style_lock = f"{style_lock}, {str(custom_style_notes).strip()}"
+        pacing = IDEA_PACING_GUIDES.get(story_structure, IDEA_PACING_GUIDES["Hook -> Build -> Chaos -> Funny Reveal"])
+        music_hint = IDEA_MUSIC_HINTS.get(music_style, IDEA_MUSIC_HINTS["Playful Pizzicato & Upbeat Comedy"])
+
+        snapped_frames = align_h3_frames(shot_frames)
+        shot_sec = snapped_frames / 24.0
+        music_seconds = round(max(12.0, min(60.0, 4.0 * shot_sec + 1.5)), 1)
+
+        system_prompt = (
+            "You are an award-winning short-film screenwriter, visual director, and sound designer. "
+            "Expand the user's idea into a tight, hilarious/compelling 4-shot short film blueprint for local AI "
+            "keyframe generation (MiniMax H3 Image), local video+dialogue+SFX generation (MiniMax H3 Video), "
+            "and local music generation (MiniMax Music 3).\n\n"
+            "STRICT OUTPUT RULES:\n"
+            "1. Respond with ONE valid JSON object ONLY. No markdown fences, no commentary before or after the JSON.\n"
+            "2. Keep ONE consistent main character, outfit, and location across all 4 shots via `character_lock`.\n"
+            "3. Each shot is ~5 seconds. Write vivid visual motion, specific camera movement, short punchy spoken "
+            "dialogue (under 14 words per shot so it finishes cleanly inside 5 seconds), and realistic diegetic SFX.\n"
+            "4. Never put subtitles or on-screen text inside image/video prompts; put short overlay titles ONLY in "
+            "`hook_caption` and `reveal_caption`.\n\n"
+            "REQUIRED JSON SCHEMA:\n"
+            "{\n"
+            '  "title": "Short catchy movie title",\n'
+            '  "expanded_story": "2-4 sentence expanded story summary with setup, escalation, and funny reveal",\n'
+            '  "character_lock": "Exact visual description of the protagonist, face, hair, outfit, and kitchen/location",\n'
+            '  "style_lock": "Consistent cinematography, lighting, lens, and color grade",\n'
+            '  "music_caption": "MiniMax Music 3 style, tempo BPM, instruments, and comedic/cinematic mood",\n'
+            '  "music_lyrics": "[Intro]\\n(instrumental cue)\\n[Build]\\n(escalating rhythm)\\n[Twist]\\n(comedic pause & reveal sting)",\n'
+            '  "hook_caption": "3-6 WORD OPENING HOOK",\n'
+            '  "reveal_caption": "3-6 WORD FUNNY REVEAL",\n'
+            '  "shots": [\n'
+            "    {\n"
+            '      "beat": "Beat 1 - Opening Hook",\n'
+            '      "frame_prompt": "Still keyframe description showing exact framing, pose, expression, props, setting",\n'
+            '      "video_prompt": "Continuous 5-second motion, expressive acting, and camera movement starting from the keyframe",\n'
+            '      "dialogue": "Short spoken line in natural voice (no outer quotes)",\n'
+            '      "sfx": "Specific synchronized ambient & action sound effects",\n'
+            '      "transition": "cut"\n'
+            "    }\n"
+            "  ]\n"
+            "}\n"
+            "Include EXACTLY 4 objects inside `shots`."
+        )
+
+        clean_idea = str(movie_idea or "").strip() or DEFAULT_STORY_IDEA
+        user_prompt = (
+            f"MOVIE IDEA:\n{clean_idea}\n\n"
+            f"FORMAT: {format_preset} ({width}x{height}, {framing_desc}), 4 shots x {shot_sec:.1f}s (~{4*shot_sec:.0f}s total).\n"
+            f"PACING STRUCTURE: {pacing}\n"
+            f"VISUAL STYLE TARGET: {style_lock}\n"
+            f"MUSIC DIRECTION TARGET: {music_hint}\n\n"
+            "Return the complete JSON blueprint with exactly 4 shots now."
+        )
+        return (system_prompt, user_prompt, int(width), int(height), int(snapped_frames), float(music_seconds))
+
+
+def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
+    """Resiliently extract a JSON dict from local-LLM text (handles <think>, code fences, trailing commas)."""
+    text = str(raw_text or "").strip()
+    if not text:
+        return None
+    # Strip <think>...</think> reasoning blocks if present
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE).strip()
+    # Strip markdown code fences
+    fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, flags=re.DOTALL | re.IGNORECASE)
+    if fence:
+        text = fence.group(1).strip()
+
+    # Locate outermost balanced JSON object
+    start = text.find("{")
+    if start == -1:
+        return None
+    depth = 0
+    in_str = False
+    escape = False
+    end = -1
+    for idx in range(start, len(text)):
+        ch = text[idx]
+        if in_str:
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == '"':
+                in_str = False
+        else:
+            if ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    end = idx + 1
+                    break
+    candidate = text[start:end] if end != -1 else text[start:]
+
+    for attempt in (
+        candidate,
+        re.sub(r",\s*([}\]])", r"\1", candidate),
+    ):
+        try:
+            parsed = json.loads(attempt)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            continue
+    return None
+
+
+def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
+    """High-craft fallback 4-beat screenplay so queues never break even if a small LLM emits non-JSON prose."""
+    clean_idea = str(idea or "").strip() or DEFAULT_STORY_IDEA
+    lower = clean_idea.lower()
+    if "egg" in lower and ("cook" in lower or "chef" in lower):
+        return {
+            "title": "Chef's Masterpiece: Simple Eggs",
+            "expanded_story": (
+                "An overly dramatic home chef swears he can cook the world's most flawless omelette in seconds. "
+                "He flips the pan with Michelin-star swagger, triggers hilarious kitchen chaos as eggs and shells fly everywhere, "
+                "and proudly unveils his 'finished' gourmet plate—only to lift the silver cloche and reveal a single sad cereal bowl "
+                "(or microwave-ordered takeout egg sandwich) while a chicken stares at him from the counter."
+            ),
+            "character_lock": (
+                "expressive 32-year-old enthusiastic home cook with messy dark hair, crisp white double-breasted chef coat "
+                "with rolled sleeves, striped kitchen apron, warm sunlit modern home kitchen with tiled backsplash and copper skillet"
+            ),
+            "style_lock": IDEA_STYLE_LOCKS["Cinematic Live-Action Comedy"],
+            "music_caption": IDEA_MUSIC_HINTS["Playful Pizzicato & Upbeat Comedy"],
+            "music_lyrics": "[Intro]\n(playful pizzicato sneak-in)\n[Build]\n(fast mischievous woodwinds and snappy snare)\n[Chaos]\n(frantic upbeat comedy percussion)\n[Outro]\n(sudden record-stop pause and goofy brass punchline sting)",
+            "hook_caption": "HOW HARD ARE EGGS?!",
+            "reveal_caption": "5-STAR MASTERPIECE...",
+            "shots": [
+                {
+                    "beat": "Beat 1 - Opening Hook",
+                    "frame_prompt": "Vertical 9:16 close-up of the confident cook holding a fresh brown egg dramatically toward the camera with a smug eyebrow raise, warm kitchen stove behind him, crisp culinary lighting.",
+                    "video_prompt": "Quick dramatic dolly-in as the cook spins an egg between his fingers like a magician, winks smugly at the lens, and taps the egg boldly against a gleaming black frying pan.",
+                    "dialogue": "People overthink eggs. Watch a master make perfection in ten seconds.",
+                    "sfx": "crisp egg tap, dramatic whoosh, gentle stove igniter click",
+                    "transition": "cut",
+                },
+                {
+                    "beat": "Beat 2 - Confident Build",
+                    "frame_prompt": "Vertical 9:16 medium shot of the cook leaning over the sizzling stove with exaggerated Michelin-chef focus, high-tossing a pinch of salt from way above the smoking skillet.",
+                    "video_prompt": "Handheld dynamic tracking shot as he dramatically cracks two eggs one-handed with theatrical flair while butter sizzles wildly and a tiny puff of smoke rises from the hot pan.",
+                    "dialogue": "Wrist flick, golden butter, zero hesitation—pure culinary poetry!",
+                    "sfx": "loud butter sizzle, sharp double eggshell crack, upbeat whisk clink",
+                    "transition": "cut",
+                },
+                {
+                    "beat": "Beat 3 - Kitchen Chaos",
+                    "frame_prompt": "Vertical 9:16 comedic action medium-wide shot of the cook wide-eyed in panic ducking under a wildly flipped frying pan as yellow egg splatter, eggshell pieces, and white smoke billow across the kitchen.",
+                    "video_prompt": "Fast energetic handheld camera shakes as the cook attempts an ambitious pan flip, launches scrambled egg straight toward the ceiling, flinches comically as a shell lands right on his nose, and frantically waves a dish towel at the smoke.",
+                    "dialogue": "Whoa—wait, abort! Why is it on the ceiling?!",
+                    "sfx": "loud pan clang, comedic splat on ceiling, frantic sizzling, gasping yelp",
+                    "transition": "crossfade",
+                },
+                {
+                    "beat": "Beat 4 - Funny Reveal",
+                    "frame_prompt": "Vertical 9:16 deadpan medium shot of the soot-smudged cook proudly presenting a fancy porcelain plate topped with a shiny silver restaurant cloche on the messy counter, big proud grin.",
+                    "video_prompt": "Smooth slow push-in as the cook clears his throat, dramatically lifts the shiny silver cloche with a flourish to reveal a tiny raw egg sitting inside a store-bought fast-food wrapper next to a single sad parsley leaf, then stares proudly into the camera.",
+                    "dialogue": "Behold... breakfast is served. Five stars, no notes.",
+                    "sfx": "metallic cloche ding, sudden comedic silence, tiny deadpan garnish plop",
+                    "transition": "cut",
+                },
+            ],
+        }
+
+    return {
+        "title": "One-Idea Short Film",
+        "expanded_story": f"A punchy 4-beat vertical short film expanding the concept: {clean_idea}",
+        "character_lock": "charismatic expressive protagonist with consistent wardrobe, hair, and vivid cinematic setting",
+        "style_lock": IDEA_STYLE_LOCKS["Cinematic Live-Action Comedy"],
+        "music_caption": IDEA_MUSIC_HINTS["Playful Pizzicato & Upbeat Comedy"],
+        "music_lyrics": "[Intro]\n(energetic rhythmic hook)\n[Build]\n(rising melodic bounce)\n[Climax]\n(fast punchy percussion)\n[Outro]\n(snappy comedic payoff sting)",
+        "hook_caption": "WAIT FOR THE END...",
+        "reveal_caption": "DID NOT SEE THAT COMING",
+        "shots": [
+            {
+                "beat": "Beat 1 - Opening Hook",
+                "frame_prompt": f"Vertical 9:16 dramatic establishing close-up introducing the main character and hook of: {clean_idea}",
+                "video_prompt": f"Confident push-in camera capturing the opening hook moment of {clean_idea}, lively facial expression and clear physical action.",
+                "dialogue": "Trust me, this is going to be effortless.",
+                "sfx": "crisp room ambience and natural prop sound",
+                "transition": "cut",
+            },
+            {
+                "beat": "Beat 2 - Escalating Build",
+                "frame_prompt": f"Vertical 9:16 medium shot showing the protagonist enthusiastically committing to the plan in: {clean_idea}",
+                "video_prompt": f"Dynamic tracking shot as the protagonist ramps up the action with playful swagger during {clean_idea}.",
+                "dialogue": "See? Total precision—nothing can go wrong.",
+                "sfx": "energetic foley motion and escalating environment audio",
+                "transition": "cut",
+            },
+            {
+                "beat": "Beat 3 - Peak Chaos",
+                "frame_prompt": f"Vertical 9:16 high-energy wide action shot capturing the hilarious peak chaos of: {clean_idea}",
+                "video_prompt": f"Lively handheld camera as things hilariously spiral out of control with expressive reactions in {clean_idea}.",
+                "dialogue": "Okay, slight change of plans!",
+                "sfx": "snappy physical comedy foley, sudden clatter, surprised gasp",
+                "transition": "crossfade",
+            },
+            {
+                "beat": "Beat 4 - Funny Reveal",
+                "frame_prompt": f"Vertical 9:16 deadpan payoff medium shot setting up the unexpected funny reveal ending for: {clean_idea}",
+                "video_prompt": f"Slow comedic push-in revealing the hilarious twist ending of {clean_idea} with deadpan eye contact straight to the lens.",
+                "dialogue": "Nailed it. Exactly how I planned.",
+                "sfx": "comedic beat of silence followed by crisp punchline sound",
+                "transition": "cut",
+            },
+        ],
+    }
+
+
+class GeekatplayScreenplayTimelineCompiler:
+    """Parse local-LLM screenplay JSON into character-locked keyframe prompts, MiniMax H3 shot prompts, music cues, captions, and Timeline Editor JSON."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "llm_screenplay_text": (
+                    "STRING",
+                    {
+                        "multiline": True,
+                        "default": "",
+                        "tooltip": "Connect TextGenerateV2.generated_text here. Leave empty to preview/run the built-in Cook & Eggs comedy blueprint.",
+                    },
+                ),
+                "original_idea": ("STRING", {"multiline": True, "default": DEFAULT_STORY_IDEA}),
+                "width": ("INT", {"default": 768, "min": 256, "max": 2048, "step": 32}),
+                "height": ("INT", {"default": 1344, "min": 256, "max": 2048, "step": 32}),
+                "shot_frames": ("INT", {"default": 124, "min": 56, "max": 243, "step": 17}),
+                "fps": ("INT", {"default": 24, "min": 12, "max": 60, "step": 1}),
+                "seed": ("INT", {"default": 2026, "min": 0, "max": 2**31 - 1, "step": 1}),
+                "lock_character_picture1": (
+                    "BOOLEAN",
+                    {
+                        "default": True,
+                        "tooltip": "Prepends <Picture 1> character/wardrobe/kitchen lock to Keyframes 2, 3, and 4 so MiniMax H3 Image preserves the exact same actor across every beat.",
+                    },
+                ),
+            }
+        }
+
+    RETURN_TYPES = (
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+        "STRING",
+    )
+    RETURN_NAMES = (
+        "screenplay_markdown",
+        "frame_prompt_1",
+        "frame_prompt_2",
+        "frame_prompt_3",
+        "frame_prompt_4",
+        "video_prompt_1",
+        "video_prompt_2",
+        "video_prompt_3",
+        "video_prompt_4",
+        "music_caption",
+        "music_lyrics",
+        "hook_caption",
+        "reveal_caption",
+        "timeline_project_json",
+    )
+    FUNCTION = "compile_screenplay"
+    CATEGORY = CATEGORY_V2
+    DESCRIPTION = (
+        "Compiles local-LLM screenplay JSON into 4 character-consistent keyframe prompts, 4 MiniMax H3 video+dialogue+SFX "
+        "shot prompts, MiniMax Music 3 cues, vertical Hook/Reveal captions, and a GAPVideoTimelineEditor project JSON."
+    )
+
+    def compile_screenplay(
+        self,
+        llm_screenplay_text: str,
+        original_idea: str,
+        width: int,
+        height: int,
+        shot_frames: int,
+        fps: int,
+        seed: int,
+        lock_character_picture1: bool,
+    ):
+        fallback = _build_fallback_screenplay(original_idea)
+        parsed = _extract_json_object(llm_screenplay_text)
+        source_mode = "Local LLM JSON"
+        if not parsed or not isinstance(parsed.get("shots"), list) or len(parsed.get("shots") or []) < 2:
+            data = fallback
+            source_mode = "Resilient Director Fallback (LLM output was empty or non-JSON)"
+        else:
+            data = parsed
+
+        title = str(data.get("title") or fallback["title"]).strip()
+        expanded_story = str(data.get("expanded_story") or fallback["expanded_story"]).strip()
+        character_lock = str(data.get("character_lock") or fallback["character_lock"]).strip()
+        style_lock = str(data.get("style_lock") or fallback["style_lock"]).strip()
+        music_caption = str(data.get("music_caption") or fallback["music_caption"]).strip()
+        music_lyrics = str(data.get("music_lyrics") or fallback["music_lyrics"]).strip()
+        hook_caption = str(data.get("hook_caption") or fallback["hook_caption"]).strip()[:48]
+        reveal_caption = str(data.get("reveal_caption") or fallback["reveal_caption"]).strip()[:48]
+
+        raw_shots = list(data.get("shots") or [])
+        while len(raw_shots) < 4:
+            raw_shots.append(fallback["shots"][len(raw_shots)])
+        shots = raw_shots[:4]
+
+        frame_prompts: list[str] = []
+        video_prompts: list[str] = []
+        timeline_shots: list[dict[str, Any]] = []
+        timeline_transitions: list[dict[str, Any]] = []
+        md_lines = [
+            f"# {title}",
+            f"*Compiler Source: {source_mode}*",
+            "",
+            "## Expanded Story",
+            expanded_story,
+            "",
+            "## Character & World Lock",
+            character_lock,
+            "",
+            "## Music Direction (MiniMax Music 3)",
+            f"- **Caption:** {music_caption}",
+            f"- **Hook Overlay:** `{hook_caption}` | **Reveal Overlay:** `{reveal_caption}`",
+            "",
+            "## 4-Beat Screenplay & Shot List",
+        ]
+
+        snapped_frames = align_h3_frames(shot_frames)
+        safe_w = round_multiple(width, 32)
+        safe_h = round_multiple(height, 32)
+        safe_fps = max(12, int(fps))
+
+        for idx, raw_shot in enumerate(shots):
+            shot = raw_shot if isinstance(raw_shot, dict) else fallback["shots"][idx]
+            beat_name = str(shot.get("beat") or f"Beat {idx + 1}").strip()
+            fp = str(shot.get("frame_prompt") or fallback["shots"][idx]["frame_prompt"]).strip()
+            vp = str(shot.get("video_prompt") or fallback["shots"][idx]["video_prompt"]).strip()
+            dlg = str(shot.get("dialogue") or "").strip().strip('"').strip("'")
+            sfx = str(shot.get("sfx") or "").strip()
+            trans = str(shot.get("transition") or ("crossfade" if idx == 2 else "cut")).strip().lower()
+            if trans not in ("cut", "crossfade", "wipe_left", "wipe_right", "slide_left", "slide_right"):
+                trans = "cut"
+
+            if idx == 0 or not lock_character_picture1:
+                full_frame_prompt = f"{fp} Character & setting: {character_lock}. Style: {style_lock}."
+            else:
+                full_frame_prompt = (
+                    f"Keeping the exact same character, face, hair, clothing, lighting, and setting from <Picture 1>, "
+                    f"{fp} Style: {style_lock}."
+                )
+
+            video_parts = [vp, f"Character continuity: {character_lock}."]
+            if dlg:
+                video_parts.append(f'Spoken dialogue in expressive natural voice: "{dlg}"')
+            if sfx:
+                video_parts.append(f"Synchronized stereo sound effects: {sfx}.")
+            video_parts.append(f"Style: {style_lock}.")
+            full_video_prompt = " ".join(video_parts)
+
+            frame_prompts.append(full_frame_prompt)
+            video_prompts.append(full_video_prompt)
+
+            shot_id = f"shot_{idx + 1:02d}"
+            timeline_shots.append(
+                {
+                    "id": shot_id,
+                    "name": beat_name,
+                    "enabled": True,
+                    "mode": "t2v",
+                    "editorial_frames": snapped_frames,
+                    "prompt_original": full_video_prompt,
+                    "negative_prompt": "",
+                    "seed": int(seed) + idx * 101,
+                    "references": [],
+                }
+            )
+            if idx > 0:
+                timeline_transitions.append(
+                    {
+                        "id": f"tr_{idx:02d}",
+                        "from_shot": f"shot_{idx:02d}",
+                        "to_shot": shot_id,
+                        "treatment": trans,
+                        "frames": 10 if trans != "cut" else 0,
+                        "prompt": "",
+                        "seed": None,
+                    }
+                )
+
+            md_lines.extend(
+                [
+                    f"### {idx + 1}. {beat_name} ({snapped_frames / safe_fps:.1f}s)",
+                    f"- **Keyframe:** {fp}",
+                    f"- **Action & Camera:** {vp}",
+                    f'- **Dialogue:** "{dlg}"' if dlg else "- **Dialogue:** *(visual comedy / none)*",
+                    f"- **SFX:** {sfx or 'natural ambience'}",
+                    "",
+                ]
+            )
+
+        timeline_project = {
+            "schema_version": 1,
+            "project_id": f"idea_{_slugify(title, 'short')[:24]}_{int(seed) % 10000:04d}",
+            "name": title,
+            "revision": 1,
+            "fps": {"numerator": safe_fps, "denominator": 1},
+            "output": {"width": safe_w, "height": safe_h, "container": "mp4"},
+            "model": {"profile_id": "minimax-h3", "profile_version": 1, "components": {}, "settings": {"steps": 8}},
+            "seed": int(seed),
+            "negative_prompt": "",
+            "options": {
+                "chain_end_frames": False,
+                "enhance_before_generate": False,
+                "include_music_in_segments": True,
+                "transition_timing": "preserve",
+                "generated_audio": "mix",
+                "generated_audio_gain_db": 0.0,
+            },
+            "enhancer": {"text_encoder": "", "seed": 0},
+            "assets": [],
+            "shots": timeline_shots,
+            "transitions": timeline_transitions,
+            "music_tracks": [],
+            "markers": [0, snapped_frames, snapped_frames * 2, snapped_frames * 3],
+            "editor_state": {},
+        }
+
+        screenplay_markdown = "\n".join(md_lines)
+        timeline_project_json = json.dumps(timeline_project, indent=2, ensure_ascii=False)
+        return (
+            screenplay_markdown,
+            frame_prompts[0],
+            frame_prompts[1],
+            frame_prompts[2],
+            frame_prompts[3],
+            video_prompts[0],
+            video_prompts[1],
+            video_prompts[2],
+            video_prompts[3],
+            music_caption,
+            music_lyrics,
+            hook_caption,
+            reveal_caption,
+            timeline_project_json,
+        )
+
+
 V2_NODE_CLASS_MAPPINGS = {
     "GeekatplayH3AcceleratorConfig": GeekatplayH3AcceleratorConfig,
     "GeekatplayLowVRAMOptimizer": GeekatplayLowVRAMOptimizer,
@@ -1340,6 +1929,8 @@ V2_NODE_CLASS_MAPPINGS = {
     "GeekatplayCatalogLauncher": GeekatplayCatalogLauncher,
     "GeekatplayResourceMonitor": GeekatplayResourceMonitor,
     "GeekatplayVideoCompareGrid": GeekatplayVideoCompareGrid,
+    "GeekatplayIdeaToScreenplayBrief": GeekatplayIdeaToScreenplayBrief,
+    "GeekatplayScreenplayTimelineCompiler": GeekatplayScreenplayTimelineCompiler,
 }
 
 V2_NODE_DISPLAY_NAME_MAPPINGS = {
@@ -1349,4 +1940,6 @@ V2_NODE_DISPLAY_NAME_MAPPINGS = {
     "GeekatplayCatalogLauncher": "Geekatplay Workflow Catalog Launcher",
     "GeekatplayResourceMonitor": "Geekatplay Live Resource Monitor",
     "GeekatplayVideoCompareGrid": "Geekatplay Video Compare Grid",
+    "GeekatplayIdeaToScreenplayBrief": "Geekatplay Idea -> Director Prompt",
+    "GeekatplayScreenplayTimelineCompiler": "Geekatplay Screenplay -> Shots & Timeline",
 }

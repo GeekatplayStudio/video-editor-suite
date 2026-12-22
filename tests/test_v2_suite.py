@@ -133,7 +133,7 @@ class VideoSuiteV2Test(unittest.TestCase):
     def test_catalog_and_workflows_integrity(self):
         payload = catalog_routes.build_catalog_response()
         workflows = payload["workflows"]
-        self.assertEqual(len(workflows), 33)
+        self.assertEqual(len(workflows), 34)
         # Ensure single unified workflow folder (no duplicate example_workflows/ folder)
         self.assertFalse((ROOT / "example_workflows").exists())
 
@@ -188,6 +188,72 @@ class VideoSuiteV2Test(unittest.TestCase):
         self.assertEqual(tuple(out_img.shape), (4, 96, 196, 3))
         self.assertIn("Model A", summary)
 
+    def test_idea_to_screenplay_and_timeline_compiler(self):
+        brief_node = v2_nodes.GeekatplayIdeaToScreenplayBrief()
+        sys_p, user_p, w, h, frames, music_sec = brief_node.build_brief(
+            movie_idea="A confident cook tries to cook eggs in a vertical short with a funny reveal.",
+            format_preset="9:16 Vertical Short (768x1344)",
+            visual_style="Cinematic Live-Action Comedy",
+            story_structure="Hook -> Build -> Chaos -> Funny Reveal",
+            music_style="Playful Pizzicato & Upbeat Comedy",
+            shot_frames=124,
+            custom_style_notes="",
+        )
+        self.assertEqual((w, h, frames), (768, 1344, 124))
+        self.assertEqual(frames % 17, 5)
+        self.assertGreaterEqual(music_sec, 20.0)
+        self.assertIn("JSON", sys_p)
+        self.assertIn("cook", user_p.lower())
+
+        compiler = v2_nodes.GeekatplayScreenplayTimelineCompiler()
+        # 1) Test valid LLM JSON wrapped in <think> + ```json fences
+        sample_llm = (
+            "<think>planning beats</think>\n```json\n"
+            + json.dumps(
+                {
+                    "title": "Egg Master",
+                    "expanded_story": "A smug chef fails at eggs and serves cereal.",
+                    "character_lock": "Energetic chef in white coat in warm sunlit kitchen",
+                    "style_lock": "35mm comedy film",
+                    "music_caption": "Upbeat pizzicato comedy score, 118 BPM",
+                    "music_lyrics": "[Intro]\n(playful)\n[Outro]\n(sting)",
+                    "hook_caption": "WATCH THIS CHEF",
+                    "reveal_caption": "MICHELIN CEREAL",
+                    "shots": [
+                        {"beat": "Hook", "frame_prompt": "Chef holds egg", "video_prompt": "Chef spins egg", "dialogue": "Easy.", "sfx": "tap", "transition": "cut"},
+                        {"beat": "Build", "frame_prompt": "Chef seasons pan", "video_prompt": "Butter sizzles", "dialogue": "Pure art!", "sfx": "sizzle", "transition": "cut"},
+                        {"beat": "Chaos", "frame_prompt": "Egg flies up", "video_prompt": "Pan flips wildly", "dialogue": "Uh oh!", "sfx": "splat", "transition": "crossfade"},
+                        {"beat": "Reveal", "frame_prompt": "Chef lifts cloche", "video_prompt": "Reveals cereal bowl", "dialogue": "Five stars.", "sfx": "ding", "transition": "cut"},
+                    ],
+                }
+            )
+            + "\n```"
+        )
+        out = compiler.compile_screenplay(sample_llm, "cook eggs", w, h, frames, 24, 2026, True)
+        md, f1, f2, f3, f4, v1, v2, v3, v4, m_cap, m_lyr, hook, rev, tl_json = out
+        self.assertIn("Egg Master", md)
+        self.assertNotIn("<Picture 1>", f1)
+        self.assertIn("<Picture 1>", f2)
+        self.assertIn("<Picture 1>", f3)
+        self.assertIn("<Picture 1>", f4)
+        self.assertIn('"Easy."', v1)
+        self.assertIn('"Five stars."', v4)
+        self.assertEqual((hook, rev), ("WATCH THIS CHEF", "MICHELIN CEREAL"))
+        self.assertIn("pizzicato", m_cap.lower())
+
+        # Verify timeline_project_json passes Timeline Editor's normalize_project!
+        tl_project = _load_module_as_package("timeline_project", ROOT / "timeline" / "project.py")
+        normalized = tl_project.normalize_project(tl_json)
+        self.assertEqual(len(normalized["shots"]), 4)
+        self.assertEqual(normalized["output"]["width"], 768)
+        self.assertEqual(normalized["output"]["height"], 1344)
+
+        # 2) Test resilient fallback when LLM returns empty or non-JSON text
+        fb_out = compiler.compile_screenplay("sorry I forgot JSON", "cook trying to cook eggs", w, h, frames, 24, 2026, True)
+        self.assertIn("Fallback", fb_out[0])
+        self.assertIn("<Picture 1>", fb_out[2])
+        self.assertEqual(len(tl_project.normalize_project(fb_out[13])["shots"]), 4)
+
     def test_v2_workflows_have_valid_links_and_groups(self):
         v2_files = [
             "00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json",
@@ -202,6 +268,7 @@ class VideoSuiteV2Test(unittest.TestCase):
             "09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json",
             "10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json",
             "11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json",
+            "12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json",
         ]
         for filename in v2_files:
             with self.subTest(filename=filename):

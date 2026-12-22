@@ -1,6 +1,6 @@
 {
   "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "license_notice": "MiniMax H3 open weights carry non-commercial / geographic restrictions under the MiniMax H3 Community License; verify official terms before commercial use. Wan 2.2 (Apache 2.0) and Editorial workflows have no commercial restrictions.",
   "categories": [
     "All",
@@ -45,7 +45,7 @@
         "vae/minimax_h3_audio_vae_fp32.safetensors"
       ],
       "best_for": "Cinematic 768x1344 clips with synchronized stereo speech & SFX on 24GB GPUs",
-      "when_to_use": "Your daily driver on RTX 3090/4090 for 5s\u201315s T2V or I2V with native stereo audio.",
+      "when_to_use": "Your daily driver on RTX 3090/4090 for 5s–15s T2V or I2V with native stereo audio.",
       "key_tips": "Connect the optional LoadImage node to first_frame for I2V; check MiniMax H3 license before commercial use."
     },
     {
@@ -137,7 +137,7 @@
     },
     {
       "id": "wow_h3_actor_recast_swap",
-      "title": "WOW \u00b7 MiniMax H3 Actor Recast & Motion Swap (Viggle-Style)",
+      "title": "WOW · MiniMax H3 Actor Recast & Motion Swap (Viggle-Style)",
       "filename": "06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap (Viggle-Style).json",
       "path": "workflows/06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap (Viggle-Style).json",
       "thumbnail": "catalog/previews/wow_h3_actor_recast_swap.png",
@@ -158,7 +158,7 @@
     },
     {
       "id": "wow_ai_music_video_music3_ltx25",
-      "title": "WOW \u00b7 One-Click AI Music Video (MiniMax Music 3 -> LTX-2.5)",
+      "title": "WOW · One-Click AI Music Video (MiniMax Music 3 -> LTX-2.5)",
       "filename": "07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json",
       "path": "workflows/07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json",
       "thumbnail": "catalog/previews/wow_ai_music_video_music3_ltx25.png",
@@ -182,7 +182,7 @@
     },
     {
       "id": "wow_ltx25_ripple_restyler",
-      "title": "WOW \u00b7 LTX-2.5 Ripple First-Frame Video Restyler",
+      "title": "WOW · LTX-2.5 Ripple First-Frame Video Restyler",
       "filename": "08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json",
       "path": "workflows/08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json",
       "thumbnail": "catalog/previews/wow_ltx25_ripple_restyler.png",
@@ -203,7 +203,7 @@
     },
     {
       "id": "wow_fasth3_8step_cinema",
-      "title": "WOW \u00b7 FastH3 8-Step Cinema + Pika H3 Flex (24GB)",
+      "title": "WOW · FastH3 8-Step Cinema + Pika H3 Flex (24GB)",
       "filename": "09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json",
       "path": "workflows/09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json",
       "thumbnail": "catalog/previews/wow_fasth3_8step_cinema.png",
@@ -224,7 +224,7 @@
     },
     {
       "id": "wow_wan22_commercial_4step_moe",
-      "title": "WOW \u00b7 Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0)",
+      "title": "WOW · Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0)",
       "filename": "10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json",
       "path": "workflows/10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json",
       "thumbnail": "catalog/previews/wow_wan22_commercial_4step_moe.png",
@@ -247,7 +247,7 @@
     },
     {
       "id": "wow_side_by_side_showdown",
-      "title": "WOW \u00b7 Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5)",
+      "title": "WOW · Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5)",
       "filename": "11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json",
       "path": "workflows/11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json",
       "thumbnail": "catalog/previews/wow_side_by_side_showdown.png",
@@ -272,8 +272,36 @@
       "key_tips": "Switch GeekatplayVideoCompareGrid layout between Side-by-Side, Stacked, or animated Split Wipe."
     },
     {
+      "id": "wow_one_idea_short_film_studio",
+      "title": "WOW · One-Idea AI Short Film Studio (All-Local LLM + Frames + Music + Video)",
+      "filename": "12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json",
+      "path": "workflows/12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json",
+      "thumbnail": "catalog/previews/wow_one_idea_short_film_studio.png",
+      "vram_min": "16GB-24GB",
+      "speed_tier": "End-to-End Studio",
+      "category": "MiniMax H3",
+      "low_vram_friendly": false,
+      "description": "Enter one short or detailed movie idea (default: vertical 9:16 comedy about a cook making eggs with an opening hook and funny reveal). Runs 100% locally: Qwen 3.5 9B expands the idea into a 4-beat screenplay, MiniMax H3 Image generates character-locked keyframes, MiniMax Music 3 composes the score, MiniMax H3 8-Step Turbo renders 4 shots with dialogue & SFX, and Geekatplay nodes cut, title, mix, and export the final MP4.",
+      "models_required": [
+        "text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+        "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "vae/minimax_h3_image_vae_fp16.safetensors",
+        "diffusion_models/minimax_music3_dit_int8_convrot.safetensors",
+        "text_encoders/minimax_music3_text_encoder_pruned_int8_convrot.safetensors",
+        "vae/minimax_music3_dav.safetensors",
+        "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+        "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+        "vae/minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "best_for": "One-prompt vertical 9:16 comedy shorts, Reels/Shorts/TikTok story films, and all-local script-to-final-edit pipelines",
+      "when_to_use": "Use when you want to go from a single idea to a fully edited, scored, captioned, character-consistent multi-shot movie in one local ComfyUI queue.",
+      "key_tips": "Keyframe 1 locks the actor and kitchen via <Picture 1> into Keyframes 2-4; paste timeline_project_json into GAPVideoTimelineEditor anytime to tweak individual beats."
+    },
+    {
       "id": "tve_unified_local_generate",
-      "title": "Timeline Video Editor \u00b7 Unified Local Generate",
+      "title": "Timeline Video Editor · Unified Local Generate",
       "filename": "Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json",
       "path": "workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json",
       "thumbnail": "catalog/previews/tve_unified_local_generate.png",
@@ -291,7 +319,7 @@
     },
     {
       "id": "tve_local_model_templates",
-      "title": "Timeline Video Editor \u00b7 Local Model Templates (All Models)",
+      "title": "Timeline Video Editor · Local Model Templates (All Models)",
       "filename": "Geekatplay Video Editor Suite - Timeline Video Editor - Local Model Templates.json",
       "path": "workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Local Model Templates.json",
       "thumbnail": "catalog/previews/tve_local_model_templates.png",
@@ -309,7 +337,7 @@
     },
     {
       "id": "tve_music_timing",
-      "title": "Timeline Video Editor \u00b7 Music Timing & Beat Snap",
+      "title": "Timeline Video Editor · Music Timing & Beat Snap",
       "filename": "Geekatplay Video Editor Suite - Timeline Video Editor - Music Timing.json",
       "path": "workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Music Timing.json",
       "thumbnail": "catalog/previews/tve_music_timing.png",
@@ -328,7 +356,7 @@
     },
     {
       "id": "tve_ref_first_last",
-      "title": "Timeline Video Editor \u00b7 Reference & First-Last Shots (H3)",
+      "title": "Timeline Video Editor · Reference & First-Last Shots (H3)",
       "filename": "Geekatplay Video Editor Suite - Timeline Video Editor - Reference and First-Last Shots.json",
       "path": "workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Reference and First-Last Shots.json",
       "thumbnail": "catalog/previews/tve_ref_first_last.png",
@@ -347,7 +375,7 @@
     },
     {
       "id": "tve_resume_reassemble",
-      "title": "Timeline Video Editor \u00b7 Resume & Reassemble",
+      "title": "Timeline Video Editor · Resume & Reassemble",
       "filename": "Geekatplay Video Editor Suite - Timeline Video Editor - Resume and Reassemble.json",
       "path": "workflows/Geekatplay Video Editor Suite - Timeline Video Editor - Resume and Reassemble.json",
       "thumbnail": "catalog/previews/tve_resume_reassemble.png",
@@ -365,7 +393,7 @@
     },
     {
       "id": "editorial_clip_editor_export",
-      "title": "Editorial \u00b7 Clip Editor & Export",
+      "title": "Editorial · Clip Editor & Export",
       "filename": "Geekatplay Video Editor Suite - Clip Editor Export.json",
       "path": "workflows/Geekatplay Video Editor Suite - Clip Editor Export.json",
       "thumbnail": "catalog/previews/editorial_clip_editor_export.png",
@@ -381,7 +409,7 @@
     },
     {
       "id": "editorial_full_edit_chain",
-      "title": "Editorial \u00b7 Full Edit Chain + Music Bed",
+      "title": "Editorial · Full Edit Chain + Music Bed",
       "filename": "Geekatplay Video Editor Suite - Full Edit Chain.json",
       "path": "workflows/Geekatplay Video Editor Suite - Full Edit Chain.json",
       "thumbnail": "catalog/previews/editorial_full_edit_chain.png",
@@ -393,11 +421,11 @@
       "models_required": [],
       "best_for": "Polished multi-clip edits with transitions, background music, and titles",
       "when_to_use": "Use to finish and package clips generated by MiniMax H3, LTX-2.5, or external cameras.",
-      "key_tips": "Editorial only \u2014 GAPMotionTextFX burns stylized titles and freeze-frames onto clips."
+      "key_tips": "Editorial only — GAPMotionTextFX burns stylized titles and freeze-frames onto clips."
     },
     {
       "id": "editorial_overlay_showcase",
-      "title": "Editorial \u00b7 Overlay & PiP Showcase",
+      "title": "Editorial · Overlay & PiP Showcase",
       "filename": "Geekatplay Video Editor Suite - Overlay Showcase.json",
       "path": "workflows/Geekatplay Video Editor Suite - Overlay Showcase.json",
       "thumbnail": "catalog/previews/editorial_overlay_showcase.png",
@@ -413,7 +441,7 @@
     },
     {
       "id": "editorial_transition_showcase",
-      "title": "Editorial \u00b7 Transition Showcase",
+      "title": "Editorial · Transition Showcase",
       "filename": "Geekatplay Video Editor Suite - Transition Showcase.json",
       "path": "workflows/Geekatplay Video Editor Suite - Transition Showcase.json",
       "thumbnail": "catalog/previews/editorial_transition_showcase.png",
@@ -447,7 +475,7 @@
     },
     {
       "id": "smart_timeline_planner",
-      "title": "Smart Timeline \u00b7 Mixed-Mode Planner & Assembler",
+      "title": "Smart Timeline · Mixed-Mode Planner & Assembler",
       "filename": "Geekatplay Video Editor Suite - Smart Timeline Planner.json",
       "path": "workflows/Geekatplay Video Editor Suite - Smart Timeline Planner.json",
       "thumbnail": "catalog/previews/smart_timeline_planner.png",
@@ -463,7 +491,7 @@
     },
     {
       "id": "smart_timeline_director_debug",
-      "title": "Smart Timeline \u00b7 Director Route Debugger",
+      "title": "Smart Timeline · Director Route Debugger",
       "filename": "Geekatplay Video Editor Suite - Smart Timeline Director Debug.json",
       "path": "workflows/Geekatplay Video Editor Suite - Smart Timeline Director Debug.json",
       "thumbnail": "catalog/previews/smart_timeline_director_debug.png",
@@ -479,7 +507,7 @@
     },
     {
       "id": "smart_timeline_director_render",
-      "title": "Smart Timeline \u00b7 Director Render Lane (LTX-2.5)",
+      "title": "Smart Timeline · Director Render Lane (LTX-2.5)",
       "filename": "Geekatplay Video Editor Suite - Smart Timeline Director Render.json",
       "path": "workflows/Geekatplay Video Editor Suite - Smart Timeline Director Render.json",
       "thumbnail": "catalog/previews/smart_timeline_director_render.png",
@@ -502,7 +530,7 @@
     },
     {
       "id": "smart_timeline_fflf_lane",
-      "title": "Smart Timeline \u00b7 First/Last Frame Render Lane",
+      "title": "Smart Timeline · First/Last Frame Render Lane",
       "filename": "Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json",
       "path": "workflows/Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json",
       "thumbnail": "catalog/previews/smart_timeline_fflf_lane.png",
@@ -525,7 +553,7 @@
     },
     {
       "id": "smart_timeline_v2v_lane",
-      "title": "Smart Timeline \u00b7 Guide-Video (V2V) Lane",
+      "title": "Smart Timeline · Guide-Video (V2V) Lane",
       "filename": "Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json",
       "path": "workflows/Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json",
       "thumbnail": "catalog/previews/smart_timeline_v2v_lane.png",
@@ -548,7 +576,7 @@
     },
     {
       "id": "smart_timeline_unified_render",
-      "title": "Smart Timeline \u00b7 Unified Director + FFLF Render",
+      "title": "Smart Timeline · Unified Director + FFLF Render",
       "filename": "Geekatplay Video Editor Suite - Smart Timeline Unified Render.json",
       "path": "workflows/Geekatplay Video Editor Suite - Smart Timeline Unified Render.json",
       "thumbnail": "catalog/previews/smart_timeline_unified_render.png",
@@ -640,7 +668,7 @@
     },
     {
       "id": "ltx_i2v_fflf_2stage_v6",
-      "title": "LTX-2.5 I2V First/Last Frame \u00b7 2-Stage (v6)",
+      "title": "LTX-2.5 I2V First/Last Frame · 2-Stage (v6)",
       "filename": "Geekatplay Video Editor Suite - LTX 2.5 I2V First-Last (2-Stage).json",
       "path": "workflows/Geekatplay Video Editor Suite - LTX 2.5 I2V First-Last (2-Stage).json",
       "thumbnail": "catalog/previews/ltx_i2v_fflf_2stage_v6.png",
@@ -663,7 +691,7 @@
     },
     {
       "id": "ltx_i2v_fflf_3stage_v6",
-      "title": "LTX-2.5 I2V First/Last Frame \u00b7 3-Stage (v6)",
+      "title": "LTX-2.5 I2V First/Last Frame · 3-Stage (v6)",
       "filename": "Geekatplay Video Editor Suite - LTX 2.5 I2V First-Last (3-Stage).json",
       "path": "workflows/Geekatplay Video Editor Suite - LTX 2.5 I2V First-Last (3-Stage).json",
       "thumbnail": "catalog/previews/ltx_i2v_fflf_3stage_v6.png",

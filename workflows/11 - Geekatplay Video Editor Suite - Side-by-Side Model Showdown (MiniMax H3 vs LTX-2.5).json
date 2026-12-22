@@ -754,9 +754,9 @@
         864,
         480,
         121,
-        "None"
+        "Cache Only (Fast)"
       ],
-      "title": "Full VRAM Purge (H3 -> LTX-2.5)",
+      "title": "Empty Cache After the H3 Decode",
       "color": "#1D3554",
       "bgcolor": "#294B75"
     },

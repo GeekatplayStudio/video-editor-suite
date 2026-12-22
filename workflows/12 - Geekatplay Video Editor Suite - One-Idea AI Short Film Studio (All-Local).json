@@ -580,9 +580,9 @@
         768,
         1344,
         124,
-        "None"
+        "Cache Only (Fast)"
       ],
-      "title": "Stage 1 Purge · Unload LLM Before Keyframes",
+      "title": "Empty Cache After the LLM",
       "color": "#1D3554",
       "bgcolor": "#294B75"
     },
@@ -977,7 +977,7 @@
         "Preset Default",
         true
       ],
-      "title": "H3 Accelerator · SageAttention Auto",
+      "title": "H3 Turbo Flow Shift (only the model output is used)",
       "color": "#302647",
       "bgcolor": "#423561"
     },
@@ -2171,9 +2171,9 @@
         768,
         1344,
         124,
-        "None"
+        "Cache Only (Fast)"
       ],
-      "title": "Stage 2 Purge · Unload Image Model Before Video/Music",
+      "title": "Empty Cache After Keyframe 4",
       "color": "#1D3554",
       "bgcolor": "#294B75"
     },
@@ -2629,9 +2629,9 @@
         768,
         1344,
         124,
-        "None"
+        "Cache Only (Fast)"
       ],
-      "title": "Stage 3 Purge · Unload Music 3 Before Video",
+      "title": "Empty Cache After the Score",
       "color": "#4A2E3F",
       "bgcolor": "#5E3A50"
     },

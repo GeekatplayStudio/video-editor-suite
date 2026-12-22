@@ -6,7 +6,7 @@
 
 Picks MiniMax H3 size, length and step count for a VRAM tier and accelerator mode. It does not patch attention or manage memory; ComfyUI does that (`--use-sage-attention`, `--lowvram`, `--reserve-vram`).
 
-- **Inputs:** `vram_preset` (`24GB Fast` 1344x768 / 124 frames, `12-16GB Balanced` 1024x576 / 124, `8GB Ultra-Low` 832x480 / 81), `checkpoint_preference`, `accelerator_mode`, `aspect_ratio` (`16:9 Landscape`, `9:16 Portrait`, `1:1 Square`), `duration_preset`, `snap_to_h3_grid`, and optional `model`.
+- **Inputs:** `vram_preset` (`24GB Fast` 1344x768 / 124 frames, `12-16GB Balanced` 1024x576 / 124, `8GB Ultra-Low` 832x480 / 73), `checkpoint_preference`, `accelerator_mode`, `aspect_ratio` (`16:9 Landscape`, `9:16 Portrait`, `1:1 Square`), `duration_preset`, `snap_to_h3_grid`, and optional `model`.
 - **`accelerator_mode`:** `h3_accelerator_turbo_8step` (8 steps), `h3_accelerator_turbo_4step` (4), `temporal_upscaler_4x_v2` (6 steps, video shift 7.0; the name is historical, this mode does not upscale anything) and `standard_20step` (20). Audio shift is 3.0 in all modes; video shift is 12.0 except in `temporal_upscaler_4x_v2`.
 - **`checkpoint_preference`:** only reported in `config_json` and `summary` as the recommended diffusion model file. Load the file with your own loader.
 - **`model`:** if connected, the output model gets the mode's video and audio flow shift, the same as `ModelSamplingMiniMaxH3`. If not connected, `model` is `None`.
@@ -18,7 +18,7 @@ Picks MiniMax H3 size, length and step count for a VRAM tier and accelerator mod
 Caps resolution and frame count to a VRAM tier, outputs matching `VAEDecodeTiled` sizes, and can empty the cache or unload models at its place in the graph. It does not limit how much VRAM ComfyUI uses; start ComfyUI with `--lowvram` or `--reserve-vram` for that.
 
 - **Inputs:** `vram_profile`, `enforce_resolution_cap`, `requested_width`, `requested_height`, `requested_frames`, `purge_stage`, and optional wildcard `passthrough`.
-- **`vram_profile` caps:** `8GB Ultra-Low` 832x480 pixels / 81 frames / VAE tile 256 / temporal 32; `12GB Balanced` 1024x576 / 124 / 384 / 48; `16GB Comfort` 1280x704 / 192 / 512 / 64; `24GB Workstation` 1344x768 / 362 / 768 / 96.
+- **`vram_profile` caps:** `8GB Ultra-Low` 832x480 pixels / 73 frames / VAE tile 256 / temporal 32; `12GB Balanced` 1024x576 / 124 / 384 / 48; `16GB Comfort` 1280x704 / 192 / 512 / 64; `24GB Workstation` 1344x768 / 362 / 768 / 96.
 - **`enforce_resolution_cap`:** when on, scales the requested size down to the tier's pixel budget (kept a multiple of 32) and clamps the frame count. When off, only rounds to a multiple of 32.
 - **`purge_stage`:** `None`, `Cache Only (Fast)`, or `Unload Models + Full Purge (8GB Stage Boundary)`. The purge runs when the node executes, so it re-runs only when its inputs change. Unloading forces every model to load again.
 - **Outputs:** `passthrough` (unchanged), `safe_width`, `safe_height`, `safe_frames`, `vae_tile_size`, `vae_temporal_size`, `memory_report`. It is an output node.

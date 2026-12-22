@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio · MiniMax H3 8GB Low-VRAM Turbo\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write your scene** in **Your Prompt**.\n2. Keep **Duration & Speed** on `8GB Ultra-Low`. The 8GB guard caps the video at **832×480 / 81 frames**.\n3. **Run.** The text encoder runs on the CPU, 20 blocks are swapped, VRAM is purged between stages and the video is decoded in tiles.\n\n**Example loaded:** a text-only shot from the *Where Are You?* neon-city story; `neon-city/12-back-alley-walker.jpg` in `input/geekatplay_example` shows the look. Type your own scene to replace it.\n\n## Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-h3-8gb` or get them from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3):\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `vae/minimax_h3_audio_vae_fp32.safetensors`\n\n**License:** MiniMax H3 weights use the MiniMax H3 Community License (non-commercial / regional limits). Check it before commercial use.\n"
+        "# Geekatplay Studio · MiniMax H3 8GB Low-VRAM Turbo\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write your scene** in **Your Prompt**.\n2. Keep **Duration & Speed** on `8GB Ultra-Low`. The 8GB guard caps the request at **832×480 / 73 frames** (about 3 s), a length on MiniMax H3's 17k+5 frame grid.\n3. **Run.** The text encoder runs on the CPU, the cache is emptied between stages and the video is decoded in tiles.\n\n**Example loaded:** a text-only shot from the *Where Are You?* neon-city story; `neon-city/12-back-alley-walker.jpg` in `input/geekatplay_example` shows the look. Type your own scene to replace it.\n\n## Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-h3-8gb` or get them from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3):\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `vae/minimax_h3_audio_vae_fp32.safetensors`\n\n**License:** MiniMax H3 weights use the MiniMax H3 Community License (non-commercial / regional limits). Check it before commercial use.\n"
       ],
       "title": "How It Works · 8GB VRAM Guard",
       "color": "#163742",
@@ -300,7 +300,7 @@
         "pruned_int8_convrot",
         "h3_accelerator_turbo_8step",
         "16:9 Landscape",
-        "8GB Safe (~3.4s / 81f)",
+        "8GB Safe (~3s / 73f)",
         false
       ],
       "title": "Duration & Speed (8GB Preset)",
@@ -409,10 +409,10 @@
         true,
         832,
         480,
-        81,
-        "Cache Only (Fast)"
+        73,
+        "None"
       ],
-      "title": "Stage 0 · 8GB Guard (20-Block Swap + 480p/81f Cap)",
+      "title": "Stage 0 · 8GB Guard (832x480 / 73f Cap)",
       "color": "#4F381A",
       "bgcolor": "#6B4C23"
     },
@@ -577,10 +577,10 @@
         true,
         832,
         480,
-        81,
-        "None"
+        73,
+        "Cache Only (Fast)"
       ],
-      "title": "Stage 1->2 Purge · Unload Text Encoder",
+      "title": "Stage 1->2 · Empty Cache",
       "color": "#4F381A",
       "bgcolor": "#6B4C23"
     },
@@ -880,10 +880,10 @@
         true,
         832,
         480,
-        81,
-        "None"
+        73,
+        "Cache Only (Fast)"
       ],
-      "title": "Stage 2->3 Purge · Unload DiT Before VAE",
+      "title": "Stage 2->3 · Empty Cache Before VAE",
       "color": "#1D3554",
       "bgcolor": "#294B75"
     },
@@ -1503,7 +1503,7 @@
     },
     {
       "id": 4,
-      "title": "3A. 8GB GUARD & TEXT ENCODER PURGE (nothing to set here)",
+      "title": "3A. 8GB GUARD & CACHE PURGE (nothing to set here)",
       "bounding": [
         0,
         1152,
@@ -1529,7 +1529,7 @@
     },
     {
       "id": 6,
-      "title": "3C. PURGE & TILED DECODE (nothing to set here)",
+      "title": "3C. CACHE PURGE & TILED DECODE (nothing to set here)",
       "bounding": [
         1758,
         1152,

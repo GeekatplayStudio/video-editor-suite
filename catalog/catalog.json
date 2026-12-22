@@ -79,7 +79,7 @@
       "speed_tier": "8GB Optimized",
       "category": "MiniMax H3",
       "low_vram_friendly": true,
-      "description": "Dedicated 8GB VRAM MiniMax H3 pipeline with CPU-offloaded NVFP4 text encoder, 480p/81-frame guard, and tiled VAE decode. Start ComfyUI with --lowvram on 8GB cards.",
+      "description": "Dedicated 8GB VRAM MiniMax H3 pipeline with CPU-offloaded NVFP4 text encoder, 480p/73-frame guard, and tiled VAE decode. Start ComfyUI with --lowvram on 8GB cards.",
       "models_required": [
         "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
         "loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
@@ -89,7 +89,7 @@
       ],
       "best_for": "Running MiniMax H3 locally on 8GB consumer GPUs without OOM crashes",
       "when_to_use": "Use on RTX 3060 Ti / 3070 / 4060 (8GB) or laptops with constrained VRAM.",
-      "key_tips": "Keep enforce_resolution_cap enabled (832x480 / 81f); ComfyUI offloads models between stages on its own."
+      "key_tips": "Keep enforce_resolution_cap enabled (832x480 / 73f); ComfyUI offloads models between stages on its own."
     },
     {
       "id": "h3_temporal_upscaler_4xv2",
@@ -101,7 +101,7 @@
       "speed_tier": "2-Pass Upscale",
       "category": "MiniMax H3",
       "low_vram_friendly": false,
-      "description": "Two-pass MiniMax H3 workflow: an 864x480 draft in 8 steps, then a latent upscale to 1536x864 (about 1.8x) and a 6-step refine pass. Pass-1 stereo audio is decoded once and sent to the export untouched.",
+      "description": "Two-pass MiniMax H3 workflow: a 1024x576 draft in 8 steps (size from Duration & Speed), then a 1.5x latent upscale to 1536x864 and a 6-step refine pass. Pass-1 stereo audio is decoded once and sent to the export untouched.",
       "models_required": [
         "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
         "loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
@@ -110,7 +110,7 @@
         "vae/minimax_h3_audio_vae_fp32.safetensors"
       ],
       "best_for": "Sharper H3 shots without regenerating the first-pass voice or stereo audio",
-      "when_to_use": "Use when you want more detail than a single 864x480 pass while keeping the Pass-1 speech.",
+      "when_to_use": "Use when you want more detail than a single 1024x576 pass while keeping the Pass-1 speech.",
       "key_tips": "Pass-2 refine denoise defaults to 0.42 (6 steps); Group 3B routes Pass-1 VAEDecodeAudio straight to export."
     },
     {
@@ -333,7 +333,7 @@
       ],
       "best_for": "Comparing local models side by side, including Wan 2.2 (Apache 2.0)",
       "when_to_use": "Use to test which local video models are installed and ready on your workstation.",
-      "key_tips": "Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Wan 2.2 14B 4-step (t2v), Kandinsky 5 Lite (i2v). The other templates follow ComfyUI reference workflows and were not rendered here."
+      "key_tips": "Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Wan 2.2 14B 4-step (t2v), Kandinsky 5 Lite (i2v). The other templates follow ComfyUI reference workflows and were not rendered here. ComfyUI's Run button has nothing to render in this workflow; press Generate in each editor."
     },
     {
       "id": "tve_music_timing",

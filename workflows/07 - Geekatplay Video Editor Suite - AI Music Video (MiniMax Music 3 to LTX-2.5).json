@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 AI Music Video\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write the song** style and lyrics in **Song Style, Lyrics & Length** (default `10s`).\n2. **Describe the video** in **Video Prompt**.\n3. **Run.** Music 3 composes a stereo song and is unloaded, then LTX-2.5 renders a video synced to the song.\n\n**Example loaded:** the song and video prompts tell the neon-city *Where Are You?* story (see the `neon-city` images in `input/geekatplay_example`).\n\nThe video length is set on its own in **Video Size & Length** (`193` frames = 8 s). Match it to the song.\n\n## Models (`ComfyUI/models/`)\n- `diffusion_models/minimax_music3_dit_int8_convrot.safetensors`\n- `text_encoders/minimax_music3_text_encoder_pruned_int8_convrot.safetensors`\n- `vae/minimax_music3_dav.safetensors`\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/ltx-2.5-video-vae-bf16.safetensors`\n- `vae/ltx-2.5-audio-vae-bf16.safetensors`\n"
+        "# Geekatplay Studio \u00b7 AI Music Video\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write the song** style and lyrics in **Song Style, Lyrics & Length** (`8.04` s, the length of the video).\n2. **Describe the video** in **Video Prompt**.\n3. **Run.** Music 3 composes a stereo song, the cache is emptied, then LTX-2.5 renders a video synced to the song. ComfyUI offloads Music 3 when LTX-2.5 needs the memory.\n\n**Example loaded:** the song and video prompts tell the neon-city *Where Are You?* story (see the `neon-city` images in `input/geekatplay_example`).\n\nThe video length is set on its own in **Video Size & Length** (`193` frames = 8.04 s at 24 fps). Change the song length and the video length together.\n\n## Models (`ComfyUI/models/`)\n- `diffusion_models/minimax_music3_dit_int8_convrot.safetensors`\n- `text_encoders/minimax_music3_text_encoder_pruned_int8_convrot.safetensors`\n- `vae/minimax_music3_dav.safetensors`\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/ltx-2.5-video-vae-bf16.safetensors`\n- `vae/ltx-2.5-audio-vae-bf16.safetensors`\n"
       ],
       "title": "How It Works \u00b7 One-Click AI Music Video",
       "color": "#163742",
@@ -234,10 +234,10 @@
       },
       "widgets_values": [
         "Moody cyberpunk synthwave, 100 BPM, pulsing analog bass, glassy arpeggios, rain-soaked reverb, breathy female vocal, cinematic night-city mix.",
-        "[Verse]\nRain on the crossing, a thousand lights\nYour broken screen still glows tonight\n[Chorus]\nWhere are you, where are you\nNeon is calling me down the avenue",
+        "[Chorus]\nWhere are you, where are you\nNeon is calling me down the avenue",
         707,
         "randomize",
-        10.0,
+        8.04,
         2.0,
         50
       ],
@@ -282,7 +282,7 @@
         "Node name for S&R": "EmptyMiniMaxMusic3LatentAudio"
       },
       "widgets_values": [
-        10.0,
+        8.04,
         1
       ],
       "title": "Empty Music 3 Latent",
@@ -622,9 +622,9 @@
         1280,
         704,
         193,
-        "None"
+        "Cache Only (Fast)"
       ],
-      "title": "Unload Music 3 Before LTX-2.5",
+      "title": "Empty Cache Before LTX-2.5",
       "color": "#4F381A",
       "bgcolor": "#6B4C23"
     },
@@ -1835,7 +1835,7 @@
     },
     {
       "id": 5,
-      "title": "3B. VRAM PURGE",
+      "title": "3B. CACHE PURGE",
       "bounding": [
         1220,
         1120,

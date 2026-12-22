@@ -1,8 +1,8 @@
 {
   "id": "e1fcb3a1-2f7d-4c6d-9a59-b1d14c308f6a",
   "revision": 0,
-  "last_node_id": 16,
-  "last_link_id": 20,
+  "last_node_id": 19,
+  "last_link_id": 25,
   "nodes": [
     {
       "id": 1,
@@ -435,7 +435,9 @@
         {
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            21
+          ]
         }
       ],
       "properties": {
@@ -803,7 +805,9 @@
         {
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            22
+          ]
         }
       ],
       "properties": {
@@ -1049,12 +1053,16 @@
         {
           "name": "custom_width",
           "type": "INT",
-          "links": null
+          "links": [
+            24
+          ]
         },
         {
           "name": "custom_height",
           "type": "INT",
-          "links": null
+          "links": [
+            25
+          ]
         },
         {
           "name": "seed",
@@ -1134,12 +1142,12 @@
         {
           "name": "custom_width_input",
           "type": "INT",
-          "link": null
+          "link": 24
         },
         {
           "name": "custom_height_input",
           "type": "INT",
-          "link": null
+          "link": 25
         }
       ],
       "outputs": [
@@ -1176,7 +1184,9 @@
         {
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            23
+          ]
         }
       ],
       "properties": {
@@ -1471,6 +1481,114 @@
       "color": "#1A3E57",
       "bgcolor": "#235375",
       "title": "Finished Video · Preview & Save (Turn On After Joining)"
+    },
+    {
+      "id": 17,
+      "type": "PreviewAny",
+      "pos": [
+        3950,
+        316
+      ],
+      "size": [
+        420,
+        270
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "Director Values (Run to Check)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 18,
+      "type": "PreviewAny",
+      "pos": [
+        3950,
+        1098
+      ],
+      "size": [
+        420,
+        340
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "Guide Video (Run to Check)",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
+    },
+    {
+      "id": 19,
+      "type": "PreviewAny",
+      "pos": [
+        3950,
+        1988
+      ],
+      "size": [
+        420,
+        270
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "title": "First & Last Frames (Run to Check)",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     }
   ],
   "links": [
@@ -1633,6 +1751,46 @@
       16,
       1,
       "AUDIO"
+    ],
+    [
+      21,
+      7,
+      14,
+      17,
+      0,
+      "STRING"
+    ],
+    [
+      22,
+      13,
+      5,
+      18,
+      0,
+      "STRING"
+    ],
+    [
+      23,
+      12,
+      6,
+      19,
+      0,
+      "STRING"
+    ],
+    [
+      24,
+      11,
+      12,
+      12,
+      3,
+      "INT"
+    ],
+    [
+      25,
+      11,
+      13,
+      12,
+      4,
+      "INT"
     ]
   ],
   "groups": [

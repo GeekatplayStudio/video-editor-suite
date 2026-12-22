@@ -2,7 +2,7 @@
   "id": "734f1c63-9b41-50e5-a138-f3588ba5da9b",
   "revision": 0,
   "last_node_id": 26,
-  "last_link_id": 34,
+  "last_link_id": 36,
   "nodes": [
     {
       "id": 1,
@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 MiniMax H3 Two-Pass Upscaler\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write your scene** in **Your Prompt**.\n2. **Pick the duration** in **Duration & Speed**.\n3. **Run.** Pass 1 renders an `864\u00d7480` draft in 8 steps. Pass 2 upscales the video latent to `1536\u00d7864` and refines it in 6 steps at `0.42` denoise.\n\n**Example loaded:** a text-only drone shot of the *Where Are You?* neon city (see `neon-city/04-scramble-crossing.jpg`). Pass 2 sharpens the signs, rain and reflections.\n\nThe pass 1 sound is decoded directly (**3B. AUDIO BYPASS**), so voices and effects stay untouched.\n\n## Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-h3` or get them from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3):\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `vae/minimax_h3_audio_vae_fp32.safetensors`\n\n**License:** MiniMax H3 weights use the MiniMax H3 Community License (non-commercial / regional limits). Check it before commercial use.\n"
+        "# Geekatplay Studio \u00b7 MiniMax H3 Two-Pass Upscaler\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write your scene** in **Your Prompt**.\n2. **Pick the duration** in **Duration & Speed**.\n3. **Run.** Pass 1 renders a `1024\u00d7576` draft in 8 steps. Pass 2 upscales the video latent 1.5x to `1536\u00d7864` and refines it in 6 steps at `0.42` denoise. The aspect ratio in **Duration & Speed** sets both passes (9:16 gives `576\u00d71024`, then `864\u00d71536`).\n\n**Example loaded:** a text-only drone shot of the *Where Are You?* neon city (see `neon-city/04-scramble-crossing.jpg`). Pass 2 sharpens the signs, rain and reflections.\n\nThe pass 1 sound is decoded directly (**3B. AUDIO BYPASS**), so voices and effects stay untouched.\n\n## Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-h3` or get them from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3):\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `vae/minimax_h3_audio_vae_fp32.safetensors`\n\n**License:** MiniMax H3 weights use the MiniMax H3 Community License (non-commercial / regional limits). Check it before commercial use.\n"
       ],
       "title": "How It Works \u00b7 2-Pass Upscaler + Audio Bypass",
       "color": "#163742",
@@ -246,12 +246,16 @@
         {
           "name": "width",
           "type": "INT",
-          "links": null
+          "links": [
+            35
+          ]
         },
         {
           "name": "height",
           "type": "INT",
-          "links": null
+          "links": [
+            36
+          ]
         },
         {
           "name": "length",
@@ -293,7 +297,7 @@
         "cnr_id": "comfyui-geekatplay-video-editor-suite"
       },
       "widgets_values": [
-        "24GB Fast",
+        "12-16GB Balanced",
         "pruned_int8_convrot",
         "temporal_upscaler_4x_v2",
         "16:9 Landscape",
@@ -342,6 +346,22 @@
           "link": null
         },
         {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 35
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 36
+        },
+        {
           "name": "length",
           "type": "INT",
           "widget": {
@@ -371,11 +391,11 @@
       },
       "widgets_values": [
         "Slow aerial drone glide over a rain-soaked neon Tokyo district at night, umbrellas crossing a scramble intersection far below, giant pink and cyan billboards glowing through the rain, wet streets mirroring the lights, steady rain and distant traffic hum.",
-        864,
-        480,
+        1024,
+        576,
         124
       ],
-      "title": "Your Prompt \u00b7 Pass 1 (864x480)",
+      "title": "Your Prompt \u00b7 Pass 1 (1024x576)",
       "color": "#1A4552",
       "bgcolor": "#235B6B"
     },
@@ -690,14 +710,14 @@
     },
     {
       "id": 16,
-      "type": "LatentUpscale",
+      "type": "LatentUpscaleBy",
       "pos": [
         1251,
         1412
       ],
       "size": [
         270,
-        150
+        110
       ],
       "flags": {},
       "order": 15,
@@ -719,15 +739,13 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "LatentUpscale"
+        "Node name for S&R": "LatentUpscaleBy"
       },
       "widgets_values": [
         "bislerp",
-        1536,
-        864,
-        "disabled"
+        1.5
       ],
-      "title": "Upscale Video Latent (1536x864)",
+      "title": "Upscale Video Latent 1.5x (1536x864)",
       "color": "#4F381A",
       "bgcolor": "#6B4C23"
     },
@@ -1293,7 +1311,7 @@
       7,
       3,
       8,
-      4,
+      6,
       "INT"
     ],
     [
@@ -1527,6 +1545,22 @@
       25,
       0,
       "VIDEO"
+    ],
+    [
+      35,
+      7,
+      1,
+      8,
+      4,
+      "INT"
+    ],
+    [
+      36,
+      7,
+      2,
+      8,
+      5,
+      "INT"
     ]
   ],
   "groups": [

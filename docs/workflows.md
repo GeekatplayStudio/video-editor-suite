@@ -6,7 +6,7 @@
 
 The numbered workflows (`00`-`12`) follow one layout: color-coded groups from left to right, with **1. START HERE** and a note that lists the model files and folders first. Each has a `GeekatplayResourceMonitor` node. Workflows `01`-`12` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player and saves to the output folder. `GAPVideoExporter` writes `output/Geekatplay/VideoEditorSuite/...` and shows its own preview on the node.
 
-The other workflows end differently: the LTX Director, LTX I2V First/Last and most Smart Timeline render workflows use `SaveVideo` only; the editorial workflows, Smart Timeline Planner and LipSync GAP Bridge use `GAPVideoExporter` only; the Timeline Video Editor workflows use `GAPTimelineResult`.
+The other workflows end differently: the LTX Director, LTX I2V First/Last and most Smart Timeline render workflows use `SaveVideo` only; Full Edit Chain uses both; the other editorial workflows, Smart Timeline Planner and LipSync GAP Bridge use `GAPVideoExporter` only; the Timeline Video Editor workflows use `GAPTimelineResult`. Timeline Video Editor - Local Model Templates has no output node, so **Run** renders nothing there: press **Generate** in each editor.
 
 ### Flagship workflows (`00`-`12`)
 
@@ -15,8 +15,8 @@ The other workflows end differently: the LTX Director, LTX I2V First/Last and mo
 | `00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json` | 0GB | Starter hub with Catalog Launcher, Live Resource Monitor, VRAM matrix and Local Director bridge |
 | `01 - Geekatplay Video Editor Suite - MiniMax H3 T2V I2V Fast (24GB).json` | 24GB | Pruned `int8_convrot` checkpoint, 8-step Turbo LoRA and native stereo audio |
 | `02 - Geekatplay Video Editor Suite - MiniMax H3 R2V Character Lock (24GB).json` | 24GB | Character, wardrobe, style and voice lock with `<Picture 1>`, `<Picture 2>`, `<Audio 1>` |
-| `03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json` | 8GB | NVFP4 text encoder on the CPU, 832x480 / 81-frame caps, tiled VAE decode and cache purges. Start ComfyUI with `--lowvram` |
-| `04 - Geekatplay Video Editor Suite - MiniMax H3 Two-Pass Upscale.json` | 16GB | 864x480 draft, latent upscale to 1536x864 (about 1.8x), 6-step refine; Pass-1 `VAEDecodeAudio` goes straight to the export |
+| `03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json` | 8GB | NVFP4 text encoder on the CPU, 832x480 / 73-frame caps (on the H3 frame grid), tiled VAE decode and cache purges. Start ComfyUI with `--lowvram` |
+| `04 - Geekatplay Video Editor Suite - MiniMax H3 Two-Pass Upscale.json` | 16GB | 1024x576 draft (size from Duration & Speed), 1.5x latent upscale to 1536x864, 6-step refine; Pass-1 `VAEDecodeAudio` goes straight to the export |
 | `05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 1440p.json` | 24GB | Audio-driven LTX-2.5: 1280x704, then 2x latent spatial upscale to 2560x1408 |
 | `06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap.json` | 24GB | Recast an actor (`<Picture 1>`) into a driving video (`<Video 1>` + `<Audio 1>`) |
 | `07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json` | 24GB | Music 3 composes a stereo song, then LTX-2.5 renders a video synced to it |
@@ -26,7 +26,7 @@ The other workflows end differently: the LTX Director, LTX I2V First/Last and mo
 | `11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json` | 24GB | One prompt through MiniMax H3, then LTX-2.5, joined into a labeled comparison clip |
 | `12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json` | 16-24GB | One idea -> local Qwen 3.5 9B screenplay -> MiniMax H3 Image keyframes -> Music 3 score -> 4 MiniMax H3 8-step shots -> cuts, titles, music ducking, MP4 |
 
-The nine LTX Director, LTX I2V First/Last and Smart Timeline render workflows use LTX-2.5 22B Distilled (`int8_convrot`) and `GAPIntAffine` instead of an external math node pack.
+The nine LTX Director, LTX I2V First/Last and Smart Timeline render workflows use LTX-2.5 22B Distilled (`int8_convrot`) and `GAPIntAffine` or core math nodes instead of an external math node pack.
 
 ### Where The Models Come From
 

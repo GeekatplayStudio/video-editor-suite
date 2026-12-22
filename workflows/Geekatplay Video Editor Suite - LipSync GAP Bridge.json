@@ -1,8 +1,8 @@
 {
   "id": "3eec52f0-6820-4508-b590-d911e23047ec",
   "revision": 0,
-  "last_node_id": 10,
-  "last_link_id": 9,
+  "last_node_id": 8,
+  "last_link_id": 6,
   "nodes": [
     {
       "id": 1,
@@ -13,7 +13,7 @@
       ],
       "size": [
         1140,
-        351
+        385
       ],
       "flags": {},
       "order": 0,
@@ -25,7 +25,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 Lip-Sync\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com) \u00b7 [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nUse it after you have a clip with a visible face.\n\n## You only need three steps\n1. **Upload the video** on the left.\n2. **Upload the voice** on the right. Trim it only to sync part of the clip.\n3. **Run.** The synced clip is saved. Keep `frame_rate` the same as the source clip.\n\n## Needs an add-on\n- Install `GeekatplayStudio/ComfyUI-LipSync-GAP` into `ComfyUI/custom_nodes` and run its `install.bat`. It adds `models/latentsync/latentsync_unet.pt`, the Whisper model and `latentsync/weights/face_landmarker.task`. Without it, two nodes here show as missing.\n- **Checkpoint VAE** (`models/checkpoints/`): defaults to `v2-1_768-ema-pruned.safetensors` (any SD 1.5 / SD 2.1 checkpoint works \u2014 only its VAE is used).\n- **Lip-Sync UNet** (`models/latentsync/`): `unet/latentsync_unet.pt` (installed by `ComfyUI-LipSync-GAP`).\n\n## From a Smart Timeline\nConnect `speech_audio_path` to `audio_input`, `speech_trim_start_seconds` to `start_time_input` and `target_duration_seconds` to `duration_input`.\n"
+        "# Geekatplay Studio · Lip-Sync\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nUse it after you have a clip with a visible face.\n\n## You only need three steps\n1. **Upload the video** on the left.\n2. **Upload the voice** on the right. Trim it only to sync part of the clip.\n3. **Run.** The synced clip is saved. Keep `frame_rate` the same as the source clip.\n\n**Example loaded:** the pilot close-up from `video/steampunk-airship-takeoff.mp4` (0–6 s) and 0:30–0:36 of `music/song-by.mp3`. The add-on redraws the mouth to follow the loaded audio and saves the clip with that audio; music without vocals gives little mouth movement, so use a voice recording for real dialogue.\n\n## Needs an add-on\n- Install `GeekatplayStudio/ComfyUI-LipSync-GAP` into `ComfyUI/custom_nodes` and run its `install.bat`. It adds `models/latentsync/latentsync_unet.pt`, the Whisper model and `latentsync/weights/face_landmarker.task`. Without it, two nodes here show as missing.\n- **Checkpoint VAE** (`models/checkpoints/`): defaults to `v2-1_768-ema-pruned.safetensors` (any SD 1.5 / SD 2.1 checkpoint works — only its VAE is used).\n- **Lip-Sync UNet** (`models/latentsync/`): `unet/latentsync_unet.pt` (installed by `ComfyUI-LipSync-GAP`).\n\n## From a Smart Timeline\nConnect `speech_audio_path` to `audio_input`, `speech_trim_start_seconds` to `start_time_input` and `target_duration_seconds` to `duration_input`.\n"
       ],
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -163,13 +163,13 @@
         "Node name for S&R": "GAPLoadVideoUI"
       },
       "widgets_values": [
-        "",
+        "geekatplay_example/video/steampunk-airship-takeoff.mp4",
+        0.0,
+        6.0,
+        6.0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        144,
+        144,
         "maintain aspect ratio",
         0,
         0,
@@ -184,7 +184,7 @@
       ],
       "color": "#1A4552",
       "bgcolor": "#235B6B",
-      "title": "Your Video \u00b7 Upload & Trim"
+      "title": "Your Video · Upload & Trim"
     },
     {
       "id": 5,
@@ -242,17 +242,17 @@
         "Node name for S&R": "GAPLoadAudioUI"
       },
       "widgets_values": [
-        "none",
-        0,
-        0,
-        0,
+        "geekatplay_example/music/song-by.mp3",
+        30.0,
+        36.0,
+        6.0,
         null,
         null,
         ""
       ],
       "color": "#1A4552",
       "bgcolor": "#235B6B",
-      "title": "Your Voice \u00b7 Upload & Trim"
+      "title": "Your Voice · Upload & Trim"
     },
     {
       "id": 6,
@@ -290,16 +290,14 @@
           "name": "images",
           "type": "IMAGE",
           "links": [
-            5,
-            7
+            5
           ]
         },
         {
           "name": "audio",
           "type": "AUDIO",
           "links": [
-            6,
-            8
+            6
           ]
         }
       ],
@@ -324,10 +322,10 @@
       "type": "GAPVideoExporter",
       "pos": [
         1940,
-        682
+        412
       ],
       "size": [
-        340,
+        680,
         718
       ],
       "flags": {},
@@ -378,96 +376,6 @@
       "color": "#154234",
       "bgcolor": "#1E5E4A",
       "title": "Save the Video (Format & Quality)"
-    },
-    {
-      "id": 9,
-      "type": "CreateVideo",
-      "pos": [
-        1940,
-        412
-      ],
-      "size": [
-        340,
-        230
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "images",
-          "type": "IMAGE",
-          "link": 7
-        },
-        {
-          "name": "audio",
-          "shape": 7,
-          "type": "AUDIO",
-          "link": 8
-        },
-        {
-          "name": "fps",
-          "type": "FLOAT",
-          "widget": {
-            "name": "fps"
-          },
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "VIDEO",
-          "type": "VIDEO",
-          "links": [
-            9
-          ]
-        }
-      ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "Node name for S&R": "CreateVideo"
-      },
-      "widgets_values": [
-        24.0
-      ],
-      "color": "#154234",
-      "bgcolor": "#1E5E4A",
-      "title": "Join Picture & Sound"
-    },
-    {
-      "id": 10,
-      "type": "SaveVideo",
-      "pos": [
-        2320,
-        412
-      ],
-      "size": [
-        480,
-        520
-      ],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "video",
-          "type": "VIDEO",
-          "link": 9
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "Node name for S&R": "SaveVideo"
-      },
-      "widgets_values": [
-        "Geekatplay/VideoEditorSuite/LipSync_GAP_Bridge",
-        "auto",
-        "auto"
-      ],
-      "color": "#154234",
-      "bgcolor": "#1E5E4A",
-      "title": "Finished Video \u00b7 Preview & Save"
     }
   ],
   "links": [
@@ -518,41 +426,17 @@
       7,
       1,
       "AUDIO"
-    ],
-    [
-      7,
-      6,
-      0,
-      9,
-      0,
-      "IMAGE"
-    ],
-    [
-      8,
-      6,
-      1,
-      9,
-      1,
-      "AUDIO"
-    ],
-    [
-      9,
-      9,
-      0,
-      10,
-      0,
-      "VIDEO"
     ]
   ],
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE \u00b7 Video & Voice",
+      "title": "1. START HERE · Video & Voice",
       "bounding": [
         0,
         0,
         1220,
-        1481
+        1515
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -565,7 +449,7 @@
         1280,
         0,
         560,
-        1481
+        1515
       ],
       "color": "#3F335E",
       "font_size": 24,
@@ -573,12 +457,12 @@
     },
     {
       "id": 3,
-      "title": "3. RESULT \u00b7 Lip-Sync & Save",
+      "title": "3. RESULT · Lip-Sync & Save",
       "bounding": [
         1900,
         0,
-        1250,
-        1481
+        760,
+        1515
       ],
       "color": "#184D3D",
       "font_size": 24,
@@ -616,6 +500,5 @@
       "package": "ComfyUI-Geekatplay-VideoEditorSuite"
     },
     "workflowRendererVersion": "LG"
-  },
-  "version": 0.4
+  }
 }

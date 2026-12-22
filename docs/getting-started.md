@@ -1,40 +1,58 @@
 # Getting Started
 
-## v2 Quick Start (`install_or_update.bat` + Master Workflow Browser)
+## Quick Start (`install_or_update.bat` + Workflow Browser)
 
 1. Place `ComfyUI-Geekatplay-VideoEditorSuite` inside `ComfyUI/custom_nodes`.
-2. Run **`install_or_update.bat`** to detect ComfyUI's Python (`python_embeded` or `.venv`), install lightweight deps (`requirements.txt`, `huggingface_hub`, `psutil`) **without modifying PyTorch or CUDA**, check `sageattention`, and audit your installed MiniMax H3 / LTX-2.5 models.
-   - `install_or_update.bat --download-h3` — Download missing MiniMax H3 (24GB + 8GB) weights.
-   - `install_or_update.bat --download-h3-8gb` — Download missing MiniMax H3 8GB Low-VRAM weights only.
-   - `install_or_update.bat --download-ltx25` — Download missing LTX-2.5 weights (gated Hugging Face repo `Lightricks/LTX-2.5`).
-   - `install_or_update.bat --check-only` — Audit environment and models without downloading.
-3. Restart ComfyUI and click **🎬 Geekatplay Templates** in the top menu bar (or open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`) to browse all **27 workflows** with thumbnails, VRAM badges, category filters, and one-click loading.
+2. Run **`install_or_update.bat`** with one of the options below. It finds ComfyUI's Python (`python_embeded` or `.venv`), installs `requirements.txt`, `huggingface_hub` and `psutil` without changing PyTorch (skipped if ComfyUI is still using that Python), then runs `setup_models.py`.
+   - No option: install the Python packages, then list which MiniMax H3 files are missing. Nothing is downloaded and LTX-2.5 files are not checked.
+   - `--check-only`: no pip; list missing MiniMax H3 and LTX-2.5 files.
+   - `--deps-only`: Python packages only; skip the model step.
+   - `--download-h3`: Python packages, then download the 7 missing MiniMax H3 files (24GB and 8GB sets) from `Comfy-Org/MiniMax-H3`.
+   - `--download-h3-8gb`: Python packages, then download only the 5 files the 8GB workflow needs.
+   - `--download-ltx25`: Python packages, then download the 5 LTX-2.5 files from the gated `Lightricks/LTX-2.5` repo. Accept its license on Hugging Face and run `hf auth login` first.
+   - `--download-all`: Python packages, then download every missing MiniMax H3 and LTX-2.5 file.
+   - `--models-root PATH`, `--python PATH`, `--no-pause`: use another models folder or Python, or exit without waiting for a key.
+3. Install **ComfyUI-KJNodes** if you will open the LTX Director, LTX I2V First/Last or Smart Timeline render workflows (9 workflows). `install.bat` clones it; `install_or_update.bat` does not.
+4. Restart ComfyUI and click **Templates** in the action bar (or use **Geekatplay > Geekatplay Templates** in the top menu, or open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`) to browse all **34 workflows** with VRAM badges, category filters and one-click loading.
+
+Tested with ComfyUI 0.49.0 and frontend 1.62.3. `pyproject.toml` declares `requires-comfyui = ">=0.35.0"`; other versions were not tested.
 
 > **MiniMax H3 License Note:** MiniMax H3 open weights are governed by the MiniMax H3 Community License (non-commercial local use vs. commercial and regional restrictions). Check official license terms before commercial use.
 
-## Legacy LTX 2.3 Install With `install.bat`
+### Models no installer downloads
+
+You must get these yourself. Each workflow's note lists the exact folder.
+
+- Workflows `07` and `12`: MiniMax Music 3 (`minimax_music3_dit_int8_convrot`, `minimax_music3_text_encoder_pruned_int8_convrot`, `minimax_music3_dav`).
+- Workflow `12`: `qwen3.5_9b_w4a8_gptq`, `minimax_h3_image_pruned_int8_convrot`, `minimax_h3_image_vae_fp16`.
+- Workflow `09`: `fastvideo_fasth3_8step_v2_pruned_int8_convrot`.
+- Workflow `10`: the Wan 2.2 14B high-noise and low-noise fp8 models, the two LightX2V 4-step LoRAs, `umt5_xxl_fp8_e4m3fn_scaled` and `wan_2.1_vae`.
+- Workflows `06` and `09`: a bypassed, optional LoRA loader. No file is needed unless you enable it.
+- LipSync GAP Bridge: the models of the separate `ComfyUI-LipSync-GAP` add-on.
+
+## LTX-2.3 Files, ffmpeg And ComfyUI-KJNodes With `install.bat`
 
 1. Copy `ComfyUI-Geekatplay-VideoEditorSuite` into `ComfyUI/custom_nodes`.
 2. Close ComfyUI before the first install so files are not locked.
 3. Open the package folder and run `install.bat`.
-4. Wait for the script to finish installing Python packages, ffmpeg, and the bundled LTX workflow models.
+4. Wait for the script to install Python packages, ffmpeg, `ComfyUI-KJNodes` and the LTX-2.3 model files (a large download).
 5. Restart ComfyUI.
 
-If you only want the editor nodes and do not want to download the LTX model pack yet, run:
+To install only the Python packages and ffmpeg (no KJNodes, no models):
 
 ```bat
 install.bat --deps-only
 ```
 
-If you already installed the suite and only want the model pack later, run:
+To install only `ComfyUI-KJNodes` and the LTX-2.3 files later (no pip; ffmpeg is still checked unless you add `--skip-ffmpeg`):
 
 ```bat
 install.bat --models-only
 ```
 
-## What The Installer Adds
+## What `install.bat` Adds
 
-`install.bat` installs the Python dependencies listed in `requirements.txt`, provisions ffmpeg when needed, clones `ComfyUI-KJNodes` into `ComfyUI/custom_nodes`, installs its `requirements.txt` when Python is writable, and places these model files into your ComfyUI `models` folder for the bundled LTX workflows:
+`install.bat` installs the Python dependencies listed in `requirements.txt`, finds ffmpeg or downloads it (and sets the `VHS_FORCE_FFMPEG_PATH` and `IMAGEIO_FFMPEG_EXE` user variables), clones `ComfyUI-KJNodes` into `ComfyUI/custom_nodes` (needs `git`), installs its `requirements.txt` when Python is writable, and places these files into your ComfyUI `models` folder:
 
 - `models/checkpoints/ltx-2.3-22b-dev-fp8.safetensors`
 - `models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`
@@ -47,17 +65,17 @@ install.bat --models-only
 - `models/loras/ltx-2.3-22b-distilled-lora-384.safetensors`
 - `models/loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`
 
-The last path is created automatically as a workflow-safe alias so the copied LTX workflows open without manual LoRA path edits.
+The last path is created as an alias of the previous LoRA. The shipped LTX workflows (`LTX 2.5 ...` and the Smart Timeline render lanes) load `vae/taeltx2_3.safetensors` from this set and keep a loader for the aliased LoRA bypassed. The other files are for your own LTX-2.3 graphs; the LTX-2.5 files these workflows use come from `install_or_update.bat --download-ltx25`.
 
-The bundled LTX workflows also expect the `VAELoaderKJ` / `Video VAELoader` node from `ComfyUI-KJNodes`. The installer now clones that repo automatically so those workflows do not open with a missing node-pack error.
+The LTX workflows use `VAELoaderKJ` and `LazySwitchKJ` from `ComfyUI-KJNodes` and report a missing node pack if it is not installed.
 
 ## First Launch Checklist
 
 1. Start ComfyUI after the installer finishes.
-2. Confirm that the `Geekatplay Studio/Video Editor Suite` category appears in the node picker.
-3. Load one of the four editor/export demo workflows first if you want to validate the suite without touching AI models.
-4. Use the bundled LTX workflows after that if you want the timeline-guided generation path.
-5. If you skipped Python package installation because ComfyUI was open, close ComfyUI and rerun `install.bat --deps-only` before opening the LTX workflows.
+2. Confirm that the `Geekatplay Studio - Vladimir Chopine/Video Editor Suite` and `Geekatplay/VideoSuite` categories appear in the node picker.
+3. Load one of the four editorial workflows (Clip Editor Export, Full Edit Chain, Overlay Showcase, Transition Showcase) first if you want to validate the suite without touching AI models.
+4. Use the LTX workflows after that if you want the timeline-guided generation path.
+5. If pip was skipped because ComfyUI was open, close ComfyUI and rerun `install_or_update.bat --deps-only` before opening the LTX workflows.
 
 ## First Workflow To Open
 
@@ -65,7 +83,7 @@ To browse every workflow in the suite visually with VRAM tiers and descriptions,
 
 - `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`
 
-For the new v2 MiniMax H3, 8GB Low-VRAM, and LTX-2.5 4K workflows, see **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)**.
+For the MiniMax H3, 8GB Low-VRAM and LTX-2.5 workflows, see **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)**.
 
 If you want the broadest LTX-2.5 Director starting point on one canvas, load:
 
@@ -103,7 +121,7 @@ If you want to start with a single-clip trim and export workflow, load:
 
 - `workflows/Geekatplay Video Editor Suite - Clip Editor Export.json`
 
-These four workflows are the fastest way to confirm that `GAPLoadVideoUI`, `GAPClipEditor`, `GAPLayerComposer`, `GAPTransitionComposer`, `GAPMotionTextFX`, and `GAPVideoExporter` are all wired correctly. They do not require checkpoints, VAEs, or text encoders.
+The four editorial workflows (Transition Showcase, Overlay Showcase, Full Edit Chain, Clip Editor Export) are the fastest way to confirm that `GAPLoadVideoUI`, `GAPClipEditor`, `GAPLayerComposer`, `GAPTransitionComposer`, `GAPMotionTextFX`, and `GAPVideoExporter` are all wired correctly. They do not require checkpoints, VAEs, or text encoders.
 
 ## Timeline Video Editor
 
@@ -186,19 +204,19 @@ Generate again after an edit and only changed shots render. Music and edit effec
 
 ## LTX Workflow Quick Start
 
-1. Run `install.bat` first so the bundled LTX model pack lands in the correct folders.
+1. Run `install_or_update.bat --download-ltx25` for the LTX-2.5 files and `install.bat` for `ComfyUI-KJNodes` and `taeltx2_3.safetensors`.
 2. Open one of the LTX workflows from `workflows/`.
-3. Read the **How It Works** note inside that workflow before queueing anything.
-4. Confirm that the loader nodes inside the workflow are pointed at the downloaded checkpoint, text encoders, VAEs, and upscalers.
+3. Read the note inside that workflow before queueing anything.
+4. Confirm that the loader nodes inside the workflow point at the downloaded transformer, text encoder, VAEs and upscaler.
 5. If you swap in your own files, keep them in the same ComfyUI model folder type so the workflow structure stays valid.
 
 ## Choose The Right LTX Starting Workflow
 
-1. Open `Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json` when you want the compatibility-safe expanded Director canvas plus an in-canvas map to the companion LTX workflows.
-2. Open `LTX Director Example Workflow (Fixed).json` when you want the smaller Director-only canvas for text-to-video with timeline edits, prompt segments, and guide-image timing.
-3. Open `LTX I2V First Last Frame 2 Stage Workflow v6.json` or `LTX I2V First Last Frame 3 Stage Workflow v6.json` when you want a dedicated image-to-video, first/last-frame, or sparse multi-keyframe canvas.
-4. Open `Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json` when you want the bundled reusable guide-video lane that already swaps the manual multi-image guide step for `GAPSmartTimelineGuideVideoPrep` plus `GAPSmartTimelineGuideVideoSequencer`.
-5. Open `LTX I2V FFLF Custom Audio Workflow - SUPPORTS LATEST COMFYUI VERSION - V3.json` when you want the standalone bundled custom-audio or audio-driven path.
+1. Open `Geekatplay Video Editor Suite - LTX 2.5 Director Lab.json` when you want the compatibility-safe expanded Director canvas plus an in-canvas map to the companion LTX workflows.
+2. Open `Geekatplay Video Editor Suite - LTX 2.5 Director (Subgraphs).json` when you want the same Director canvas packaged as subgraphs.
+3. Open `Geekatplay Video Editor Suite - LTX 2.5 I2V First-Last (2-Stage).json` or `... (3-Stage).json` when you want a dedicated image-to-video, first/last-frame, or sparse multi-keyframe canvas.
+4. Open `Geekatplay Video Editor Suite - Smart Timeline V2V Lane.json` when you want the reusable guide-video lane that swaps the manual multi-image guide step for `GAPSmartTimelineGuideVideoPrep` plus `GAPSmartTimelineGuideVideoSequencer`.
+5. Open `Geekatplay Video Editor Suite - LTX 2.5 I2V First-Last Custom Audio.json` when you want the custom-audio or audio-driven path.
 6. Move the output into the Geekatplay editor/export workflows after generation when you want a stable finishing pass with trims, transitions, overlays, titles, and export controls.
 
 ## Mixed-Mode Timeline Planning
@@ -235,13 +253,13 @@ If you prefer to build it manually, the same stable path is `GAPLoadVideoUI` or 
 
 ## Lip-Sync Expectations
 
-- The bundled LTX workflows support custom audio and the LTX audio latent path.
+- The LTX workflows support custom audio and the LTX audio latent path.
 - That makes them suitable for audio-driven shots and for pipelines that need clean audio carried through the render path.
 - For exact mouth matching, install `GeekatplayStudio/ComfyUI-LipSync-GAP` and use `Geekatplay Video Editor Suite - LipSync GAP Bridge.json` after generation.
 
 ## LTX Timeline Safety Notes
 
-- `GAPDirector` now estimates PromptRelay penalty-matrix size before generation starts.
+- `GAPDirector` estimates PromptRelay penalty-matrix size before generation starts.
 - If a timeline job would allocate an oversized video or audio attention mask, the node raises an early error with the estimated matrix size and suggests reducing `duration_frames`, lowering `custom_width` or `custom_height`, shortening the shot, or disconnecting `audio_vae` when audio latents are not required.
 - Large but still allowed jobs log a warning so you can spot risky settings before they become VRAM problems.
 
@@ -249,5 +267,5 @@ If you prefer to build it manually, the same stable path is `GAPLoadVideoUI` or 
 
 - `GAPLoadVideoUI` extracts both `IMAGE` and `AUDIO` outputs, so you can keep audio aligned through editing and export.
 - `GAPVideoExporter` writes to the standard ComfyUI output folder using `folder_paths.get_save_image_path`.
-- `GAPLoadAudioUI` falls back to silence instead of crashing if an audio file is missing or fails to decode.
+- `GAPLoadAudioUI` raises an error when the named audio file is missing or cannot be decoded. Silence is returned only when no audio is selected (`none`).
 - For large videos, work on trimmed sections first and then expand your render range once the edit behaves the way you want.

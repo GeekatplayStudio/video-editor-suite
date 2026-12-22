@@ -12,8 +12,8 @@
         90
       ],
       "size": [
-        440,
-        400
+        520,
+        370
       ],
       "flags": {},
       "order": 0,
@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 LTX-2.5 Ripple First-Frame Restyler\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## Edit Frame 1 -> Propagate Style Across the Whole Video\n1. Upload your **Original Video** in `GAPLoadVideoUI` (sets motion & preserves audio).\n2. Load your **Restyled Frame 1** in `LoadImage` (e.g., new outfit, relit scene, cyberpunk/oil-paint edit).\n3. Describe the target look in **Positive Prompt** and click **Run**.\n\n## Required Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-ltx25` ([Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5)):\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/ltx-2.5-video-vae-bf16.safetensors`\n- `vae/ltx-2.5-audio-vae-bf16.safetensors`\n"
+        "# Geekatplay Studio \u00b7 LTX-2.5 Ripple First-Frame Restyler\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Upload the original video** in **Original Video** (it sets the motion and keeps the sound).\n2. **Load your edited first frame** (new outfit, relit scene, paint style).\n3. **Describe the new look** in **Restyle Prompt** and **Run**.\n\n**Example loaded:** the first 5 s of `video/steampunk-airship-takeoff.mp4` and `video/steampunk-airship-first-frame-moonlit.jpg`, its frame 0 regraded to moonlight. For your own clip, edit its first frame and load both.\n\n## Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-ltx25` (gated repo [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5)):\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/ltx-2.5-video-vae-bf16.safetensors`\n- `vae/ltx-2.5-audio-vae-bf16.safetensors`\n"
       ],
       "title": "How It Works \u00b7 LTX-2.5 Ripple Video Restyler",
       "color": "#163742",
@@ -34,12 +34,12 @@
       "id": 2,
       "type": "LoadImage",
       "pos": [
-        40,
-        520
+        620,
+        90
       ],
       "size": [
-        440,
-        280
+        690,
+        314
       ],
       "flags": {},
       "order": 1,
@@ -63,7 +63,7 @@
         "Node name for S&R": "LoadImage"
       },
       "widgets_values": [
-        "geekatplay_example/lighthouse-wide.jpg",
+        "geekatplay_example/video/steampunk-airship-first-frame-moonlit.jpg",
         "image"
       ],
       "title": "Edited / Restyled Frame 1 (Style Anchor)",
@@ -74,12 +74,12 @@
       "id": 3,
       "type": "GAPLoadVideoUI",
       "pos": [
-        510,
-        90
+        620,
+        484
       ],
       "size": [
-        440,
-        540
+        690,
+        740
       ],
       "flags": {},
       "order": 2,
@@ -118,20 +118,20 @@
         "cnr_id": "comfyui-geekatplay-video-editor-suite"
       },
       "widgets_values": [
-        "",
+        "geekatplay_example/video/steampunk-airship-takeoff.mp4",
+        0.0,
+        5.04,
+        5.04,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        121,
+        121,
         "maintain aspect ratio",
         0,
         0,
         24,
         "seconds",
         0,
-        5,
+        0,
         1,
         1,
         null,
@@ -145,12 +145,12 @@
       "id": 4,
       "type": "GeekatplayResourceMonitor",
       "pos": [
-        510,
-        660
+        40,
+        540
       ],
       "size": [
-        380,
-        365
+        520,
+        452
       ],
       "flags": {},
       "order": 3,
@@ -191,18 +191,17 @@
       },
       "widgets_values": [
         "LTX-2.5 Ripple Restyler Monitor",
-        1000,
         true
       ],
       "title": "Live GPU / VRAM / RAM Monitor",
-      "color": "#152A38",
-      "bgcolor": "#1B384A"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 5,
       "type": "UNETLoader",
       "pos": [
-        1010,
+        1950,
         90
       ],
       "size": [
@@ -230,15 +229,15 @@
         "default"
       ],
       "title": "LTX-2.5 22B Distilled INT8",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 6,
       "type": "CLIPLoader",
       "pos": [
-        1010,
-        210
+        1950,
+        260
       ],
       "size": [
         370,
@@ -267,15 +266,15 @@
         "default"
       ],
       "title": "Gemma-4 12B LTX-2.5",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 7,
       "type": "VAELoader",
       "pos": [
-        1010,
-        350
+        1950,
+        450
       ],
       "size": [
         370,
@@ -303,15 +302,15 @@
         "ltx-2.5-video-vae-bf16.safetensors"
       ],
       "title": "LTX-2.5 Video VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 8,
       "type": "VAELoader",
       "pos": [
-        1010,
-        460
+        1950,
+        610
       ],
       "size": [
         370,
@@ -337,18 +336,18 @@
         "ltx-2.5-audio-vae-bf16.safetensors"
       ],
       "title": "LTX-2.5 Audio VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 9,
       "type": "CLIPTextEncode",
       "pos": [
-        1440,
+        1370,
         90
       ],
       "size": [
-        350,
+        440,
         140
       ],
       "flags": {},
@@ -374,7 +373,7 @@
         "Node name for S&R": "CLIPTextEncode"
       },
       "widgets_values": [
-        "Propagate the exact visual style, lighting, colors, and wardrobe of the edited first frame seamlessly across every frame of the motion clip, crisp cinematic detail."
+        "Moonlit night version of the airship hangar: carry the cool blue moonlight grade of the edited first frame through the whole clip, silver light through the glass roof, deep blue shadows, the red-haired pilot steering the brass wheel with the same motion, no warm sunlight."
       ],
       "title": "Restyle Prompt",
       "color": "#1A4552",
@@ -384,11 +383,11 @@
       "id": 10,
       "type": "CLIPTextEncode",
       "pos": [
-        1440,
-        260
+        1370,
+        310
       ],
       "size": [
-        350,
+        440,
         100
       ],
       "flags": {},
@@ -416,14 +415,16 @@
       "widgets_values": [
         "flickering, inconsistent style, blurry, artifacts, watermark"
       ],
-      "title": "Negative Prompt"
+      "title": "Negative Prompt",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 11,
       "type": "LTXVConditioning",
       "pos": [
-        1440,
-        390
+        40,
+        1414
       ],
       "size": [
         350,
@@ -465,18 +466,21 @@
       },
       "widgets_values": [
         24.0
-      ]
+      ],
+      "title": "Set Frame Rate",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 12,
       "type": "EmptyLTXVLatentVideo",
       "pos": [
-        1440,
-        500
+        1370,
+        490
       ],
       "size": [
-        350,
-        120
+        440,
+        130
       ],
       "flags": {},
       "order": 11,
@@ -500,17 +504,19 @@
         121,
         1
       ],
-      "title": "Target Latent (1280x704, 121f)"
+      "title": "Video Size & Length (1280x704, 121f)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 13,
       "type": "LTXVPreprocess",
       "pos": [
-        1830,
-        90
+        40,
+        1574
       ],
       "size": [
-        260,
+        350,
         80
       ],
       "flags": {},
@@ -538,18 +544,20 @@
       "widgets_values": [
         18
       ],
-      "title": "Preprocess Edited Frame 1"
+      "title": "Preprocess Edited Frame 1",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 14,
       "type": "LTXVAddGuide",
       "pos": [
-        1830,
-        200
+        490,
+        1414
       ],
       "size": [
-        290,
-        160
+        324,
+        202
       ],
       "flags": {},
       "order": 13,
@@ -611,17 +619,19 @@
         0,
         1.0
       ],
-      "title": "Anchor Edited Frame 1 (Strength 1.0)"
+      "title": "Anchor Edited Frame 1 (Strength 1.0)",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 15,
       "type": "LTXVPreprocess",
       "pos": [
-        1830,
-        390
+        40,
+        1734
       ],
       "size": [
-        260,
+        350,
         80
       ],
       "flags": {},
@@ -649,18 +659,20 @@
       "widgets_values": [
         35
       ],
-      "title": "Preprocess Motion Clip"
+      "title": "Preprocess Motion Clip",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 16,
       "type": "LTXVAddGuide",
       "pos": [
-        1830,
-        500
+        490,
+        1696
       ],
       "size": [
-        290,
-        160
+        324,
+        202
       ],
       "flags": {},
       "order": 15,
@@ -724,14 +736,16 @@
         0,
         0.45
       ],
-      "title": "Inject Source Motion Guide (Strength 0.45)"
+      "title": "Inject Source Motion Guide (Strength 0.45)",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 17,
       "type": "LTXVAudioVAEEncode",
       "pos": [
-        2170,
-        90
+        954,
+        1414
       ],
       "size": [
         260,
@@ -765,14 +779,16 @@
         "Node name for S&R": "LTXVAudioVAEEncode"
       },
       "widgets_values": [],
-      "title": "Encode Original Audio"
+      "title": "Encode Original Audio",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 18,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        2170,
-        200
+        954,
+        1574
       ],
       "size": [
         260,
@@ -805,18 +821,21 @@
       "properties": {
         "Node name for S&R": "LTXVConcatAVLatent"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Join Picture & Sound Latents",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 19,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        2170,
-        310
+        1314,
+        1584
       ],
       "size": [
         260,
-        120
+        122
       ],
       "flags": {},
       "order": 18,
@@ -853,14 +872,17 @@
       "widgets_values": [
         1.0,
         1.0
-      ]
+      ],
+      "title": "Guidance (Dual CFG)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 20,
       "type": "ManualSigmas",
       "pos": [
-        2170,
-        460
+        1314,
+        1956
       ],
       "size": [
         260,
@@ -884,14 +906,17 @@
       },
       "widgets_values": [
         "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
-      ]
+      ],
+      "title": "Sigmas",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 21,
       "type": "SamplerEulerAncestral",
       "pos": [
-        2170,
-        570
+        1314,
+        1786
       ],
       "size": [
         260,
@@ -916,17 +941,20 @@
       "widgets_values": [
         0.0,
         1.0
-      ]
+      ],
+      "title": "Sampler (Euler Ancestral)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 22,
       "type": "RandomNoise",
       "pos": [
-        2470,
-        90
+        1314,
+        1414
       ],
       "size": [
-        250,
+        260,
         90
       ],
       "flags": {},
@@ -948,14 +976,17 @@
       "widgets_values": [
         808,
         "randomize"
-      ]
+      ],
+      "title": "Seed",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 23,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        2470,
-        210
+        1674,
+        1414
       ],
       "size": [
         260,
@@ -1010,15 +1041,15 @@
       },
       "widgets_values": [],
       "title": "LTX-2.5 Ripple Sampler",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 24,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        2470,
-        420
+        1674,
+        1674
       ],
       "size": [
         260,
@@ -1051,14 +1082,17 @@
       "properties": {
         "Node name for S&R": "LTXVSeparateAVLatent"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Split Picture & Sound",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 25,
       "type": "LTXVCropGuides",
       "pos": [
-        2470,
-        530
+        1674,
+        1834
       ],
       "size": [
         260,
@@ -1106,14 +1140,17 @@
       "properties": {
         "Node name for S&R": "LTXVCropGuides"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Remove Guide Frames",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 26,
       "type": "VAEDecodeTiled",
       "pos": [
-        2800,
-        120
+        2074,
+        1414
       ],
       "size": [
         270,
@@ -1153,17 +1190,19 @@
         4096,
         64
       ],
-      "title": "Tiled Decode Restyled Video"
+      "title": "Tiled Decode Restyled Video",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 27,
       "type": "CreateVideo",
       "pos": [
-        3110,
-        120
+        2460,
+        90
       ],
       "size": [
-        340,
+        680,
         230
       ],
       "flags": {},
@@ -1213,11 +1252,11 @@
       "id": 28,
       "type": "GAPVideoExporter",
       "pos": [
-        3110,
-        390
+        2460,
+        400
       ],
       "size": [
-        340,
+        680,
         350
       ],
       "flags": {},
@@ -1273,11 +1312,11 @@
       "id": 29,
       "type": "SaveVideo",
       "pos": [
-        3490,
-        120
+        3200,
+        90
       ],
       "size": [
-        480,
+        680,
         520
       ],
       "flags": {},
@@ -1621,12 +1660,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE \u00b7 Edited Frame 1, Source Video & Live Monitor",
+      "title": "1. START HERE \u00b7 Edited Frame & Source Video",
       "bounding": [
-        20,
-        20,
-        960,
-        1030
+        0,
+        0,
+        1850,
+        1264
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -1634,12 +1673,12 @@
     },
     {
       "id": 2,
-      "title": "2. MODELS \u00b7 LTX-2.5 Distilled",
+      "title": "2. MODELS (set once)",
       "bounding": [
-        990,
-        20,
-        410,
-        560
+        1910,
+        0,
+        450,
+        1264
       ],
       "color": "#3F335E",
       "font_size": 24,
@@ -1647,27 +1686,53 @@
     },
     {
       "id": 3,
-      "title": "3. ENGINE \u00b7 Ripple Guidance & Sampling",
+      "title": "4. RESULT \u00b7 Finished Video",
       "bounding": [
-        1420,
-        20,
-        1340,
-        680
+        2420,
+        0,
+        1500,
+        1264
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "3A. GUIDES (nothing to set here)",
+      "bounding": [
+        0,
+        1324,
+        854,
+        752
       ],
       "color": "#233E63",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 4,
-      "title": "4. RESULT \u00b7 Preview & Save Restyled Video",
+      "id": 5,
+      "title": "3B. RENDER (nothing to set here)",
       "bounding": [
-        2780,
-        20,
-        1220,
-        750
+        914,
+        1324,
+        1060,
+        752
       ],
-      "color": "#184D3D",
+      "color": "#224F38",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "3C. DECODE",
+      "bounding": [
+        2034,
+        1324,
+        350,
+        752
+      ],
+      "color": "#233E63",
       "font_size": 24,
       "flags": {}
     }
@@ -1675,15 +1740,109 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.65,
+      "scale": 0.47,
       "offset": [
-        40,
-        40
+        60,
+        100
       ]
     },
     "ue_links": [],
     "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-    "suite_version": "2.1.0"
+    "suite_version": "2.1.0",
+    "linkPresentation": {
+      "2": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "3": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "4": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "5": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "6": {
+        "hidden": true,
+        "label": "image"
+      },
+      "9": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "10": {
+        "hidden": true,
+        "label": "latent"
+      },
+      "12": {
+        "hidden": true,
+        "label": "image"
+      },
+      "15": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "18": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "19": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "20": {
+        "hidden": true,
+        "label": "video_latent"
+      },
+      "22": {
+        "hidden": true,
+        "label": "model"
+      },
+      "23": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "24": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "31": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "32": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "34": {
+        "hidden": true,
+        "label": "samples"
+      },
+      "35": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "36": {
+        "hidden": true,
+        "label": "images"
+      },
+      "37": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "38": {
+        "hidden": true,
+        "label": "images"
+      },
+      "39": {
+        "hidden": true,
+        "label": "audio"
+      }
+    }
   },
   "version": 0.4
 }

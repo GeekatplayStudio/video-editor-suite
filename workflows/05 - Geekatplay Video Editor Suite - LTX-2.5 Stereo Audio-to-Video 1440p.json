@@ -12,8 +12,8 @@
         90
       ],
       "size": [
-        440,
-        410
+        520,
+        400
       ],
       "flags": {},
       "order": 0,
@@ -24,9 +24,9 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 LTX-2.5 Audio-to-Video 4K VFX\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## Native Stereo Audio-to-Video + 2x Latent Spatial Upscaler (24GB+)\n1. Upload/select driving stereo audio in `GAPLoadAudioUI` and edit the **Positive Prompt**.\n2. **Stage 1** encodes audio into joint AV latents (`1280\u00d7704`, 121f @ 24fps).\n3. **Stage 2** doubles resolution via the 2x spatial upscaler (`2560\u00d71408` on 24GB; raise Stage 1 to `1920\u00d71088` on 32GB+ for 4K `3840\u00d72176`).\n\n## Required Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-ltx25` (gated repo [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5)):\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/ltx-2.5-video-vae-bf16.safetensors`\n- `vae/ltx-2.5-audio-vae-bf16.safetensors`\n- `latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors`\n"
+        "# Geekatplay Studio \u00b7 LTX-2.5 Stereo Audio-to-Video\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Upload your stereo track** in **Driving Stereo Audio Track**.\n2. **Describe the picture** in **Your Prompt**.\n3. **Run.** Stage 1 renders `1280\u00d7704`, 121 frames at 24 fps from your audio. Stage 2 doubles it to `2560\u00d71408` with the 2x latent upscaler.\n\n**Example loaded:** `music/cyberpunk-theme.mp3` from 2:01 to 2:06 (5.04 s, the 121 frames of the video) and a prompt from the *Where Are You?* neon-city story. Keep your own trim at frames \u00f7 24 seconds.\n\nOn 32GB+ set Stage 1 to `1920\u00d71088` in **Video Size & Length** for `3840\u00d72176` output.\n\n## Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-ltx25` (gated repo [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5)):\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/ltx-2.5-video-vae-bf16.safetensors`\n- `vae/ltx-2.5-audio-vae-bf16.safetensors`\n- `latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors`\n"
       ],
-      "title": "How It Works \u00b7 LTX-2.5 Stereo Audio-to-Video 4K",
+      "title": "How It Works \u00b7 LTX-2.5 Stereo Audio-to-Video 1440p",
       "color": "#163742",
       "bgcolor": "#1F4C5B"
     },
@@ -34,12 +34,12 @@
       "id": 2,
       "type": "GAPLoadAudioUI",
       "pos": [
-        40,
-        524
+        620,
+        90
       ],
       "size": [
         440,
-        210
+        418
       ],
       "flags": {},
       "order": 1,
@@ -64,20 +64,20 @@
         "cnr_id": "comfyui-geekatplay-video-editor-suite"
       },
       "widgets_values": [
-        "geekatplay_example/beat-120bpm.mp3",
-        0.0,
-        5.0,
-        5.0
+        "geekatplay_example/music/cyberpunk-theme.mp3",
+        121.0,
+        126.04,
+        5.04
       ],
       "title": "Driving Stereo Audio Track",
-      "color": "#5E3A50",
-      "bgcolor": "#492B3E"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 3,
       "type": "UNETLoader",
       "pos": [
-        540,
+        1200,
         90
       ],
       "size": [
@@ -105,15 +105,15 @@
         "default"
       ],
       "title": "LTX-2.5 22B Distilled INT8",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 4,
       "type": "CLIPLoader",
       "pos": [
-        540,
-        220
+        1200,
+        260
       ],
       "size": [
         380,
@@ -142,15 +142,15 @@
         "default"
       ],
       "title": "Gemma-4 12B LTX-2.5 Text Encoder",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 5,
       "type": "VAELoader",
       "pos": [
-        540,
-        370
+        1200,
+        450
       ],
       "size": [
         380,
@@ -177,15 +177,15 @@
         "ltx-2.5-video-vae-bf16.safetensors"
       ],
       "title": "LTX-2.5 Video VAE (BF16)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 6,
       "type": "VAELoader",
       "pos": [
-        540,
-        490
+        1200,
+        610
       ],
       "size": [
         380,
@@ -212,15 +212,15 @@
         "ltx-2.5-audio-vae-bf16.safetensors"
       ],
       "title": "LTX-2.5 Audio VAE (BF16)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 7,
       "type": "LatentUpscaleModelLoader",
       "pos": [
-        540,
-        610
+        1200,
+        770
       ],
       "size": [
         380,
@@ -246,18 +246,18 @@
         "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
       ],
       "title": "LTX-2.5 2x Spatial Upscaler",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 8,
       "type": "CLIPTextEncode",
       "pos": [
-        980,
-        90
+        620,
+        588
       ],
       "size": [
-        360,
+        440,
         160
       ],
       "flags": {},
@@ -283,9 +283,9 @@
         "Node name for S&R": "CLIPTextEncode"
       },
       "widgets_values": [
-        "High-contrast cinematic music-video shot inside a dramatic volumetric concert stage, pulsing rim lights synchronized to the stereo beat, sweeping anamorphic camera glide, razor-sharp 4K VFX clarity."
+        "Neon cyberpunk music video on a rain-soaked Tokyo street at night: a hooded figure walks under a giant pink billboard that asks 'where are you?', holographic signs flicker and pulse on every beat, the camera glides low through the reflections in the puddles, sharp cinematic detail."
       ],
-      "title": "Positive Visual Prompt",
+      "title": "Your Prompt",
       "color": "#1A4552",
       "bgcolor": "#235B6B"
     },
@@ -293,11 +293,11 @@
       "id": 9,
       "type": "CLIPTextEncode",
       "pos": [
-        980,
-        280
+        620,
+        828
       ],
       "size": [
-        360,
+        440,
         120
       ],
       "flags": {},
@@ -325,14 +325,16 @@
       "widgets_values": [
         "blurry, low quality, flickering, static, distorted, watermark, compression artifacts"
       ],
-      "title": "Negative Prompt"
+      "title": "Negative Prompt",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 10,
       "type": "LTXVConditioning",
       "pos": [
-        980,
-        430
+        40,
+        1348
       ],
       "size": [
         360,
@@ -374,17 +376,20 @@
       },
       "widgets_values": [
         24.0
-      ]
+      ],
+      "title": "Set Frame Rate",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 11,
       "type": "EmptyLTXVLatentVideo",
       "pos": [
-        980,
-        560
+        620,
+        1028
       ],
       "size": [
-        360,
+        440,
         130
       ],
       "flags": {},
@@ -409,17 +414,19 @@
         121,
         1
       ],
-      "title": "Base Latent (1280x704 -> 2x = 2560x1408)"
+      "title": "Video Size & Length (Stage 1)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 12,
       "type": "LTXVAudioVAEEncode",
       "pos": [
-        1380,
-        90
+        40,
+        1518
       ],
       "size": [
-        280,
+        360,
         80
       ],
       "flags": {},
@@ -450,17 +457,19 @@
         "Node name for S&R": "LTXVAudioVAEEncode"
       },
       "widgets_values": [],
-      "title": "Encode Driving Stereo Audio"
+      "title": "Encode Driving Stereo Audio",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 13,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        1380,
-        200
+        40,
+        1678
       ],
       "size": [
-        280,
+        360,
         80
       ],
       "flags": {},
@@ -491,18 +500,20 @@
         "Node name for S&R": "LTXVConcatAVLatent"
       },
       "widgets_values": [],
-      "title": "Join Video + Audio Latent"
+      "title": "Join Video + Audio Latent",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 14,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        1380,
-        310
+        500,
+        1518
       ],
       "size": [
         280,
-        120
+        122
       ],
       "flags": {},
       "order": 13,
@@ -540,14 +551,17 @@
       "widgets_values": [
         1.0,
         1.0
-      ]
+      ],
+      "title": "Guidance (Dual CFG)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 15,
       "type": "ManualSigmas",
       "pos": [
-        1380,
-        460
+        500,
+        1890
       ],
       "size": [
         280,
@@ -572,14 +586,16 @@
       "widgets_values": [
         "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
       ],
-      "title": "Distilled Pass-1 Sigmas"
+      "title": "Distilled Pass-1 Sigmas",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 16,
       "type": "SamplerEulerAncestral",
       "pos": [
-        1380,
-        570
+        500,
+        1720
       ],
       "size": [
         280,
@@ -605,17 +621,20 @@
       "widgets_values": [
         0.0,
         1.0
-      ]
+      ],
+      "title": "Sampler (Euler Ancestral)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 17,
       "type": "RandomNoise",
       "pos": [
-        1700,
-        90
+        500,
+        1348
       ],
       "size": [
-        250,
+        280,
         90
       ],
       "flags": {},
@@ -638,14 +657,16 @@
         2501,
         "randomize"
       ],
-      "title": "Stage 1 Seed"
+      "title": "Stage 1 Seed",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 18,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        1700,
-        210
+        880,
+        1348
       ],
       "size": [
         260,
@@ -700,15 +721,15 @@
       },
       "widgets_values": [],
       "title": "Stage 1 Audio-to-Video Sampler",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 19,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        1700,
-        430
+        880,
+        1608
       ],
       "size": [
         260,
@@ -745,18 +766,20 @@
         "Node name for S&R": "LTXVSeparateAVLatent"
       },
       "widgets_values": [],
-      "title": "Separate Stage-1 Video & Audio"
+      "title": "Separate Stage-1 Video & Audio",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 20,
       "type": "GeekatplayLowVRAMOptimizer",
       "pos": [
-        2030,
-        90
+        1280,
+        1348
       ],
       "size": [
         320,
-        250
+        430
       ],
       "flags": {},
       "order": 19,
@@ -776,11 +799,6 @@
           "links": [
             19
           ]
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "links": null
         },
         {
           "name": "safe_width",
@@ -808,16 +826,6 @@
           "links": null
         },
         {
-          "name": "tiled_video_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
-          "name": "tiled_audio_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
           "name": "memory_report",
           "type": "STRING",
           "links": null
@@ -829,9 +837,6 @@
       },
       "widgets_values": [
         "24GB Workstation",
-        0,
-        true,
-        false,
         false,
         2560,
         1408,
@@ -839,15 +844,15 @@
         "Cache Only (Fast)"
       ],
       "title": "Stage 1->2 Memory Purge",
-      "color": "#4E3719",
-      "bgcolor": "#664821"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 21,
       "type": "LTXVLatentUpsampler",
       "pos": [
-        2030,
-        380
+        1280,
+        1858
       ],
       "size": [
         320,
@@ -887,15 +892,15 @@
       },
       "widgets_values": [],
       "title": "LTX-2.5 2x Latent Spatial Upscaler",
-      "color": "#1B422E",
-      "bgcolor": "#24573D"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 22,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        2030,
-        520
+        1280,
+        2038
       ],
       "size": [
         320,
@@ -929,14 +934,16 @@
         "Node name for S&R": "LTXVConcatAVLatent"
       },
       "widgets_values": [],
-      "title": "Join Upscaled Video + Audio"
+      "title": "Join Upscaled Video + Audio",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 23,
       "type": "ManualSigmas",
       "pos": [
-        2390,
-        90
+        1700,
+        1518
       ],
       "size": [
         260,
@@ -961,14 +968,16 @@
       "widgets_values": [
         "0.909375, 0.725, 0.421875, 0.0"
       ],
-      "title": "4K Refine Sigmas (3-Step)"
+      "title": "Refine Sigmas (3-Step)",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 24,
       "type": "RandomNoise",
       "pos": [
-        2390,
-        200
+        1700,
+        1348
       ],
       "size": [
         260,
@@ -994,14 +1003,16 @@
         2502,
         "randomize"
       ],
-      "title": "Stage 2 Seed"
+      "title": "Stage 2 Seed",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 25,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        2390,
-        320
+        2060,
+        1348
       ],
       "size": [
         260,
@@ -1055,16 +1066,16 @@
         "Node name for S&R": "SamplerCustomAdvanced"
       },
       "widgets_values": [],
-      "title": "Stage 2 4K VFX Refine Sampler",
-      "color": "#1B422E",
-      "bgcolor": "#24573D"
+      "title": "Stage 2 1440p Refine Sampler",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 26,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        2390,
-        530
+        2060,
+        1608
       ],
       "size": [
         260,
@@ -1098,14 +1109,16 @@
         "Node name for S&R": "LTXVSeparateAVLatent"
       },
       "widgets_values": [],
-      "title": "Separate Final Video & Audio"
+      "title": "Separate Final Video & Audio",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 27,
       "type": "VAEDecodeTiled",
       "pos": [
-        2730,
-        140
+        2460,
+        1348
       ],
       "size": [
         280,
@@ -1145,14 +1158,16 @@
         4096,
         64
       ],
-      "title": "Tiled Decode Final Video"
+      "title": "Tiled Decode Final Video",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 28,
       "type": "LTXVAudioVAEDecode",
       "pos": [
-        2730,
-        330
+        2460,
+        1578
       ],
       "size": [
         280,
@@ -1187,17 +1202,19 @@
         "Node name for S&R": "LTXVAudioVAEDecode"
       },
       "widgets_values": [],
-      "title": "Decode Stereo Audio"
+      "title": "Decode Stereo Audio",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 29,
       "type": "GAPVideoExporter",
       "pos": [
-        3060,
-        410
+        1720,
+        400
       ],
       "size": [
-        340,
+        680,
         350
       ],
       "flags": {},
@@ -1234,7 +1251,7 @@
       },
       "widgets_values": [
         24,
-        "Geekatplay/VideoEditorSuite/LTX25_AudioToVideo_4K",
+        "Geekatplay/VideoEditorSuite/LTX25_AudioToVideo_1440p",
         "mp4",
         "auto",
         "auto",
@@ -1245,19 +1262,19 @@
         "256k",
         true
       ],
-      "title": "Export LTX-2.5 4K VFX MP4",
-      "color": "#154235",
-      "bgcolor": "#1D5948"
+      "title": "Export File (Format & Quality)",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
     },
     {
       "id": 30,
       "type": "CreateVideo",
       "pos": [
-        3060,
-        140
+        1720,
+        90
       ],
       "size": [
-        340,
+        680,
         230
       ],
       "flags": {},
@@ -1308,11 +1325,11 @@
       "id": 31,
       "type": "SaveVideo",
       "pos": [
-        3440,
-        140
+        2460,
+        90
       ],
       "size": [
-        480,
+        680,
         520
       ],
       "flags": {},
@@ -1331,7 +1348,7 @@
         "Node name for S&R": "SaveVideo"
       },
       "widgets_values": [
-        "Geekatplay/VideoEditorSuite/LTX25_AudioToVideo_4K",
+        "Geekatplay/VideoEditorSuite/LTX25_AudioToVideo_1440p",
         "auto",
         "auto"
       ],
@@ -1344,11 +1361,11 @@
       "type": "GeekatplayResourceMonitor",
       "pos": [
         40,
-        768
+        570
       ],
       "size": [
-        420,
-        365
+        520,
+        452
       ],
       "flags": {},
       "order": 31,
@@ -1388,12 +1405,11 @@
         "cnr_id": "comfyui-geekatplay-video-editor-suite"
       },
       "widgets_values": [
-        "LTX-2.5 4K Live Monitor",
-        1000,
+        "LTX-2.5 1440p Live Monitor",
         true
       ],
-      "color": "#152A38",
-      "bgcolor": "#1B384A",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
       "title": "Live GPU / VRAM / RAM Monitor"
     }
   ],
@@ -1706,12 +1722,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE \u00b7 Driving Stereo Audio",
+      "title": "1. START HERE \u00b7 Your Audio & Prompt",
       "bounding": [
-        20,
-        20,
-        480,
-        1138
+        0,
+        0,
+        1100,
+        1198
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -1719,12 +1735,12 @@
     },
     {
       "id": 2,
-      "title": "2. MODELS \u00b7 LTX-2.5 Distilled + 2x Upscaler",
+      "title": "2. MODELS (set once)",
       "bounding": [
-        520,
-        20,
-        420,
-        700
+        1160,
+        0,
+        460,
+        1198
       ],
       "color": "#3F335E",
       "font_size": 24,
@@ -1732,25 +1748,25 @@
     },
     {
       "id": 3,
-      "title": "3A. STAGE 1 \u00b7 Audio-Driven Base AV Pass",
+      "title": "4. RESULT \u00b7 Finished Video",
       "bounding": [
-        960,
-        20,
-        1020,
-        700
+        1680,
+        0,
+        1500,
+        1198
       ],
-      "color": "#233E63",
+      "color": "#184D3D",
       "font_size": 24,
       "flags": {}
     },
     {
       "id": 4,
-      "title": "3B. STAGE 2 \u00b7 2x Latent Spatial Upscale & 4K Refine",
+      "title": "3A. FIRST PASS (nothing to set here)",
       "bounding": [
-        2010,
-        20,
-        660,
-        620
+        0,
+        1258,
+        1180,
+        900
       ],
       "color": "#224F38",
       "font_size": 24,
@@ -1758,14 +1774,27 @@
     },
     {
       "id": 5,
-      "title": "4. RESULT \u00b7 Tiled Decode & Export",
+      "title": "3B. UPSCALE PASS (nothing to set here)",
       "bounding": [
-        2710,
-        20,
-        1245,
-        775
+        1240,
+        1258,
+        1120,
+        900
       ],
-      "color": "#184D3D",
+      "color": "#5E431E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "3C. DECODE",
+      "bounding": [
+        2420,
+        1258,
+        360,
+        900
+      ],
+      "color": "#233E63",
       "font_size": 24,
       "flags": {}
     }
@@ -1773,15 +1802,105 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.72,
+      "scale": 0.5,
       "offset": [
-        40,
-        40
+        60,
+        100
       ]
     },
     "ue_links": [],
     "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-    "suite_version": "2.0.0"
+    "suite_version": "2.0.0",
+    "linkPresentation": {
+      "1": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "2": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "3": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "4": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "5": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "6": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "7": {
+        "hidden": true,
+        "label": "video_latent"
+      },
+      "9": {
+        "hidden": true,
+        "label": "model"
+      },
+      "18": {
+        "hidden": true,
+        "label": "passthrough"
+      },
+      "20": {
+        "hidden": true,
+        "label": "upscale_model"
+      },
+      "21": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "23": {
+        "hidden": true,
+        "label": "audio_latent"
+      },
+      "25": {
+        "hidden": true,
+        "label": "guider"
+      },
+      "26": {
+        "hidden": true,
+        "label": "sampler"
+      },
+      "30": {
+        "hidden": true,
+        "label": "samples"
+      },
+      "31": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "32": {
+        "hidden": true,
+        "label": "samples"
+      },
+      "33": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "34": {
+        "hidden": true,
+        "label": "images"
+      },
+      "35": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "36": {
+        "hidden": true,
+        "label": "images"
+      },
+      "37": {
+        "hidden": true,
+        "label": "audio"
+      }
+    }
   },
   "version": 0.4
 }

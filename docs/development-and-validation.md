@@ -11,7 +11,7 @@
 ### Python Syntax
 
 ```powershell
-py -3 -m compileall "O:\ComfyUI\custom_nodes\ComfyUI-Geekatplay-VideoEditorSuite"
+py -3 -m compileall .
 ```
 
 ### Portable ComfyUI Runtime
@@ -20,7 +20,9 @@ If you are running ComfyUI portable on Windows, the relevant interpreter may be 
 
 ### Unit Tests
 
-Run from the package folder. They need no GPU, models or running server.
+Run from the package folder. They need no GPU, models or running server. On a portable install use `python_embeded\python.exe`.
+
+The suite checks, among other things, that every file in `workflows/` has an entry in `catalog/catalog.json` (matching `filename`) and a preview image, so rename a workflow file and its catalog entry together.
 
 ```powershell
 python -m unittest discover tests
@@ -31,7 +33,13 @@ node --test tests/timeline_core.test.mjs
 
 ### Runtime Smoke Tests
 
-The editing and export nodes were smoke-tested with synthetic `IMAGE` and `AUDIO` tensors under the ComfyUI runtime environment. The export test produced a valid MP4 with one video stream and one audio stream.
+The editing and export nodes were smoke-tested with synthetic `IMAGE` and `AUDIO` tensors under ComfyUI 0.49.0. The export test produced a valid MP4 with one video stream and one audio stream.
+
+## Documentation Sources
+
+- `WORKFLOW_CATALOG.md` mirrors `catalog/catalog.json`. Nothing generates it; edit both by hand when a workflow, title or model list changes.
+- The version in `pyproject.toml` (`0.1.0`) is the only version of the pack. `catalog.json` carries the same value.
+- Node counts in the README come from `NODE_CLASS_MAPPINGS` in `__init__.py` (40 nodes); workflow counts come from the files in `workflows/` (34).
 
 ## Timeline Video Editor Layout
 

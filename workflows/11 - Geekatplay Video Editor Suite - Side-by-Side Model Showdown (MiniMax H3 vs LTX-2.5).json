@@ -12,8 +12,8 @@
         90
       ],
       "size": [
-        450,
-        410
+        520,
+        360
       ],
       "flags": {},
       "order": 0,
@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 Side-by-Side Model Showdown\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## One Prompt -> Two Top Engines -> Labeled Comparison Video!\n1. Type **one shared prompt** in **Shared Showdown Prompt**.\n2. **Branch A** renders **MiniMax H3 Fast (8-step INT8)**.\n3. **Full VRAM Purge** unloads MiniMax H3 cleanly so **Branch B (LTX-2.5 22B Distilled)** fits on a single 24GB RTX 3090.\n4. **`GeekatplayVideoCompareGrid`** adds crisp model title banners and outputs a Side-by-Side (or Stacked / Split Wipe) MP4!\n\n## Required Models (`ComfyUI/models/`)\n- **H3:** `minimax_h3_fl2va_pruned_int8_convrot.safetensors`, `minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`, `qwen3vl_32b_minimax_h3_int8_convrot.safetensors`, `minimax_h3_video_vae_int8_convrot.safetensors`, `minimax_h3_audio_vae_fp32.safetensors`\n- **LTX-2.5:** `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`, `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`, `ltx-2.5-video-vae-bf16.safetensors`, `ltx-2.5-audio-vae-bf16.safetensors`\n"
+        "# Geekatplay Studio \u00b7 Side-by-Side Model Showdown\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Type one prompt** in **Shared Showdown Prompt**. Both models use it.\n2. **Run.** Engine A renders MiniMax H3 (8 steps), Engine B renders LTX-2.5 22B Distilled.\n3. **Side-by-Side Comparison Grid** labels both clips and joins them (side by side, stacked or split wipe). The sound comes from MiniMax H3.\n\n**Example loaded:** the dog leap from *The Garden Party Trick*. Both models get the same prompt, so the comparison is fair.\n\n## Models (`ComfyUI/models/`)\n- **H3:** `minimax_h3_fl2va_pruned_int8_convrot`, `minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16`, `qwen3vl_32b_minimax_h3_int8_convrot`, `minimax_h3_video_vae_int8_convrot`, `minimax_h3_audio_vae_fp32`\n- **LTX-2.5:** `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot`, `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot`, `ltx-2.5-video-vae-bf16`, `ltx-2.5-audio-vae-bf16`\n"
       ],
       "title": "How It Works \u00b7 MiniMax H3 vs LTX-2.5 Showdown",
       "color": "#163742",
@@ -34,11 +34,11 @@
       "id": 2,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        40,
-        530
+        620,
+        90
       ],
       "size": [
-        450,
+        460,
         170
       ],
       "flags": {},
@@ -59,7 +59,7 @@
         "Node name for S&R": "PrimitiveStringMultiline"
       },
       "widgets_values": [
-        "Cinematic 35mm tracking shot of a red fox trotting across a snow-covered pine bridge at sunrise, warm golden light rays through frosted branches, crisp natural winter ambience."
+        "Wide shot in a sunny rococo palace garden: a black-and-white border collie leaps for a treat held up by a lady in an ivory ball gown, two elderly aristocrats watch from a tea table behind; steady camera, pastel daylight, birdsong and a happy bark."
       ],
       "title": "Shared Showdown Prompt (Drives Both Models)",
       "color": "#1A4552",
@@ -70,11 +70,11 @@
       "type": "GeekatplayResourceMonitor",
       "pos": [
         40,
-        730
+        530
       ],
       "size": [
-        380,
-        365
+        520,
+        452
       ],
       "flags": {},
       "order": 2,
@@ -115,18 +115,17 @@
       },
       "widgets_values": [
         "Showdown Live GPU/VRAM Monitor",
-        1000,
         true
       ],
       "title": "Live GPU / VRAM / RAM Monitor",
-      "color": "#152A38",
-      "bgcolor": "#1B384A"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 4,
       "type": "UNETLoader",
       "pos": [
-        550,
+        1220,
         90
       ],
       "size": [
@@ -154,15 +153,15 @@
         "default"
       ],
       "title": "H3 Pruned INT8",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 5,
       "type": "LoraLoaderModelOnly",
       "pos": [
-        550,
-        210
+        1220,
+        260
       ],
       "size": [
         350,
@@ -196,19 +195,19 @@
         1.0
       ],
       "title": "H3 8-Step LoRA",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 6,
       "type": "CLIPLoader",
       "pos": [
-        550,
-        330
+        1220,
+        430
       ],
       "size": [
         350,
-        100
+        106
       ],
       "flags": {},
       "order": 5,
@@ -232,15 +231,15 @@
         "default"
       ],
       "title": "Qwen3-VL 32B H3",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 7,
       "type": "VAELoader",
       "pos": [
-        550,
-        460
+        1220,
+        616
       ],
       "size": [
         350,
@@ -267,15 +266,15 @@
         "minimax_h3_video_vae_int8_convrot.safetensors"
       ],
       "title": "H3 Video VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 8,
       "type": "VAELoader",
       "pos": [
-        550,
-        570
+        1220,
+        776
       ],
       "size": [
         350,
@@ -301,15 +300,15 @@
         "minimax_h3_audio_vae_fp32.safetensors"
       ],
       "title": "H3 Audio VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 9,
       "type": "MiniMaxH3ImageToVideo",
       "pos": [
-        940,
-        90
+        40,
+        1172
       ],
       "size": [
         330,
@@ -376,15 +375,15 @@
         124
       ],
       "title": "H3 Conditioning (864x480, 124f)",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 10,
       "type": "BasicGuider",
       "pos": [
-        940,
-        360
+        470,
+        1342
       ],
       "size": [
         240,
@@ -417,14 +416,17 @@
       "properties": {
         "Node name for S&R": "BasicGuider"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Guider",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 11,
       "type": "BasicScheduler",
       "pos": [
-        940,
-        470
+        470,
+        1652
       ],
       "size": [
         240,
@@ -456,14 +458,17 @@
         "simple",
         8,
         1.0
-      ]
+      ],
+      "title": "Steps",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 12,
       "type": "KSamplerSelect",
       "pos": [
-        1310,
-        90
+        470,
+        1502
       ],
       "size": [
         240,
@@ -487,14 +492,17 @@
       },
       "widgets_values": [
         "res_multistep"
-      ]
+      ],
+      "title": "Sampler",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 13,
       "type": "RandomNoise",
       "pos": [
-        1310,
-        190
+        470,
+        1172
       ],
       "size": [
         240,
@@ -519,14 +527,17 @@
       "widgets_values": [
         1101,
         "randomize"
-      ]
+      ],
+      "title": "Seed",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 14,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        1310,
-        310
+        810,
+        1172
       ],
       "size": [
         260,
@@ -581,16 +592,16 @@
         "Node name for S&R": "SamplerCustomAdvanced"
       },
       "widgets_values": [],
-      "title": "H3 Sampler",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "title": "H3 Render",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 15,
       "type": "VAEDecode",
       "pos": [
-        1610,
-        120
+        1170,
+        1172
       ],
       "size": [
         220,
@@ -624,14 +635,16 @@
         "Node name for S&R": "VAEDecode"
       },
       "widgets_values": [],
-      "title": "Decode H3 Video"
+      "title": "Decode H3 Video",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 16,
       "type": "VAEDecodeAudio",
       "pos": [
-        1610,
-        240
+        1170,
+        1332
       ],
       "size": [
         220,
@@ -666,18 +679,20 @@
         "Node name for S&R": "VAEDecodeAudio"
       },
       "widgets_values": [],
-      "title": "Decode H3 Audio"
+      "title": "Decode H3 Audio",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 17,
       "type": "GeekatplayLowVRAMOptimizer",
       "pos": [
-        1610,
-        360
+        1490,
+        1172
       ],
       "size": [
         300,
-        280
+        430
       ],
       "flags": {},
       "order": 16,
@@ -697,11 +712,6 @@
           "links": [
             38
           ]
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "links": null
         },
         {
           "name": "safe_width",
@@ -729,16 +739,6 @@
           "links": null
         },
         {
-          "name": "tiled_video_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
-          "name": "tiled_audio_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
           "name": "memory_report",
           "type": "STRING",
           "links": null
@@ -750,25 +750,22 @@
       },
       "widgets_values": [
         "24GB Workstation",
-        0,
-        true,
-        false,
         false,
         864,
         480,
         121,
-        "Unload Models + Full Purge (8GB Stage Boundary)"
+        "None"
       ],
       "title": "Full VRAM Purge (H3 -> LTX-2.5)",
-      "color": "#4E3719",
-      "bgcolor": "#664821"
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 18,
       "type": "UNETLoader",
       "pos": [
-        550,
-        740
+        1630,
+        90
       ],
       "size": [
         350,
@@ -795,19 +792,19 @@
         "default"
       ],
       "title": "LTX-2.5 22B Distilled",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 19,
       "type": "CLIPLoader",
       "pos": [
-        550,
-        860
+        1630,
+        260
       ],
       "size": [
         350,
-        100
+        106
       ],
       "flags": {},
       "order": 18,
@@ -832,15 +829,15 @@
         "default"
       ],
       "title": "Gemma-4 12B LTX-2.5",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 20,
       "type": "VAELoader",
       "pos": [
-        550,
-        990
+        1630,
+        446
       ],
       "size": [
         350,
@@ -866,15 +863,15 @@
         "ltx-2.5-video-vae-bf16.safetensors"
       ],
       "title": "LTX-2.5 Video VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 21,
       "type": "VAELoader",
       "pos": [
-        550,
-        1100
+        1630,
+        606
       ],
       "size": [
         350,
@@ -900,15 +897,15 @@
         "ltx-2.5-audio-vae-bf16.safetensors"
       ],
       "title": "LTX-2.5 Audio VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 22,
       "type": "CLIPTextEncode",
       "pos": [
-        940,
-        740
+        1930,
+        1172
       ],
       "size": [
         320,
@@ -947,14 +944,16 @@
       "widgets_values": [
         ""
       ],
-      "title": "LTX-2.5 Positive"
+      "title": "LTX-2.5 Prompt (from Shared Prompt)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 23,
       "type": "CLIPTextEncode",
       "pos": [
-        940,
-        880
+        1930,
+        1362
       ],
       "size": [
         320,
@@ -985,14 +984,16 @@
       "widgets_values": [
         "blurry, low quality, flickering, static, watermark"
       ],
-      "title": "LTX-2.5 Negative"
+      "title": "LTX-2.5 Negative Prompt",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 24,
       "type": "LTXVConditioning",
       "pos": [
-        940,
-        1010
+        1930,
+        1542
       ],
       "size": [
         320,
@@ -1034,18 +1035,21 @@
       },
       "widgets_values": [
         24.0
-      ]
+      ],
+      "title": "Set Frame Rate",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 25,
       "type": "EmptyLTXVLatentVideo",
       "pos": [
-        940,
-        1120
+        2350,
+        1172
       ],
       "size": [
         320,
-        120
+        130
       ],
       "flags": {},
       "order": 24,
@@ -1068,17 +1072,20 @@
         480,
         121,
         1
-      ]
+      ],
+      "title": "Video Size & Length (864x480, 121f)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 26,
       "type": "LTXVEmptyLatentAudio",
       "pos": [
-        1300,
-        740
+        2350,
+        1382
       ],
       "size": [
-        260,
+        320,
         120
       ],
       "flags": {},
@@ -1107,17 +1114,20 @@
         121,
         24,
         1
-      ]
+      ],
+      "title": "Empty Audio Latent",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 27,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        1300,
-        890
+        2350,
+        1582
       ],
       "size": [
-        260,
+        320,
         80
       ],
       "flags": {},
@@ -1147,18 +1157,21 @@
       "properties": {
         "Node name for S&R": "LTXVConcatAVLatent"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Join Picture & Sound Latents",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 28,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        1300,
-        1000
+        2770,
+        1342
       ],
       "size": [
         260,
-        120
+        122
       ],
       "flags": {},
       "order": 27,
@@ -1195,17 +1208,20 @@
       "widgets_values": [
         1.0,
         1.0
-      ]
+      ],
+      "title": "Guidance (Dual CFG)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 29,
       "type": "ManualSigmas",
       "pos": [
-        1600,
-        740
+        2770,
+        1714
       ],
       "size": [
-        250,
+        260,
         80
       ],
       "flags": {},
@@ -1226,17 +1242,20 @@
       },
       "widgets_values": [
         "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
-      ]
+      ],
+      "title": "Sigmas",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 30,
       "type": "SamplerEulerAncestral",
       "pos": [
-        1600,
-        850
+        2770,
+        1544
       ],
       "size": [
-        250,
+        260,
         90
       ],
       "flags": {},
@@ -1258,17 +1277,20 @@
       "widgets_values": [
         0.0,
         1.0
-      ]
+      ],
+      "title": "Sampler (Euler Ancestral)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 31,
       "type": "RandomNoise",
       "pos": [
-        1600,
-        970
+        2770,
+        1172
       ],
       "size": [
-        250,
+        260,
         90
       ],
       "flags": {},
@@ -1290,14 +1312,17 @@
       "widgets_values": [
         1101,
         "randomize"
-      ]
+      ],
+      "title": "Seed",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 32,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        1890,
-        760
+        3130,
+        1172
       ],
       "size": [
         260,
@@ -1351,16 +1376,16 @@
         "Node name for S&R": "SamplerCustomAdvanced"
       },
       "widgets_values": [],
-      "title": "LTX-2.5 Sampler",
-      "color": "#1B422E",
-      "bgcolor": "#24573D"
+      "title": "LTX-2.5 Render",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 33,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        1890,
-        970
+        3130,
+        1432
       ],
       "size": [
         260,
@@ -1393,14 +1418,17 @@
       "properties": {
         "Node name for S&R": "LTXVSeparateAVLatent"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Split Picture & Sound",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 34,
       "type": "VAEDecodeTiled",
       "pos": [
-        1890,
-        1080
+        3490,
+        1172
       ],
       "size": [
         260,
@@ -1439,17 +1467,19 @@
         4096,
         64
       ],
-      "title": "Decode LTX-2.5 Video"
+      "title": "Decode LTX-2.5 Video",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 35,
       "type": "GeekatplayVideoCompareGrid",
       "pos": [
-        2250,
-        320
+        2120,
+        90
       ],
       "size": [
-        360,
+        680,
         290
       ],
       "flags": {},
@@ -1496,18 +1526,18 @@
         4
       ],
       "title": "Side-by-Side Comparison Grid",
-      "color": "#2B3E54",
-      "bgcolor": "#36506E"
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
     },
     {
       "id": 36,
       "type": "CreateVideo",
       "pos": [
-        2650,
-        320
+        2860,
+        90
       ],
       "size": [
-        340,
+        680,
         230
       ],
       "flags": {},
@@ -1557,11 +1587,11 @@
       "id": 37,
       "type": "GAPVideoExporter",
       "pos": [
-        2650,
-        590
+        2860,
+        400
       ],
       "size": [
-        340,
+        680,
         350
       ],
       "flags": {},
@@ -1617,11 +1647,11 @@
       "id": 38,
       "type": "SaveVideo",
       "pos": [
-        3030,
-        320
+        3600,
+        90
       ],
       "size": [
-        480,
+        680,
         520
       ],
       "flags": {},
@@ -1997,12 +2027,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE \u00b7 Shared Prompt & Live Monitor",
+      "title": "1. START HERE \u00b7 One Shared Prompt",
       "bounding": [
-        20,
-        20,
-        490,
-        1110
+        0,
+        0,
+        1120,
+        1022
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -2010,40 +2040,53 @@
     },
     {
       "id": 2,
-      "title": "2A. ENGINE A \u00b7 MiniMax H3 Fast (8-Step INT8)",
+      "title": "2. MODELS (set once)",
       "bounding": [
-        530,
-        20,
-        1410,
-        660
+        1180,
+        0,
+        840,
+        1022
+      ],
+      "color": "#3F335E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "4. RESULT \u00b7 Side-by-Side Video",
+      "bounding": [
+        2080,
+        0,
+        2240,
+        1022
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "3A. ENGINE A \u00b7 MiniMax H3 (nothing to set here)",
+      "bounding": [
+        0,
+        1082,
+        1830,
+        752
       ],
       "color": "#233E63",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 3,
-      "title": "2B. ENGINE B \u00b7 LTX-2.5 22B Distilled",
+      "id": 5,
+      "title": "3B. ENGINE B \u00b7 LTX-2.5 (nothing to set here)",
       "bounding": [
-        530,
-        700,
-        1650,
-        580
+        1890,
+        1082,
+        1900,
+        752
       ],
       "color": "#224F38",
-      "font_size": 24,
-      "flags": {}
-    },
-    {
-      "id": 4,
-      "title": "3. RESULT \u00b7 Side-by-Side Comparison & Export",
-      "bounding": [
-        2220,
-        240,
-        1320,
-        740
-      ],
-      "color": "#184D3D",
       "font_size": 24,
       "flags": {}
     }
@@ -2051,15 +2094,85 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.65,
+      "scale": 0.43,
       "offset": [
-        40,
-        40
+        60,
+        100
       ]
     },
     "ue_links": [],
     "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-    "suite_version": "2.1.0"
+    "suite_version": "2.1.0",
+    "linkPresentation": {
+      "3": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "4": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "5": {
+        "hidden": true,
+        "label": "prompt"
+      },
+      "6": {
+        "hidden": true,
+        "label": "model"
+      },
+      "8": {
+        "hidden": true,
+        "label": "model"
+      },
+      "15": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "17": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "19": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "20": {
+        "hidden": true,
+        "label": "text"
+      },
+      "21": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "24": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "27": {
+        "hidden": true,
+        "label": "model"
+      },
+      "37": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "38": {
+        "hidden": true,
+        "label": "video_a"
+      },
+      "39": {
+        "hidden": true,
+        "label": "video_b"
+      },
+      "41": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "43": {
+        "hidden": true,
+        "label": "audio"
+      }
+    }
   },
   "version": 0.4
 }

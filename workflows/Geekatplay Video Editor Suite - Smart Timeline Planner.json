@@ -13,7 +13,7 @@
       ],
       "size": [
         590,
-        391
+        451
       ],
       "flags": {},
       "order": 0,
@@ -25,7 +25,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio · Smart Timeline Planner\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nPlans a mixed timeline and prepares each shot. The video itself is rendered in the other workflows.\n\n## You only need three steps\n1. **Build the timeline:** *Add Text*, *Add Image*, *Add Video* or *Add First/Last*. Click a shot to edit its prompt, length and files. Music and speech are added there too.\n2. **Run** to sort the shots and prepare their values.\n3. **Render each type** in its workflow, then connect the clips to *Join Finished Clips in Order*: `images_1` and `audio_1` for the first slot, and so on.\n4. **Save the film:** right-click *Finished Video · Preview & Save*, set its mode to *Always*, then run again.\n\n## Where each shot is rendered\n- **Text and image:** *Smart Timeline Director Render*\n- **Guide video:** *Smart Timeline V2V Lane*\n- **First and last frame:** *Smart Timeline FFLF Lane*\n\n`selected_index` or `assembly_slot` picks the shot in each row. *Check What Is Still Missing* lists the clips you have not rendered yet.\n\nTo render every shot and the film in one click, use *Timeline Video Editor - Unified Local Generate*.\n"
+        "# Geekatplay Studio · Smart Timeline Planner\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nPlans a mixed timeline and prepares each shot. The video itself is rendered in the other workflows.\n\n## Example loaded\n*Where Are You?*: eight neon-city shots that use every shot type: text, image, first & last frame (two hologram frames) and a guide video (`video/steampunk-airship-takeoff.mp4`), with `music/cyberpunk-theme.mp3` from 30.04 s. Click a shot to swap in your own files.\n\n## You only need three steps\n1. **Build the timeline:** *Add Text*, *Add Image*, *Add Video* or *Add First/Last*. Click a shot to edit its prompt, length and files. Music and speech are added there too.\n2. **Run** to sort the shots and prepare their values.\n3. **Render each type** in its workflow, then connect the clips to *Join Finished Clips in Order*: `images_1` and `audio_1` for the first slot, and so on.\n4. **Save the film:** right-click *Finished Video · Preview & Save*, set its mode to *Always*, then run again.\n\n## Where each shot is rendered\n- **Text and image:** *Smart Timeline Director Render*\n- **Guide video:** *Smart Timeline V2V Lane*\n- **First and last frame:** *Smart Timeline FFLF Lane*\n\n`selected_index` or `assembly_slot` picks the shot in each row. *Check What Is Still Missing* lists the clips you have not rendered yet.\n\nTo render every shot and the film in one click, use *Timeline Video Editor - Unified Local Generate*.\n"
       ],
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -106,10 +106,10 @@
         "Node name for S&R": "GAPSmartTimelinePlanner"
       },
       "widgets_values": [
-        "{\n  \"defaults\": {\n    \"width\": 768,\n    \"height\": 512,\n    \"duration_seconds\": 2.0,\n    \"guide_strength\": 0.85\n  },\n  \"segments\": [\n    {\n      \"mode\": \"t2v\",\n      \"prompt\": \"wide establishing shot of a rainy neon street\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"mode\": \"i2v\",\n      \"prompt\": \"camera pushes into the coastal lighthouse at dusk\",\n      \"image\": \"geekatplay_example/lighthouse-close.jpg\",\n      \"duration_seconds\": 2.0,\n      \"guide_strength\": 0.9\n    },\n    {\n      \"mode\": \"v2v\",\n      \"prompt\": \"keep the dancer silhouette and amplify stage lighting\",\n      \"video\": \"guide_dancer.mp4\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"mode\": \"fflf\",\n      \"prompt\": \"camera sweeps from wide coastal cliffs into the lighthouse beacon\",\n      \"first_frame\": \"geekatplay_example/lighthouse-wide.jpg\",\n      \"last_frame\": \"geekatplay_example/lighthouse-close.jpg\",\n      \"duration_seconds\": 2.0\n    }\n  ]\n}",
+        "{\n  \"defaults\": {\n    \"width\": 768,\n    \"height\": 448,\n    \"duration_seconds\": 2.0,\n    \"guide_strength\": 0.85\n  },\n  \"segments\": [\n    {\n      \"id\": \"skyline\",\n      \"mode\": \"i2v\",\n      \"prompt\": \"Night aerial over a rain-soaked neon megacity, towers glow pink and cyan through low clouds, the camera drifts slowly forward. Rain hiss and distant thunder.\",\n      \"image\": \"geekatplay_example/neon-city/01-skyline.jpg\",\n      \"duration_seconds\": 2.5\n    },\n    {\n      \"id\": \"crossing\",\n      \"mode\": \"i2v\",\n      \"prompt\": \"Top-down view of a scramble crossing in the rain, crowds pour across the zebra stripes from every corner, neon reflections shimmer on the wet road.\",\n      \"image\": \"geekatplay_example/neon-city/04-scramble-crossing.jpg\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"id\": \"puddle\",\n      \"mode\": \"t2v\",\n      \"prompt\": \"Extreme close-up of raindrops falling into a dark puddle on asphalt, each ripple catches pink and blue neon light, shallow depth of field, quiet rain.\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"id\": \"device\",\n      \"mode\": \"i2v\",\n      \"prompt\": \"Low close shot of a smashed handheld device on the wet pavement, its cracked screen flickers and goes dark, rain bounces off the metal.\",\n      \"image\": \"geekatplay_example/neon-city/16-broken-device.jpg\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"id\": \"billboard\",\n      \"mode\": \"i2v\",\n      \"prompt\": \"A giant pink billboard over the street flashes a Japanese message asking \\\"where are you?\\\", rain falls through its glow, the camera tilts up.\",\n      \"image\": \"geekatplay_example/neon-city/17-billboard-where-are-you.jpg\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"id\": \"hologram\",\n      \"mode\": \"fflf\",\n      \"prompt\": \"A glowing blue hologram hand above the wet street turns from pointing up to pointing along the road, toward a neon sign that reads \\\"place\\\", the reflection follows in the puddle.\",\n      \"first_frame\": \"geekatplay_example/neon-city/18-hologram-hand.jpg\",\n      \"last_frame\": \"geekatplay_example/neon-city/19-hologram-hand-alt.jpg\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"id\": \"pilot\",\n      \"mode\": \"v2v\",\n      \"prompt\": \"Restyle as a rainy neon night: a red-haired pilot in goggles turns the wheel of a small airship under a glass roof streaked with rain, pink and blue neon light from the city outside.\",\n      \"video\": \"geekatplay_example/video/steampunk-airship-takeoff.mp4\",\n      \"duration_seconds\": 2.0\n    },\n    {\n      \"id\": \"window\",\n      \"mode\": \"i2v\",\n      \"prompt\": \"One lit window in a dark apartment block at night, rain streaks down the facade, the camera pushes in slowly. Rain and a faint hum.\",\n      \"image\": \"geekatplay_example/neon-city/20-lonely-window.jpg\",\n      \"duration_seconds\": 2.5\n    }\n  ],\n  \"music_track\": {\n    \"id\": \"music_cyberpunk\",\n    \"label\": \"cyberpunk-theme\",\n    \"audio\": \"geekatplay_example/music/cyberpunk-theme.mp3\",\n    \"trim_start_seconds\": 30.04,\n    \"duration_seconds\": 17.0\n  }\n}",
         24,
         768,
-        512,
+        448,
         2,
         false
       ],
@@ -1395,7 +1395,7 @@
       ],
       "size": [
         590,
-        391
+        451
       ],
       "flags": {},
       "order": 13,

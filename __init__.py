@@ -35,20 +35,7 @@ from .timeline import routes
 from .timeline.nodes import GAPTimelineFrame, GAPTimelineGenerate, GAPTimelineResult, GAPTimelineSaveShot, GAPVideoTimelineEditor
 from .v2_nodes import V2_NODE_CLASS_MAPPINGS, V2_NODE_DISPLAY_NAME_MAPPINGS
 from . import catalog_routes
-from comfy_api.latest import ComfyExtension, io
-from typing_extensions import override
 
-class PromptRelay(ComfyExtension):
-    @override
-    async def get_node_list(self) -> list[type[io.ComfyNode]]:
-        return [
-            GAPDirector,
-            GAPDirectorGuide
-        ]
-
-async def comfy_entrypoint() -> PromptRelay:
-    return PromptRelay()
-    
 NODE_CLASS_MAPPINGS = {
     "GAPKeyframer": GAPKeyframer,
     "GAPMultiImageLoader": GAPMultiImageLoader,
@@ -126,13 +113,15 @@ WEB_DIRECTORY = "./js"
 
 def _install_example_media():
     """The example workflows load these files from the input folder."""
-    source = os.path.join(os.path.dirname(__file__), "docs", "assets", "timeline-example")
+    source = os.path.join(os.path.dirname(__file__), "example_media")
     target = os.path.join(folder_paths.get_input_directory(), "geekatplay_example")
     try:
-        os.makedirs(target, exist_ok=True)
-        for name in os.listdir(source):
-            if not os.path.exists(os.path.join(target, name)):
-                shutil.copyfile(os.path.join(source, name), os.path.join(target, name))
+        for root, _, names in os.walk(source):
+            folder = os.path.join(target, os.path.relpath(root, source))
+            os.makedirs(folder, exist_ok=True)
+            for name in names:
+                if not os.path.exists(os.path.join(folder, name)):
+                    shutil.copyfile(os.path.join(root, name), os.path.join(folder, name))
     except OSError as error:
         logging.warning("Geekatplay example media was not copied: %s", error)
 

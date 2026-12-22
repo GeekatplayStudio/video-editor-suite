@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 dist/
 build/
+.local-planning/
+_tmp_*

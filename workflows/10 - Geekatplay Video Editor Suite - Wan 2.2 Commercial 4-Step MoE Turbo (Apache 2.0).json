@@ -12,8 +12,8 @@
         90
       ],
       "size": [
-        440,
-        420
+        520,
+        390
       ],
       "flags": {},
       "order": 0,
@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 Wan 2.2 14B 4-Step MoE (Apache 2.0)\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## 100% Apache 2.0 Commercial-Safe Ultra-Fast Video\n1. **High-Noise Expert (Steps 0->2)** shapes camera motion & scene layout.\n2. **Mid-Pass Cache Purge** clears temporary VRAM.\n3. **Low-Noise Expert (Steps 2->4)** sharpens fine textures in just 2 more steps!\n\n## Required Models (`ComfyUI/models/`)\n- `diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors`\n- `diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors`\n- `loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors`\n- `loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors`\n- `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `vae/wan_2.1_vae.safetensors`\n\n**License:** **Apache 2.0** \u2014 zero commercial revenue caps or regional restrictions.\n"
+        "# Geekatplay Studio \u00b7 Wan 2.2 14B 4-Step MoE (Apache 2.0)\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write your prompt** in **Positive Prompt** (and **Negative Prompt**).\n2. Set size and length in **Video Size & Length** (`832\u00d7480`, 81 frames at 16 fps).\n3. **Run.** The high-noise expert renders steps 0\u20132, the cache is purged, then the low-noise expert finishes steps 2\u20134.\n\n**Example loaded:** a text-only beat from *The Little Dragon's First Flight*; `dragon/11-waterfall.jpg` shows the scene. Wan 2.2 makes no sound.\n\n## Models (`ComfyUI/models/`)\n- `diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors`\n- `diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors`\n- `loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors`\n- `loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors`\n- `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `vae/wan_2.1_vae.safetensors`\n\n**License:** Apache 2.0, safe for commercial use.\n"
       ],
       "title": "How It Works \u00b7 Wan 2.2 Commercial 4-Step MoE",
       "color": "#163742",
@@ -35,11 +35,11 @@
       "type": "GeekatplayResourceMonitor",
       "pos": [
         40,
-        540
+        560
       ],
       "size": [
-        380,
-        365
+        520,
+        452
       ],
       "flags": {},
       "order": 1,
@@ -80,18 +80,17 @@
       },
       "widgets_values": [
         "Wan 2.2 4-Step Live Monitor",
-        1000,
         true
       ],
       "title": "Live GPU / VRAM / RAM Monitor",
-      "color": "#152A38",
-      "bgcolor": "#1B384A"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 3,
       "type": "UNETLoader",
       "pos": [
-        540,
+        1200,
         90
       ],
       "size": [
@@ -119,15 +118,15 @@
         "default"
       ],
       "title": "Wan 2.2 High-Noise 14B FP8",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 4,
       "type": "LoraLoaderModelOnly",
       "pos": [
-        540,
-        210
+        1200,
+        260
       ],
       "size": [
         380,
@@ -160,15 +159,15 @@
         1.0
       ],
       "title": "LightX2V 4-Step LoRA (High)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 5,
       "type": "ModelSamplingSD3",
       "pos": [
-        540,
-        330
+        1200,
+        430
       ],
       "size": [
         380,
@@ -199,14 +198,16 @@
       "widgets_values": [
         5.0
       ],
-      "title": "Shift 5.0 (High)"
+      "title": "Shift 5.0 (High)",
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 6,
       "type": "UNETLoader",
       "pos": [
-        540,
-        440
+        1640,
+        90
       ],
       "size": [
         380,
@@ -233,15 +234,15 @@
         "default"
       ],
       "title": "Wan 2.2 Low-Noise 14B FP8",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 7,
       "type": "LoraLoaderModelOnly",
       "pos": [
-        540,
-        560
+        1640,
+        260
       ],
       "size": [
         380,
@@ -274,15 +275,15 @@
         1.0
       ],
       "title": "LightX2V 4-Step LoRA (Low)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 8,
       "type": "ModelSamplingSD3",
       "pos": [
-        540,
-        680
+        1640,
+        430
       ],
       "size": [
         380,
@@ -313,13 +314,15 @@
       "widgets_values": [
         5.0
       ],
-      "title": "Shift 5.0 (Low)"
+      "title": "Shift 5.0 (Low)",
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 9,
       "type": "CLIPLoader",
       "pos": [
-        960,
+        2080,
         90
       ],
       "size": [
@@ -349,15 +352,15 @@
         "default"
       ],
       "title": "UMT5-XXL FP8 (Wan)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 10,
       "type": "VAELoader",
       "pos": [
-        960,
-        230
+        2080,
+        280
       ],
       "size": [
         360,
@@ -383,18 +386,18 @@
         "wan_2.1_vae.safetensors"
       ],
       "title": "Wan 2.1 VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 11,
       "type": "CLIPTextEncode",
       "pos": [
-        1380,
+        620,
         90
       ],
       "size": [
-        350,
+        440,
         170
       ],
       "flags": {},
@@ -421,7 +424,7 @@
         "Node name for S&R": "CLIPTextEncode"
       },
       "widgets_values": [
-        "Sweeping cinematic drone shot over emerald Icelandic waterfalls at golden hour, sunlit mist rising into the canyon, rich natural colors, smooth filmic camera movement."
+        "A little red cartoon dragon with golden horns glides past a tall waterfall that falls from a snowy peak into a winding river, wings spread, flying through the mist and spray, hand-painted storybook landscape, soft morning light, the camera tracks alongside."
       ],
       "title": "Positive Prompt",
       "color": "#1A4552",
@@ -431,11 +434,11 @@
       "id": 12,
       "type": "CLIPTextEncode",
       "pos": [
-        1380,
-        290
+        620,
+        340
       ],
       "size": [
-        350,
+        440,
         120
       ],
       "flags": {},
@@ -464,17 +467,19 @@
       "widgets_values": [
         "blurry, low quality, overexposed, static, flickering, distorted limbs, watermark, text"
       ],
-      "title": "Negative Prompt"
+      "title": "Negative Prompt",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 13,
       "type": "EmptyHunyuanLatentVideo",
       "pos": [
-        1380,
-        440
+        620,
+        540
       ],
       "size": [
-        350,
+        440,
         130
       ],
       "flags": {},
@@ -499,18 +504,20 @@
         81,
         1
       ],
-      "title": "Wan Latent (832x480, 81f @ 16fps)"
+      "title": "Video Size & Length (832x480, 81f @ 16fps)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 14,
       "type": "KSamplerAdvanced",
       "pos": [
-        1770,
-        90
+        40,
+        1202
       ],
       "size": [
-        300,
-        320
+        308,
+        334
       ],
       "flags": {},
       "order": 13,
@@ -562,19 +569,19 @@
         "enable"
       ],
       "title": "Stage 1 \u00b7 High-Noise Expert (Steps 0->2)",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 15,
       "type": "GeekatplayLowVRAMOptimizer",
       "pos": [
-        1770,
-        440
+        448,
+        1202
       ],
       "size": [
         300,
-        260
+        430
       ],
       "flags": {},
       "order": 14,
@@ -594,11 +601,6 @@
           "links": [
             16
           ]
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "links": null
         },
         {
           "name": "safe_width",
@@ -626,16 +628,6 @@
           "links": null
         },
         {
-          "name": "tiled_video_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
-          "name": "tiled_audio_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
           "name": "memory_report",
           "type": "STRING",
           "links": null
@@ -647,9 +639,6 @@
       },
       "widgets_values": [
         "24GB Workstation",
-        0,
-        false,
-        false,
         false,
         832,
         480,
@@ -657,19 +646,19 @@
         "Cache Only (Fast)"
       ],
       "title": "Mid-MoE Cache Purge",
-      "color": "#4E3719",
-      "bgcolor": "#664821"
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 16,
       "type": "KSamplerAdvanced",
       "pos": [
-        2110,
-        90
+        848,
+        1202
       ],
       "size": [
-        300,
-        320
+        308,
+        334
       ],
       "flags": {},
       "order": 15,
@@ -721,15 +710,15 @@
         "disable"
       ],
       "title": "Stage 2 \u00b7 Low-Noise Expert (Steps 2->4)",
-      "color": "#1B422E",
-      "bgcolor": "#24573D"
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 17,
       "type": "VAEDecode",
       "pos": [
-        2480,
-        120
+        1296,
+        1202
       ],
       "size": [
         240,
@@ -764,17 +753,19 @@
         "Node name for S&R": "VAEDecode"
       },
       "widgets_values": [],
-      "title": "Decode Wan 2.2 Video"
+      "title": "Decode Wan 2.2 Video",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 18,
       "type": "CreateVideo",
       "pos": [
-        2760,
-        120
+        2580,
+        90
       ],
       "size": [
-        340,
+        680,
         230
       ],
       "flags": {},
@@ -824,11 +815,11 @@
       "id": 19,
       "type": "GAPVideoExporter",
       "pos": [
-        2760,
-        390
+        2580,
+        400
       ],
       "size": [
-        340,
+        680,
         350
       ],
       "flags": {},
@@ -884,11 +875,11 @@
       "id": 20,
       "type": "SaveVideo",
       "pos": [
-        3140,
-        120
+        3320,
+        90
       ],
       "size": [
-        480,
+        680,
         520
       ],
       "flags": {},
@@ -1080,12 +1071,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE \u00b7 Guide & Live Monitor",
+      "title": "1. START HERE \u00b7 Write Your Prompt",
       "bounding": [
-        20,
-        20,
-        480,
-        920
+        0,
+        0,
+        1100,
+        1052
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -1095,10 +1086,10 @@
       "id": 2,
       "title": "2. MODELS \u00b7 Wan 2.2 14B MoE (Apache 2.0)",
       "bounding": [
-        520,
-        20,
-        820,
-        770
+        1160,
+        0,
+        1320,
+        1052
       ],
       "color": "#3F335E",
       "font_size": 24,
@@ -1106,27 +1097,40 @@
     },
     {
       "id": 3,
-      "title": "3. ENGINE \u00b7 4-Step High/Low Noise Sampling",
+      "title": "4. RESULT \u00b7 Finished Video",
       "bounding": [
-        1360,
-        20,
-        1080,
-        720
+        2540,
+        0,
+        1500,
+        1052
       ],
-      "color": "#233E63",
+      "color": "#184D3D",
       "font_size": 24,
       "flags": {}
     },
     {
       "id": 4,
-      "title": "4. RESULT \u00b7 Preview & Save Commercial MP4",
+      "title": "3A. TWO-EXPERT RENDER (nothing to set here)",
       "bounding": [
-        2460,
-        20,
-        1200,
-        750
+        0,
+        1112,
+        1196,
+        560
       ],
-      "color": "#184D3D",
+      "color": "#224F38",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "3B. DECODE",
+      "bounding": [
+        1256,
+        1112,
+        320,
+        560
+      ],
+      "color": "#233E63",
       "font_size": 24,
       "flags": {}
     }
@@ -1134,15 +1138,69 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.65,
+      "scale": 0.46,
       "offset": [
-        40,
-        40
+        60,
+        100
       ]
     },
     "ue_links": [],
     "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-    "suite_version": "2.1.0"
+    "suite_version": "2.1.0",
+    "linkPresentation": {
+      "6": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "7": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "8": {
+        "hidden": true,
+        "label": "model"
+      },
+      "9": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "10": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "11": {
+        "hidden": true,
+        "label": "latent_image"
+      },
+      "13": {
+        "hidden": true,
+        "label": "model"
+      },
+      "14": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "15": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "17": {
+        "hidden": true,
+        "label": "samples"
+      },
+      "18": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "19": {
+        "hidden": true,
+        "label": "images"
+      },
+      "20": {
+        "hidden": true,
+        "label": "images"
+      }
+    }
   },
   "version": 0.4
 }

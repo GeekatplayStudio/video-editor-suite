@@ -1,60 +1,74 @@
 # Node Reference
 
-## VideoSuite v2 Nodes (`Geekatplay/VideoSuite`)
+## VideoSuite Nodes (`Geekatplay/VideoSuite`)
 
 ### `GeekatplayH3AcceleratorConfig`
 
-Configures fast local MiniMax H3 runs, safe SageAttention patching, Accelerator/Temporal Upscaler 4x V2 flags, and GPU VRAM presets (`24GB Fast`, `12-16GB Balanced`, `8GB Ultra-Low`).
+Picks MiniMax H3 size, length and step count for a VRAM tier and accelerator mode. It does not patch attention or manage memory; ComfyUI does that (`--use-sage-attention`, `--lowvram`, `--reserve-vram`).
 
-- **Optional `model` input:** Clones the model, attaches `transformer_options["geekatplay_h3_accelerator"]` and MiniMax H3 video/audio sigma shifts, and patches `optimized_attention_override` when `sageattention` is installed (falling back cleanly to stock PyTorch SDPA when absent).
-- **Outputs:** `model`, `width`, `height`, `length` (optionally snapped to H3's `17k + 5` frame grid), `steps`, `shift_video`, `shift_audio`, `config_json`, `summary`.
+- **Inputs:** `vram_preset` (`24GB Fast` 1344x768 / 124 frames, `12-16GB Balanced` 1024x576 / 124, `8GB Ultra-Low` 832x480 / 81), `checkpoint_preference`, `accelerator_mode`, `aspect_ratio` (`16:9 Landscape`, `9:16 Portrait`, `1:1 Square`), `duration_preset`, `snap_to_h3_grid`, and optional `model`.
+- **`accelerator_mode`:** `h3_accelerator_turbo_8step` (8 steps), `h3_accelerator_turbo_4step` (4), `temporal_upscaler_4x_v2` (6 steps, video shift 7.0; the name is historical, this mode does not upscale anything) and `standard_20step` (20). Audio shift is 3.0 in all modes; video shift is 12.0 except in `temporal_upscaler_4x_v2`.
+- **`checkpoint_preference`:** only reported in `config_json` and `summary` as the recommended diffusion model file. Load the file with your own loader.
+- **`model`:** if connected, the output model gets the mode's video and audio flow shift, the same as `ModelSamplingMiniMaxH3`. If not connected, `model` is `None`.
+- **`snap_to_h3_grid`:** snaps `length` to MiniMax H3's `17k + 5` frame grid.
+- **Outputs:** `model`, `width`, `height`, `length`, `steps`, `shift_video`, `shift_audio`, `config_json`, `summary`.
 
 ### `GeekatplayLowVRAMOptimizer`
 
-Dedicated memory-guard passthrough node tuned for 8GB consumer GPUs (and 12–24GB stage boundaries).
+Caps resolution and frame count to a VRAM tier, outputs matching `VAEDecodeTiled` sizes, and can empty the cache or unload models at its place in the graph. It does not limit how much VRAM ComfyUI uses; start ComfyUI with `--lowvram` or `--reserve-vram` for that.
 
-- **Controls:** `vram_profile` (`8GB Ultra-Low`, `12GB Balanced`, `16GB Comfort`, `24GB Workstation`), `block_swap_offload` (default `20` on 8GB), `tiled_video_vae`, `tiled_audio_vae`, `enforce_resolution_cap` (caps to `832x480` / `81` frames on 8GB), and `purge_stage` (`Unload Models + Full Purge`, `Cache Only`, `None`).
-- **Behavior:** Place between **Text Encoder -> Sampler -> Tiled VAE Decode** via the wildcard `passthrough` socket to unload cached models and clear CUDA/RAM between heavy stages.
+- **Inputs:** `vram_profile`, `enforce_resolution_cap`, `requested_width`, `requested_height`, `requested_frames`, `purge_stage`, and optional wildcard `passthrough`.
+- **`vram_profile` caps:** `8GB Ultra-Low` 832x480 pixels / 81 frames / VAE tile 256 / temporal 32; `12GB Balanced` 1024x576 / 124 / 384 / 48; `16GB Comfort` 1280x704 / 192 / 512 / 64; `24GB Workstation` 1344x768 / 362 / 768 / 96.
+- **`enforce_resolution_cap`:** when on, scales the requested size down to the tier's pixel budget (kept a multiple of 32) and clamps the frame count. When off, only rounds to a multiple of 32.
+- **`purge_stage`:** `None`, `Cache Only (Fast)`, or `Unload Models + Full Purge (8GB Stage Boundary)`. The purge runs when the node executes, so it re-runs only when its inputs change. Unloading forces every model to load again.
+- **Outputs:** `passthrough` (unchanged), `safe_width`, `safe_height`, `safe_frames`, `vae_tile_size`, `vae_temporal_size`, `memory_report`. It is an output node.
 
 ### `GeekatplayLocalDirectorBridge`
 
-Lightweight JSON scene-manifest loader designed for Local Director (MIT) batch shot rendering into MiniMax H3 or LTX-2.5.
+JSON scene-manifest loader for Local Director (MIT) batch shot rendering into MiniMax H3 or LTX-2.5.
 
-- **Inputs:** Inline `scene_manifest_json` or `manifest_file_path` (strictly confined to ComfyUI's `input`/`output`/`temp` directories), `shot_index`, `project_prefix`, `fps`, `fallback_width`, `fallback_height`, `snap_h3_grid`, and optional `reference_image_override`.
-- **Outputs:** `combined_prompt`, `visual_prompt`, `dialogue`, `frames`, `seed`, `width`, `height`, `reference_image`, `clip_filename_prefix`, `total_shots`, `shot_manifest_json`.
+- **Inputs:** `scene_manifest_json` or `manifest_file_path` (the path overrides the inline JSON and must be inside ComfyUI's `input`, `output` or `temp` folder), `shot_index` (clamped to the available shots), `project_prefix`, `fps`, `fallback_width`, `fallback_height`, `snap_h3_grid`, and optional `reference_image_override`.
+- **Manifest:** a JSON object with a `shots`, `scenes` or `segments` array, or a bare array. Each shot can have `prompt`, `dialogue`, `duration` or `frames`, `seed`, `width`, `height` and `reference_image` (or `first_frame`).
+- **Reference image:** the override if connected; otherwise the shot's image from the allowed folders, a black frame if the shot names none. A named image that cannot be found raises an error.
+- **Outputs:** `combined_prompt` (prompt plus `Spoken dialogue: "..."`), `visual_prompt`, `dialogue`, `frames`, `seed`, `width`, `height`, `reference_image`, `clip_filename_prefix`, `total_shots`, `shot_manifest_json`.
 
 ### `GeekatplayCatalogLauncher`
 
-Companion node for the Master Workflow Browser UI (`js/geekatplay_catalog.js`) and `PromptServer` routes (`/geekatplay/video_catalog`, `/geekatplay/video_catalog/workflow/{id}`, `/geekatplay/video_catalog/preview/{filename}`).
+Companion node for the workflow browser (`js/geekatplay_catalog.js`) and the routes `/geekatplay/video_catalog`, `/geekatplay/video_catalog/workflow/{id}` and `/geekatplay/video_catalog/preview/{filename}`.
 
-- Reads `catalog/catalog.json` and `catalog/previews/` so users can browse and load any of the 34 suite workflows directly onto the canvas from the top menu bar (**🎬 Geekatplay Templates**), canvas right-click menu, or the inline button on this node.
+- **Input:** `filter_category` (`All`, `8GB Low VRAM` for entries marked `low_vram_friendly`, `MiniMax H3`, `LTX-2.5`, `Tools & Existing`).
+- **Outputs:** `catalog_summary`, `catalog_json`, `workflow_count`. The browser itself opens from the **Templates** action-bar button, the **Geekatplay > Geekatplay Templates** menu entry or the canvas right-click menu, and loads any workflow onto the canvas.
 
 ### `GeekatplayResourceMonitor`
 
-Live GPU / VRAM / System RAM / CPU telemetry node and passthrough (`js/geekatplay_resource_monitor.js` + `GET /geekatplay/system_stats`).
+Snapshots device VRAM, system RAM, CPU and peak VRAM when it executes. The same readout is live on the node's canvas panel and in the floating HUD (`js/geekatplay_resource_monitor.js`, `GET /geekatplay/system_stats`).
 
-- Renders a live in-node telemetry HUD card directly on the canvas with color-coded VRAM, RAM, GPU Load %, and CPU % bars, GPU temp/power, a 60-second sparkline graph, Peak VRAM tracking, currently executing node & step, elapsed render timer, and a one-click `🧹 Free VRAM` button.
-- Also mounts an always-available compact top-bar pill (next to **🎬 Geekatplay Templates**) that toggles a draggable Floating HUD over any workflow.
+- **Inputs:** `label`, `reset_peak_on_run`, and optional wildcard `passthrough`.
+- **Outputs:** `passthrough` (unchanged), `telemetry_report`, `vram_used_gb`, `ram_used_gb`. It is an output node and re-runs only when its inputs change.
+- **Panel and HUD:** ComfyUI VRAM, total GPU VRAM, system RAM, GPU load, CPU load, GPU temperature and power (NVIDIA GPUs only), a 60-second sparkline, peak VRAM, the running node and step, an elapsed timer, **Peak** (reset the peak) and **Free VRAM** (ComfyUI's `/free`). The page polls once a second while a panel or the HUD is visible.
+- **Toggle:** the **Monitor** button in ComfyUI's action bar shows or hides the draggable floating HUD; the choice is remembered in the browser.
 
 ### `GeekatplayVideoCompareGrid`
 
-Stitches two video batches (`video_a`, `video_b`) into one labeled comparison clip (`Side-by-Side (Horizontal)`, `Stacked (Vertical)`, or `Split Wipe (Animated)`).
+Joins two video batches into one comparison clip.
 
-- Automatically resizes `video_b` to match `video_a`, trims or pads frames, renders clean model title banners (`label_a`, `label_b`), and outputs an `IMAGE` batch ready for `CreateVideo -> SaveVideo`.
+- **Inputs:** `video_a`, `video_b`, `label_a`, `label_b`, `layout` (`Side-by-Side (Horizontal)`, `Stacked (Vertical)`, `Split Wipe (Animated)`), `match_frames` (`Trim to Shortest`, `Pad Last Frame to Longest`), `show_labels`, `banner_height`, `divider_px`.
+- `video_b` is resized to `video_a`'s size. Outputs: `compared_images` (an `IMAGE` batch for `CreateVideo`) and `comparison_summary`.
 
 ### `GeekatplayIdeaToScreenplayBrief`
 
-Turns a single short or detailed movie idea into a strict JSON screenplay director prompt for ComfyUI's native local LLM (`TextGenerateV2`), plus aligned canvas dimensions, MiniMax H3 `17k + 5` frame counts, and music duration.
+Turns a movie idea into a JSON-screenplay prompt for ComfyUI's local LLM node (`TextGenerateV2`), plus size, MiniMax H3 frame count and music length.
 
-- **Controls:** `movie_idea` (pre-loaded with a vertical 9:16 comedy about a cook trying to cook eggs with a hook and funny reveal), `format_preset` (`9:16 Vertical Short 768x1344`, `9:16 Vertical Fast 576x1024`, `16:9 Cinema`, `1:1 Square`), `visual_style`, `story_structure`, `music_style`, `shot_frames`, and `custom_style_notes`.
-- **Outputs:** `system_prompt`, `user_prompt`, `width`, `height`, `shot_frames`, `music_seconds`.
+- **Inputs:** `movie_idea` (default: a vertical 9:16 comedy about a cook and some eggs), `format_preset` (`9:16 Vertical Short (768x1344)`, `9:16 Vertical Fast (576x1024)`, `16:9 Cinema (1344x768)`, `1:1 Square (1024x1024)`), `visual_style`, `story_structure`, `music_style`, `shot_frames` (56-243, step 17, default 124, snapped to the `17k + 5` grid), `custom_style_notes`.
+- **Outputs:** `system_prompt`, `user_prompt`, `width`, `height`, `shot_frames`, `music_seconds` (4 shots plus 1.5 s, limited to 12-60 s).
 
 ### `GeekatplayScreenplayTimelineCompiler`
 
-Parses the local LLM's structured screenplay output (with resilient fallback if a small model emits markdown/prose) into all downstream prompts, music cues, title overlays, and a `GAPVideoTimelineEditor` schema-v1 project JSON.
+Parses the LLM's screenplay JSON into the downstream prompts, music cues, captions and a `GAPVideoTimelineEditor` project. If the text is empty or not JSON it uses a built-in four-beat screenplay.
 
-- **Key feature (`lock_character_picture1`):** Prepends `<Picture 1>` continuity lock to Keyframes 2, 3, and 4 so MiniMax H3 Image preserves the exact same actor, wardrobe, lighting, and location across all 4 shots.
-- **Outputs:** `screenplay_markdown`, `frame_prompt_1..4`, `video_prompt_1..4`, `music_caption`, `music_lyrics`, `hook_caption`, `reveal_caption`, and `timeline_project_json`.
+- **Inputs:** `llm_screenplay_text`, `original_idea`, `width`, `height`, `shot_frames`, `fps`, `seed`, `lock_character_picture1`.
+- **`lock_character_picture1`:** prepends a `<Picture 1>` character, wardrobe and location lock to keyframe prompts 2-4.
+- **Outputs (all `STRING`):** `screenplay_markdown`, `frame_prompt_1..4`, `video_prompt_1..4`, `music_caption`, `music_lyrics`, `hook_caption`, `reveal_caption`, `timeline_project_json`.
 
 ## Timeline And Guide Nodes
 
@@ -65,19 +79,21 @@ Visual prompt timeline editor for LTX workflows.
 Use it when:
 - You want to build prompt segments visually instead of typing comma-separated prompt blocks by hand.
 - You want guide-image timing, guide strengths, and audio timing to stay aligned to one timeline.
-- You want a single node to output `positive`, `video_latent`, `audio_latent`, `guide_data`, `frame_rate`, and `combined_audio`.
+- You want a single node to output `model`, `positive`, `video_latent`, `audio_latent`, `guide_data`, `frame_rate`, and `combined_audio`.
 
 Important controls:
-- `model` and `clip` are the core generation inputs.
-- `audio_vae` is optional and only matters when the workflow uses audio latents.
+- `model` and `clip` are the core generation inputs. The `model` output is the patched model to sample with.
+- `audio_vae` is optional. `audio_latent` is empty unless it is connected.
 - `optional_latent` lets you override the auto-generated latent.
 - `global_prompt` is the persistent context that should remain true across the whole shot.
 - `duration_frames` controls the visual scale of the editor UI. The actual latent length still comes from the latent path in the workflow.
 - `timeline_data`, `local_prompts`, `segment_lengths`, and `guide_strength` are auto-managed by the UI and should normally be left alone.
 - `custom_width`, `custom_height`, `resize_method`, `divisible_by`, and `img_compression` control how image segments are prepared before being injected as guides.
 
+Prompt segments are separated by `|` in `local_prompts`. A `|` typed inside one prompt is changed to `/` so it does not split the segment.
+
 Safety behavior:
-- `GAPDirector` now runs a PromptRelay preflight budget check before generation starts.
+- `GAPDirector` runs a PromptRelay preflight budget check before generation starts.
 - Oversized video or scaled-audio attention masks are blocked early with an error that reports the predicted matrix size and suggests reducing duration, lowering guide resolution, shortening the shot, or disconnecting the audio VAE when audio latents are not needed.
 - Large but still allowed jobs emit warnings in the ComfyUI log before mask allocation.
 
@@ -429,8 +445,8 @@ Important controls:
 - `img_compression` adds JPEG-style degradation after resize to mimic compressed source material.
 
 Behavior note:
-- `multi_output` is only built when all loaded images end up at the same size.
-- If resize settings produce mixed sizes, the batch output falls back to a placeholder tensor but the individual outputs still work.
+- `multi_output` is a batch. If the loaded images differ in size (for example with `keep proportion`), the rest are center-cropped to the first image's size and a warning is logged. Use `crop`, `pad` or `stretch` to control this.
+- The individual `image_N` outputs keep each image's own size.
 
 ## Timeline Video Editor Nodes
 
@@ -496,7 +512,7 @@ Interactive audio loader with trim controls.
 
 Use it when:
 - You need a standalone audio source for a workflow.
-- You want a safer loader that falls back to silence instead of hard-failing.
+- You want a loader that gives a clear error when a named file is missing, and silence only when nothing is selected.
 - You want another node to feed the audio path dynamically instead of picking it from the widget dropdown.
 - You want visible upload and trim controls for a background music bed in an editorial workflow.
 
@@ -506,7 +522,7 @@ Important controls:
 - `audio_input` is an optional linked override for the file path. Use it when a planner contract or another bridge node already knows which speech or narration file should be loaded.
 
 Behavior note:
-- Missing or undecodable files return one second of silence so the workflow can continue.
+- A named file that is missing or cannot be decoded raises an error. With `audio` set to `none`, the node returns silence for the requested span (at least one second).
 
 ### `GAPSpeechLengthCalculator`
 
@@ -563,7 +579,7 @@ Important controls:
 - `reverse` flips the clip before looping.
 - `ping_pong` appends a mirrored playback pass.
 - `frame_blend` only matters during retiming and softens frame jumps.
-- `audio_gain`, `fade_in_frames`, and `fade_out_frames` shape the resulting audio.
+- `audio_gain`, `fade_in_frames`, and `fade_out_frames` shape the resulting audio. The fades apply to audio only; the video is not faded.
 
 Ordering note:
 - The node trims first, then reverses, then applies ping-pong, then loops, and finally retimes.
@@ -651,3 +667,19 @@ Important controls:
 Behavior note:
 - `gif` exports ignore audio.
 - Output files are written using ComfyUI's normal output-path helper, so the prefix determines the final folder layout.
+
+Outputs: `file_path` (absolute path) and `relative_path` (inside the output folder). The node previews the file as an animated preview, except for `gif`.
+
+### `GAPTextExporter`
+
+Output node that writes a string to a text file in the ComfyUI output folder.
+
+- **Inputs:** `text`, `filename_prefix` (default `Geekatplay/VideoEditorSuite/text_output`), `extension` (`txt`, `md`, `json`).
+- **Outputs:** `file_path`, `relative_path`. The Smart Timeline Planner and Director Debug workflows use it for their reports.
+
+### `GAPIntAffine`
+
+Computes `a * multiplier + offset` as an `INT`. It replaces external math nodes in the LTX workflows.
+
+- **Inputs:** `multiplier`, `offset`, and an optional linked `a` (treated as `0` when not connected).
+- **Output:** `INT`.

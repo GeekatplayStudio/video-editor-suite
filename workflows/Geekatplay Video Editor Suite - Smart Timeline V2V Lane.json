@@ -188,7 +188,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 Follow a Guide Video\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com) \u00b7 [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n*LTX render graph based on the LTX Director workflows by WhatDreamsCost.*\n\nLTX renders a new clip that follows the motion of one you already have.\n\n## You only need three steps\n1. **Load the guide clip** and match its length and frame rate to the shot.\n2. **Write the prompt and set the length** in the *Models & Length* block.\n3. **Run.**\n\n## Optional\n- **Motion too stiff?** Lower `guide_strength` or `max_guides`. Frames are picked and spread out for you.\n- **From a Smart Timeline:** copy or connect the guide-video values of *Shot Values for the Render*. Speech is handled afterwards in *LipSync GAP Bridge*.\n\n## Optional\n- **Length and models** are inside the *Models & Length* block. Open it to change them.\n- **Third pass:** off means 1.5x, on means 2x. To skip it, bypass *Stage #3* inside the *Render in Passes* block.\n- **Use Optimized Decoding** in the *Decode* block decodes in tiles and needs less VRAM.\n\n## Model Downloads & Folders (LTX-2.5)\nRun `install_or_update.bat --download-ltx25` (requires accepting the gated license on [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) and `huggingface-cli login`), or place files manually in `ComfyUI/models/`:\n- **Diffusion Model** (`models/diffusion_models/`): `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- **Text Encoder + Projection** (`models/text_encoders/`): `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- **Video VAE** (`models/vae/`): `ltx-2.5-video-vae-bf16.safetensors`\n- **Audio VAE** (`models/vae/`): `ltx-2.5-audio-vae-bf16.safetensors`\n- **2x Latent Upscaler** (`models/latent_upscale_models/`): `ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors`\n- **Optional Preview VAE** (`models/vae/`): `taeltx2_3.safetensors`\n\n*Note:* The legacy LTX-2.3 distilled LoRA node is bypassed (`mode=4`) because `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors` is already distilled. Keep CFG at `1.0`. Requires `ComfyUI-KJNodes`.\n\n[Documentation](https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs)\n"
+        "# Geekatplay Studio \u00b7 Follow a Guide Video\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com) \u00b7 [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n*LTX render graph based on the LTX Director workflows by WhatDreamsCost.*\n\nLTX renders a new clip that follows the motion of one you already have.\n\n## Example loaded\nThe first 5 s of `video/steampunk-airship-takeoff.mp4` (a pilot at the airship wheel) restyled as a moonlit night. `video/steampunk-airship-first-frame-moonlit.jpg` shows the look. Load your own clip and keep its length at 120 frames for 5 s.\n\n## You only need three steps\n1. **Load the guide clip** and match its length and frame rate to the shot.\n2. **Write the prompt and set the length** in the *Models & Length* block.\n3. **Run.**\n\n## Optional\n- **Motion too stiff?** Lower `guide_strength` or `max_guides`. Frames are picked and spread out for you.\n- **From a Smart Timeline:** copy or connect the guide-video values of *Shot Values for the Render*. Speech is handled afterwards in *LipSync GAP Bridge*.\n\n## Optional\n- **Length and models** are inside the *Models & Length* block. Open it to change them.\n- **Third pass:** off means 1.5x, on means 2x. To skip it, bypass *Stage #3* inside the *Render in Passes* block.\n- **Use Optimized Decoding** in the *Decode* block decodes in tiles and needs less VRAM.\n\n## Model Downloads & Folders (LTX-2.5)\nRun `install_or_update.bat --download-ltx25` (requires accepting the gated license on [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) and `huggingface-cli login`), or place files manually in `ComfyUI/models/`:\n- **Diffusion Model** (`models/diffusion_models/`): `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- **Text Encoder + Projection** (`models/text_encoders/`): `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- **Video VAE** (`models/vae/`): `ltx-2.5-video-vae-bf16.safetensors`\n- **Audio VAE** (`models/vae/`): `ltx-2.5-audio-vae-bf16.safetensors`\n- **2x Latent Upscaler** (`models/latent_upscale_models/`): `ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors`\n- **Optional Preview VAE** (`models/vae/`): `taeltx2_3.safetensors`\n\n*Note:* The legacy LTX-2.3 distilled LoRA node is bypassed (`mode=4`) because `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors` is already distilled. Keep CFG at `1.0`. Requires `ComfyUI-KJNodes`.\n\n[Documentation](https://github.com/GeekatplayStudio/video-editor-suite/tree/main/docs)\n"
       ],
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -383,7 +383,7 @@
         "ver": "0.17.2"
       },
       "widgets_values": [
-        "",
+        "Moonlit night version of the same scene: inside a glass-roofed hangar a red-haired young woman in brass goggles turns the wheel of a small airship, cold blue moonlight through the glass roof, warm lanterns glow on the brass, her coat moves as she steers. Steady camera. Creaking wood, a low engine hum.",
         5
       ],
       "color": "#302647",
@@ -473,8 +473,8 @@
         "Node name for S&R": "GAPSmartTimelineGuideVideoPrep"
       },
       "widgets_values": [
-        "",
-        24,
+        "geekatplay_example/video/steampunk-airship-takeoff.mp4",
+        120,
         24.0,
         0,
         0,
@@ -574,7 +574,7 @@
         "Node name for S&R": "GAPSmartTimelineGuideVideoSequencer"
       },
       "widgets_values": [
-        24,
+        120,
         12,
         "all if under limit else evenly spaced",
         1.0

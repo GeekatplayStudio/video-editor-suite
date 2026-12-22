@@ -12,8 +12,8 @@
         90
       ],
       "size": [
-        440,
-        450
+        520,
+        380
       ],
       "flags": {},
       "order": 0,
@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 AI Music Video Generator\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## Text -> Original Stereo Song -> Beat-Synced Video (One Graph!)\n1. **Stage 1 (MiniMax Music 3):** Write your music style caption + lyrics in **MiniMax Music 3 Prompt** (defaults to `10s` for crisp music-video clips).\n2. **Mid-Stage Purge:** `GeekatplayLowVRAMOptimizer` unloads Music 3 from VRAM before LTX-2.5 starts.\n3. **Stage 2 (LTX-2.5):** Feeds the generated stereo song straight into `LTXVAudioVAEEncode` to render a synchronized music video.\n\n## Required Models (`ComfyUI/models/`)\n- `diffusion_models/minimax_music3_dit_int8_convrot.safetensors`\n- `text_encoders/minimax_music3_text_encoder_pruned_int8_convrot.safetensors`\n- `vae/minimax_music3_dav.safetensors`\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/ltx-2.5-video-vae-bf16.safetensors` & `vae/ltx-2.5-audio-vae-bf16.safetensors`\n"
+        "# Geekatplay Studio \u00b7 AI Music Video\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write the song** style and lyrics in **Song Style, Lyrics & Length** (default `10s`).\n2. **Describe the video** in **Video Prompt**.\n3. **Run.** Music 3 composes a stereo song and is unloaded, then LTX-2.5 renders a video synced to the song.\n\n**Example loaded:** the song and video prompts tell the neon-city *Where Are You?* story (see the `neon-city` images in `input/geekatplay_example`).\n\nThe video length is set on its own in **Video Size & Length** (`193` frames = 8 s). Match it to the song.\n\n## Models (`ComfyUI/models/`)\n- `diffusion_models/minimax_music3_dit_int8_convrot.safetensors`\n- `text_encoders/minimax_music3_text_encoder_pruned_int8_convrot.safetensors`\n- `vae/minimax_music3_dav.safetensors`\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/ltx-2.5-video-vae-bf16.safetensors`\n- `vae/ltx-2.5-audio-vae-bf16.safetensors`\n"
       ],
       "title": "How It Works \u00b7 One-Click AI Music Video",
       "color": "#163742",
@@ -35,11 +35,11 @@
       "type": "GeekatplayResourceMonitor",
       "pos": [
         40,
-        570
+        550
       ],
       "size": [
-        380,
-        365
+        520,
+        452
       ],
       "flags": {},
       "order": 1,
@@ -80,18 +80,17 @@
       },
       "widgets_values": [
         "Music 3 -> LTX-2.5 Live Monitor",
-        1000,
         true
       ],
       "title": "Live GPU / VRAM / RAM Monitor",
-      "color": "#152A38",
-      "bgcolor": "#1B384A"
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 3,
       "type": "UNETLoader",
       "pos": [
-        540,
+        1200,
         90
       ],
       "size": [
@@ -120,15 +119,15 @@
         "default"
       ],
       "title": "MiniMax Music 3 DiT (INT8)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 4,
       "type": "CLIPLoader",
       "pos": [
-        540,
-        210
+        1200,
+        260
       ],
       "size": [
         360,
@@ -156,15 +155,15 @@
         "default"
       ],
       "title": "MiniMax Music 3 Text Encoder",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 5,
       "type": "VAELoader",
       "pos": [
-        540,
-        350
+        1200,
+        450
       ],
       "size": [
         360,
@@ -190,18 +189,18 @@
         "minimax_music3_dav.safetensors"
       ],
       "title": "MiniMax Music 3 DAV",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 6,
       "type": "MiniMaxMusic3TextEncode",
       "pos": [
-        940,
+        620,
         90
       ],
       "size": [
-        380,
+        440,
         300
       ],
       "flags": {},
@@ -234,24 +233,24 @@
         "Node name for S&R": "MiniMaxMusic3TextEncode"
       },
       "widgets_values": [
-        "Energetic cinematic synthwave electronic anthem, 124 BPM, punchy analog bass, soaring lead synth, stadium drums, crisp studio mix.",
-        "[Chorus]\nNeon skyline burning bright tonight\nChasing echoes in the electric light",
+        "Moody cyberpunk synthwave, 100 BPM, pulsing analog bass, glassy arpeggios, rain-soaked reverb, breathy female vocal, cinematic night-city mix.",
+        "[Verse]\nRain on the crossing, a thousand lights\nYour broken screen still glows tonight\n[Chorus]\nWhere are you, where are you\nNeon is calling me down the avenue",
         707,
         "randomize",
         10.0,
         2.0,
         50
       ],
-      "title": "Stage 1 \u00b7 Song Style & Lyrics",
-      "color": "#5E3A50",
-      "bgcolor": "#492B3E"
+      "title": "Song Style, Lyrics & Length",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 7,
       "type": "EmptyMiniMaxMusic3LatentAudio",
       "pos": [
-        940,
-        420
+        40,
+        1210
       ],
       "size": [
         380,
@@ -286,14 +285,16 @@
         10.0,
         1
       ],
-      "title": "Empty Music 3 Latent"
+      "title": "Empty Music 3 Latent",
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50"
     },
     {
       "id": 8,
       "type": "BasicGuider",
       "pos": [
-        1360,
-        90
+        520,
+        1380
       ],
       "size": [
         240,
@@ -326,14 +327,17 @@
       "properties": {
         "Node name for S&R": "BasicGuider"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Guider",
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50"
     },
     {
       "id": 9,
       "type": "BasicScheduler",
       "pos": [
-        1360,
-        200
+        520,
+        1690
       ],
       "size": [
         240,
@@ -365,14 +369,17 @@
         "simple",
         28,
         1.0
-      ]
+      ],
+      "title": "Steps",
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50"
     },
     {
       "id": 10,
       "type": "KSamplerSelect",
       "pos": [
-        1360,
-        340
+        520,
+        1540
       ],
       "size": [
         240,
@@ -396,14 +403,17 @@
       },
       "widgets_values": [
         "euler"
-      ]
+      ],
+      "title": "Sampler",
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50"
     },
     {
       "id": 11,
       "type": "RandomNoise",
       "pos": [
-        1360,
-        440
+        520,
+        1210
       ],
       "size": [
         240,
@@ -428,14 +438,17 @@
       "widgets_values": [
         708,
         "randomize"
-      ]
+      ],
+      "title": "Seed",
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50"
     },
     {
       "id": 12,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        1640,
-        140
+        860,
+        1210
       ],
       "size": [
         260,
@@ -490,15 +503,15 @@
       },
       "widgets_values": [],
       "title": "Music 3 Audio Sampler",
-      "color": "#5E3A50",
-      "bgcolor": "#492B3E"
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50"
     },
     {
       "id": 13,
       "type": "VAEDecodeAudio",
       "pos": [
-        1640,
-        360
+        860,
+        1470
       ],
       "size": [
         260,
@@ -532,18 +545,20 @@
         "Node name for S&R": "VAEDecodeAudio"
       },
       "widgets_values": [],
-      "title": "Decode AI Stereo Song"
+      "title": "Decode AI Stereo Song",
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50"
     },
     {
       "id": 14,
       "type": "GeekatplayLowVRAMOptimizer",
       "pos": [
-        1950,
-        140
+        1260,
+        1210
       ],
       "size": [
         340,
-        310
+        430
       ],
       "flags": {},
       "order": 13,
@@ -565,11 +580,6 @@
             35,
             37
           ]
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "links": null
         },
         {
           "name": "safe_width",
@@ -597,16 +607,6 @@
           "links": null
         },
         {
-          "name": "tiled_video_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
-          "name": "tiled_audio_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
           "name": "memory_report",
           "type": "STRING",
           "links": null
@@ -618,24 +618,21 @@
       },
       "widgets_values": [
         "24GB Workstation",
-        0,
-        true,
-        false,
         false,
         1280,
         704,
         193,
-        "Unload Models + Full Purge (8GB Stage Boundary)"
+        "None"
       ],
       "title": "Unload Music 3 Before LTX-2.5",
-      "color": "#4E3719",
-      "bgcolor": "#664821"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 15,
       "type": "UNETLoader",
       "pos": [
-        2360,
+        1620,
         90
       ],
       "size": [
@@ -663,15 +660,15 @@
         "default"
       ],
       "title": "LTX-2.5 22B Distilled INT8",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 16,
       "type": "CLIPLoader",
       "pos": [
-        2360,
-        210
+        1620,
+        260
       ],
       "size": [
         360,
@@ -700,15 +697,15 @@
         "default"
       ],
       "title": "Gemma-4 12B LTX-2.5",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 17,
       "type": "VAELoader",
       "pos": [
-        2360,
-        350
+        1620,
+        450
       ],
       "size": [
         360,
@@ -734,15 +731,15 @@
         "ltx-2.5-video-vae-bf16.safetensors"
       ],
       "title": "LTX-2.5 Video VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 18,
       "type": "VAELoader",
       "pos": [
-        2360,
-        460
+        1620,
+        610
       ],
       "size": [
         360,
@@ -768,18 +765,18 @@
         "ltx-2.5-audio-vae-bf16.safetensors"
       ],
       "title": "LTX-2.5 Audio VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 19,
       "type": "CLIPTextEncode",
       "pos": [
-        2760,
-        90
+        620,
+        470
       ],
       "size": [
-        340,
+        440,
         150
       ],
       "flags": {},
@@ -805,9 +802,9 @@
         "Node name for S&R": "CLIPTextEncode"
       },
       "widgets_values": [
-        "Cinematic cyberpunk music video, charismatic singer performing on a rain-soaked neon rooftop at night, rhythmic laser strobes pulsing to the beat, sweeping anamorphic crane shot."
+        "Cinematic cyberpunk music video in a rain-soaked neon Tokyo at night: a giant pink billboard asks 'where are you?', a hooded figure walks through the umbrella crowd of a scramble crossing, holographic signs pulse with the beat, slow crane move down through the rain."
       ],
-      "title": "Music Video Visual Prompt",
+      "title": "Video Prompt",
       "color": "#1A4552",
       "bgcolor": "#235B6B"
     },
@@ -815,11 +812,11 @@
       "id": 20,
       "type": "CLIPTextEncode",
       "pos": [
-        2760,
-        270
+        620,
+        700
       ],
       "size": [
-        340,
+        440,
         110
       ],
       "flags": {},
@@ -847,14 +844,16 @@
       "widgets_values": [
         "blurry, low quality, flickering, static, distorted, watermark"
       ],
-      "title": "Negative Prompt"
+      "title": "Negative Prompt",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 21,
       "type": "LTXVConditioning",
       "pos": [
-        2760,
-        410
+        1740,
+        1210
       ],
       "size": [
         340,
@@ -896,17 +895,20 @@
       },
       "widgets_values": [
         24.0
-      ]
+      ],
+      "title": "Set Frame Rate",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 22,
       "type": "EmptyLTXVLatentVideo",
       "pos": [
-        2760,
-        530
+        620,
+        890
       ],
       "size": [
-        340,
+        440,
         130
       ],
       "flags": {},
@@ -931,17 +933,19 @@
         193,
         1
       ],
-      "title": "Video Latent (1280x704, 193f = 8s)"
+      "title": "Video Size & Length (193f = 8s)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 23,
       "type": "LTXVAudioVAEEncode",
       "pos": [
-        3140,
-        90
+        1740,
+        1380
       ],
       "size": [
-        260,
+        340,
         80
       ],
       "flags": {},
@@ -972,17 +976,19 @@
         "Node name for S&R": "LTXVAudioVAEEncode"
       },
       "widgets_values": [],
-      "title": "Encode Generated Song"
+      "title": "Encode Generated Song",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 24,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        3140,
-        200
+        1740,
+        1540
       ],
       "size": [
-        260,
+        340,
         80
       ],
       "flags": {},
@@ -1012,18 +1018,21 @@
       "properties": {
         "Node name for S&R": "LTXVConcatAVLatent"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Join Picture & Sound Latents",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 25,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        3140,
-        310
+        2180,
+        1380
       ],
       "size": [
         260,
-        120
+        122
       ],
       "flags": {},
       "order": 24,
@@ -1060,14 +1069,17 @@
       "widgets_values": [
         1.0,
         1.0
-      ]
+      ],
+      "title": "Guidance (Dual CFG)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 26,
       "type": "ManualSigmas",
       "pos": [
-        3140,
-        460
+        2180,
+        1752
       ],
       "size": [
         260,
@@ -1091,14 +1103,17 @@
       },
       "widgets_values": [
         "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
-      ]
+      ],
+      "title": "Sigmas",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 27,
       "type": "SamplerEulerAncestral",
       "pos": [
-        3140,
-        570
+        2180,
+        1582
       ],
       "size": [
         260,
@@ -1123,17 +1138,20 @@
       "widgets_values": [
         0.0,
         1.0
-      ]
+      ],
+      "title": "Sampler (Euler Ancestral)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 28,
       "type": "RandomNoise",
       "pos": [
-        3440,
-        90
+        2180,
+        1210
       ],
       "size": [
-        250,
+        260,
         90
       ],
       "flags": {},
@@ -1155,14 +1173,17 @@
       "widgets_values": [
         709,
         "randomize"
-      ]
+      ],
+      "title": "Seed",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 29,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3440,
-        210
+        2540,
+        1210
       ],
       "size": [
         260,
@@ -1217,15 +1238,15 @@
       },
       "widgets_values": [],
       "title": "LTX-2.5 Music Video Sampler",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 30,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        3440,
-        420
+        2540,
+        1470
       ],
       "size": [
         260,
@@ -1258,14 +1279,17 @@
       "properties": {
         "Node name for S&R": "LTXVSeparateAVLatent"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Split Picture & Sound",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 31,
       "type": "VAEDecodeTiled",
       "pos": [
-        3770,
-        120
+        2940,
+        1210
       ],
       "size": [
         270,
@@ -1305,17 +1329,19 @@
         4096,
         64
       ],
-      "title": "Tiled Decode Music Video"
+      "title": "Tiled Decode Music Video",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 32,
       "type": "CreateVideo",
       "pos": [
-        4080,
-        120
+        2120,
+        90
       ],
       "size": [
-        340,
+        680,
         230
       ],
       "flags": {},
@@ -1365,11 +1391,11 @@
       "id": 33,
       "type": "GAPVideoExporter",
       "pos": [
-        4080,
-        390
+        2120,
+        400
       ],
       "size": [
-        340,
+        680,
         350
       ],
       "flags": {},
@@ -1425,11 +1451,11 @@
       "id": 34,
       "type": "SaveVideo",
       "pos": [
-        4460,
-        120
+        2860,
+        90
       ],
       "size": [
-        480,
+        680,
         520
       ],
       "flags": {},
@@ -1757,12 +1783,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE \u00b7 Guide & Live Monitor",
+      "title": "1. START HERE \u00b7 Song & Video Prompts",
       "bounding": [
-        20,
-        20,
-        480,
-        940
+        0,
+        0,
+        1100,
+        1060
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -1770,53 +1796,79 @@
     },
     {
       "id": 2,
-      "title": "2. STAGE 1 \u00b7 MiniMax Music 3 (Generate Stereo Song)",
+      "title": "2. MODELS (set once)",
       "bounding": [
-        520,
-        20,
-        1410,
-        540
+        1160,
+        0,
+        860,
+        1060
+      ],
+      "color": "#3F335E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "4. RESULT \u00b7 Finished Video",
+      "bounding": [
+        2080,
+        0,
+        1500,
+        1060
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "3A. MUSIC (nothing to set here)",
+      "bounding": [
+        0,
+        1120,
+        1160,
+        752
       ],
       "color": "#5E3A50",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 3,
-      "title": "3. VRAM PURGE \u00b7 Unload Music 3",
+      "id": 5,
+      "title": "3B. VRAM PURGE",
       "bounding": [
-        1930,
-        20,
-        380,
-        460
+        1220,
+        1120,
+        420,
+        752
       ],
       "color": "#5E431E",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 4,
-      "title": "4. STAGE 2 \u00b7 LTX-2.5 Beat-Synced Video",
+      "id": 6,
+      "title": "3C. VIDEO PASS (nothing to set here)",
       "bounding": [
-        2340,
-        20,
-        1390,
-        680
+        1700,
+        1120,
+        1140,
+        752
       ],
-      "color": "#233E63",
+      "color": "#224F38",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 5,
-      "title": "5. RESULT \u00b7 Preview & Save Music Video",
+      "id": 7,
+      "title": "3D. DECODE",
       "bounding": [
-        3750,
-        20,
-        1220,
-        750
+        2900,
+        1120,
+        350,
+        752
       ],
-      "color": "#184D3D",
+      "color": "#233E63",
       "font_size": 24,
       "flags": {}
     }
@@ -1824,15 +1876,101 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.65,
+      "scale": 0.5,
       "offset": [
-        40,
-        40
+        60,
+        100
       ]
     },
     "ue_links": [],
     "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-    "suite_version": "2.1.0"
+    "suite_version": "2.1.0",
+    "linkPresentation": {
+      "2": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "3": {
+        "hidden": true,
+        "label": "seconds"
+      },
+      "4": {
+        "hidden": true,
+        "label": "model"
+      },
+      "5": {
+        "hidden": true,
+        "label": "conditioning"
+      },
+      "6": {
+        "hidden": true,
+        "label": "model"
+      },
+      "13": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "14": {
+        "hidden": true,
+        "label": "passthrough"
+      },
+      "15": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "16": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "17": {
+        "hidden": true,
+        "label": "positive"
+      },
+      "18": {
+        "hidden": true,
+        "label": "negative"
+      },
+      "19": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "20": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "21": {
+        "hidden": true,
+        "label": "video_latent"
+      },
+      "23": {
+        "hidden": true,
+        "label": "model"
+      },
+      "32": {
+        "hidden": true,
+        "label": "samples"
+      },
+      "33": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "34": {
+        "hidden": true,
+        "label": "images"
+      },
+      "35": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "36": {
+        "hidden": true,
+        "label": "images"
+      },
+      "37": {
+        "hidden": true,
+        "label": "audio"
+      }
+    }
   },
   "version": 0.4
 }

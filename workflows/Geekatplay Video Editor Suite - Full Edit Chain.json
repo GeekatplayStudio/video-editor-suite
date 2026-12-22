@@ -25,7 +25,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio · Full Edit Chain\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n## You only need three steps\n1. **Upload two clips**, first on the left and second on the right.\n2. **Choose the edit:** the transition, then trim, speed or loop the joined clip, then a title or a freeze.\n3. **Run.** You get a preview and an exported file.\n\n## Optional\n- **Music:** upload a track, set its range in the loader and mix it under the clip.\n- Text in the title node is drawn on the picture. It does not generate video.\n- For a timeline, open *Timeline Video Editor - Unified Local Generate*.\n\n**No models needed.** Put your files in `ComfyUI/input` or upload them in the loader. Finished videos go to `output/Geekatplay/VideoEditorSuite`.\n"
+        "# Geekatplay Studio · Full Edit Chain\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n## You only need three steps\n1. **Upload two clips**, first on the left and second on the right.\n2. **Choose the edit:** the transition, then trim, speed or loop the joined clip, then a title or a freeze.\n3. **Run.** You get a preview and an exported file.\n\n## Optional\n- **Music:** upload a track, set its range in the loader and mix it under the clip.\n- Text in the title node is drawn on the picture. It does not generate video.\n- For a timeline, open *Timeline Video Editor - Unified Local Generate*.\n\n**Example loaded:** two trims of `video/steampunk-airship-takeoff.mp4`, the pilot in the hangar (0–6 s) and the sunset flight (24–30 s), joined with a slide, with 2:54–3:05 of `music/song-by.mp3` under the clip sound.\n\n**No models needed.** Put your files in `ComfyUI/input` or upload them in the loader. Finished videos go to `output/Geekatplay/VideoEditorSuite`.\n"
       ],
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -77,13 +77,13 @@
         "Node name for S&R": "GAPLoadVideoUI"
       },
       "widgets_values": [
-        "",
+        "geekatplay_example/video/steampunk-airship-takeoff.mp4",
+        0.0,
+        6.0,
+        6.0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        144,
+        144,
         "maintain aspect ratio",
         0,
         0,
@@ -147,13 +147,13 @@
         "Node name for S&R": "GAPLoadVideoUI"
       },
       "widgets_values": [
-        "",
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        "geekatplay_example/video/steampunk-airship-takeoff.mp4",
+        24.0,
+        30.0,
+        6.0,
+        576,
+        720,
+        144,
         "maintain aspect ratio",
         0,
         0,
@@ -382,10 +382,10 @@
         "Node name for S&R": "GAPLoadAudioUI"
       },
       "widgets_values": [
-        "none",
-        0,
-        0,
-        0,
+        "geekatplay_example/music/song-by.mp3",
+        174.0,
+        185.0,
+        11.0,
         null,
         null,
         ""
@@ -548,7 +548,7 @@
       },
       "widgets_values": [
         24,
-        "Geekatplay Full Edit Chain",
+        "First Flight",
         36,
         "bottom-center",
         32,

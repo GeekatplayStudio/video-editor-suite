@@ -12,8 +12,8 @@
         90
       ],
       "size": [
-        430,
-        450
+        520,
+        440
       ],
       "flags": {},
       "order": 0,
@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 MiniMax H3 Temporal Upscaler 4x V2\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## Two-Pass Upscale with Preserved First-Pass Audio (16\u201324GB VRAM)\n1. **Pass 1:** Fast draft generation (`864\u00d7480`, 8 steps).\n2. **Audio Bypass (Group 3B):** `VAEDecodeAudio` decodes Pass-1 stereo audio directly so voice & SFX stay untouched.\n3. **Pass 2:** Scales the video latent and runs a 6-step (`0.42` denoise) temporal refine pass.\n\n## Required Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-h3` or fetch from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3):\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `vae/minimax_h3_audio_vae_fp32.safetensors`\n\nTip: Swap `LatentUpscale` with native `MiniMaxH3LatentUpscaleWithModel` if using a dedicated H3 latent upscaler.\n"
+        "# Geekatplay Studio \u00b7 MiniMax H3 Two-Pass Upscaler\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write your scene** in **Your Prompt**.\n2. **Pick the duration** in **Duration & Speed**.\n3. **Run.** Pass 1 renders an `864\u00d7480` draft in 8 steps. Pass 2 upscales the video latent to `1536\u00d7864` and refines it in 6 steps at `0.42` denoise.\n\n**Example loaded:** a text-only drone shot of the *Where Are You?* neon city (see `neon-city/04-scramble-crossing.jpg`). Pass 2 sharpens the signs, rain and reflections.\n\nThe pass 1 sound is decoded directly (**3B. AUDIO BYPASS**), so voices and effects stay untouched.\n\n## Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-h3` or get them from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3):\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `vae/minimax_h3_audio_vae_fp32.safetensors`\n\n**License:** MiniMax H3 weights use the MiniMax H3 Community License (non-commercial / regional limits). Check it before commercial use.\n"
       ],
       "title": "How It Works \u00b7 2-Pass Upscaler + Audio Bypass",
       "color": "#163742",
@@ -34,7 +34,7 @@
       "id": 2,
       "type": "UNETLoader",
       "pos": [
-        530,
+        1220,
         90
       ],
       "size": [
@@ -62,15 +62,15 @@
         "default"
       ],
       "title": "MiniMax H3 Pruned INT8",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 3,
       "type": "LoraLoaderModelOnly",
       "pos": [
-        530,
-        220
+        1220,
+        260
       ],
       "size": [
         360,
@@ -103,15 +103,15 @@
         1.0
       ],
       "title": "H3 Turbo 8-Step LoRA",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 4,
       "type": "CLIPLoader",
       "pos": [
-        530,
-        350
+        1220,
+        430
       ],
       "size": [
         360,
@@ -139,15 +139,15 @@
         "default"
       ],
       "title": "Qwen3-VL 32B MiniMax H3",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 5,
       "type": "VAELoader",
       "pos": [
-        530,
-        500
+        1220,
+        620
       ],
       "size": [
         360,
@@ -174,15 +174,15 @@
         "minimax_h3_video_vae_int8_convrot.safetensors"
       ],
       "title": "H3 Video VAE",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 6,
       "type": "VAELoader",
       "pos": [
-        530,
-        620
+        1220,
+        780
       ],
       "size": [
         360,
@@ -208,19 +208,19 @@
         "minimax_h3_audio_vae_fp32.safetensors"
       ],
       "title": "H3 Audio VAE (Pass-1 Bypass)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 7,
       "type": "GeekatplayH3AcceleratorConfig",
       "pos": [
-        960,
-        90
+        620,
+        460
       ],
       "size": [
-        360,
-        310
+        460,
+        410
       ],
       "flags": {},
       "order": 6,
@@ -295,27 +295,24 @@
       "widgets_values": [
         "24GB Fast",
         "pruned_int8_convrot",
-        "auto",
         "temporal_upscaler_4x_v2",
-        true,
-        true,
         "16:9 Landscape",
         "5s (~124f)",
         true
       ],
-      "title": "H3 Accelerator \u00b7 Temporal Upscaler 4x V2",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "title": "Duration & Speed (H3 Accelerator)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 8,
       "type": "MiniMaxH3ImageToVideo",
       "pos": [
-        960,
-        440
+        620,
+        90
       ],
       "size": [
-        360,
+        460,
         290
       ],
       "flags": {},
@@ -373,21 +370,21 @@
         "Node name for S&R": "MiniMaxH3ImageToVideo"
       },
       "widgets_values": [
-        "Epic aerial drone glide over neon-lit cyberpunk rain alleys at night, reflective wet asphalt, flying transit vehicles, crisp spatial rain and city hum audio.",
+        "Slow aerial drone glide over a rain-soaked neon Tokyo district at night, umbrellas crossing a scramble intersection far below, giant pink and cyan billboards glowing through the rain, wet streets mirroring the lights, steady rain and distant traffic hum.",
         864,
         480,
         124
       ],
-      "title": "Pass 1 \u00b7 Base Prompt (864x480)",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "title": "Your Prompt \u00b7 Pass 1 (864x480)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 9,
       "type": "BasicGuider",
       "pos": [
-        1360,
-        90
+        40,
+        1422
       ],
       "size": [
         240,
@@ -421,14 +418,17 @@
       "properties": {
         "Node name for S&R": "BasicGuider"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Guider",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 10,
       "type": "BasicScheduler",
       "pos": [
-        1360,
-        200
+        40,
+        1732
       ],
       "size": [
         240,
@@ -461,14 +461,16 @@
         8,
         1.0
       ],
-      "title": "Pass 1 Sigmas (8 Steps)"
+      "title": "Pass 1 Sigmas (8 Steps)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 11,
       "type": "KSamplerSelect",
       "pos": [
-        1360,
-        360
+        40,
+        1582
       ],
       "size": [
         240,
@@ -493,14 +495,17 @@
       },
       "widgets_values": [
         "res_multistep"
-      ]
+      ],
+      "title": "Sampler",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 12,
       "type": "RandomNoise",
       "pos": [
-        1360,
-        470
+        40,
+        1252
       ],
       "size": [
         240,
@@ -526,14 +531,16 @@
         404,
         "randomize"
       ],
-      "title": "Pass 1 Seed"
+      "title": "Pass 1 Seed",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 13,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        1640,
-        190
+        380,
+        1252
       ],
       "size": [
         260,
@@ -589,18 +596,18 @@
       },
       "widgets_values": [],
       "title": "Pass 1 Base Sampler",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 14,
       "type": "VAEDecodeAudio",
       "pos": [
-        1640,
-        520
+        780,
+        1252
       ],
       "size": [
-        260,
+        331,
         90
       ],
       "flags": {},
@@ -633,18 +640,18 @@
       },
       "widgets_values": [],
       "title": "Audio Bypass \u00b7 Decode Pass-1 Stereo Audio",
-      "color": "#5E3A50",
-      "bgcolor": "#492B3E"
+      "color": "#4A2E3F",
+      "bgcolor": "#5E3A50"
     },
     {
       "id": 15,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        1980,
-        90
+        1251,
+        1252
       ],
       "size": [
-        250,
+        270,
         80
       ],
       "flags": {},
@@ -677,14 +684,16 @@
         "Node name for S&R": "LTXVSeparateAVLatent"
       },
       "widgets_values": [],
-      "title": "Split Pass-1 AV Latent"
+      "title": "Split Pass-1 AV Latent",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 16,
       "type": "LatentUpscale",
       "pos": [
-        1980,
-        210
+        1251,
+        1412
       ],
       "size": [
         270,
@@ -719,15 +728,15 @@
         "disabled"
       ],
       "title": "Upscale Video Latent (1536x864)",
-      "color": "#1B422E",
-      "bgcolor": "#24573D"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 17,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        1980,
-        400
+        1251,
+        1642
       ],
       "size": [
         270,
@@ -761,18 +770,20 @@
         "Node name for S&R": "LTXVConcatAVLatent"
       },
       "widgets_values": [],
-      "title": "Re-Pack AV Latent for Pass 2"
+      "title": "Re-Pack AV Latent for Pass 2",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 18,
       "type": "GeekatplayLowVRAMOptimizer",
       "pos": [
-        2290,
-        90
+        1621,
+        1252
       ],
       "size": [
-        320,
-        250
+        342,
+        430
       ],
       "flags": {},
       "order": 17,
@@ -792,11 +803,6 @@
           "links": [
             27
           ]
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "links": null
         },
         {
           "name": "safe_width",
@@ -824,16 +830,6 @@
           "links": null
         },
         {
-          "name": "tiled_video_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
-          "name": "tiled_audio_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
           "name": "memory_report",
           "type": "STRING",
           "links": null
@@ -845,9 +841,6 @@
       },
       "widgets_values": [
         "24GB Workstation",
-        0,
-        true,
-        false,
         false,
         1536,
         864,
@@ -855,18 +848,18 @@
         "Cache Only (Fast)"
       ],
       "title": "Mid-Pass Cache Purge",
-      "color": "#4E3719",
-      "bgcolor": "#664821"
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 19,
       "type": "BasicScheduler",
       "pos": [
-        2290,
-        380
+        1621,
+        1762
       ],
       "size": [
-        320,
+        342,
         120
       ],
       "flags": {},
@@ -904,17 +897,19 @@
         6,
         0.42
       ],
-      "title": "Pass 2 Refine Sigmas (6 Steps, 0.42 Denoise)"
+      "title": "Pass 2 Refine Sigmas (6 Steps, 0.42 Denoise)",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 20,
       "type": "RandomNoise",
       "pos": [
-        2290,
-        540
+        1621,
+        1962
       ],
       "size": [
-        320,
+        342,
         90
       ],
       "flags": {},
@@ -937,14 +932,16 @@
         405,
         "randomize"
       ],
-      "title": "Pass 2 Refine Seed"
+      "title": "Pass 2 Refine Seed",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 21,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        2650,
-        200
+        2063,
+        1252
       ],
       "size": [
         260,
@@ -998,16 +995,16 @@
         "Node name for S&R": "SamplerCustomAdvanced"
       },
       "widgets_values": [],
-      "title": "Pass 2 Temporal Refine Sampler",
-      "color": "#1B422E",
-      "bgcolor": "#24573D"
+      "title": "Pass 2 Refine Sampler",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 22,
       "type": "VAEDecodeTiled",
       "pos": [
-        2990,
-        140
+        2463,
+        1252
       ],
       "size": [
         270,
@@ -1047,17 +1044,19 @@
         64,
         8
       ],
-      "title": "Tiled Decode Upscaled Video"
+      "title": "Tiled Decode Upscaled Video",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 23,
       "type": "GAPVideoExporter",
       "pos": [
-        3300,
-        410
+        1720,
+        400
       ],
       "size": [
-        340,
+        680,
         350
       ],
       "flags": {},
@@ -1094,7 +1093,7 @@
       },
       "widgets_values": [
         24,
-        "Geekatplay/VideoEditorSuite/H3_TemporalUpscaler_4xV2",
+        "Geekatplay/VideoEditorSuite/H3_TwoPass_Upscale",
         "mp4",
         "auto",
         "auto",
@@ -1105,19 +1104,19 @@
         "192k",
         true
       ],
-      "title": "Export Upscaled Video + Pass-1 Audio",
-      "color": "#154235",
-      "bgcolor": "#1D5948"
+      "title": "Export File (Format & Quality)",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
     },
     {
       "id": 24,
       "type": "CreateVideo",
       "pos": [
-        3300,
-        140
+        1720,
+        90
       ],
       "size": [
-        340,
+        680,
         230
       ],
       "flags": {},
@@ -1168,11 +1167,11 @@
       "id": 25,
       "type": "SaveVideo",
       "pos": [
-        3680,
-        140
+        2460,
+        90
       ],
       "size": [
-        480,
+        680,
         520
       ],
       "flags": {},
@@ -1191,7 +1190,7 @@
         "Node name for S&R": "SaveVideo"
       },
       "widgets_values": [
-        "Geekatplay/VideoEditorSuite/H3_TemporalUpscaler_4xV2",
+        "Geekatplay/VideoEditorSuite/H3_TwoPass_Upscale",
         "auto",
         "auto"
       ],
@@ -1204,11 +1203,11 @@
       "type": "GeekatplayResourceMonitor",
       "pos": [
         40,
-        574
+        610
       ],
       "size": [
-        420,
-        365
+        520,
+        452
       ],
       "flags": {},
       "order": 25,
@@ -1249,11 +1248,10 @@
       },
       "widgets_values": [
         "H3 Upscaler Live Monitor",
-        1000,
         true
       ],
-      "color": "#152A38",
-      "bgcolor": "#1B384A",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
       "title": "Live GPU / VRAM / RAM Monitor"
     }
   ],
@@ -1534,12 +1532,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE \u00b7 Upscaler Guide",
+      "title": "1. START HERE \u00b7 Write Your Shot",
       "bounding": [
-        20,
-        20,
-        470,
-        944
+        0,
+        0,
+        1120,
+        1102
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -1549,10 +1547,10 @@
       "id": 2,
       "title": "2. MODELS (set once)",
       "bounding": [
-        510,
-        20,
-        400,
-        720
+        1180,
+        0,
+        440,
+        1102
       ],
       "color": "#3F335E",
       "font_size": 24,
@@ -1560,53 +1558,66 @@
     },
     {
       "id": 3,
-      "title": "3A. FIRST PASS \u00b7 Base H3 Generation",
+      "title": "4. RESULT \u00b7 Finished Video",
       "bounding": [
-        940,
-        20,
-        990,
-        740
+        1680,
+        0,
+        1500,
+        1102
       ],
-      "color": "#233E63",
+      "color": "#184D3D",
       "font_size": 24,
       "flags": {}
     },
     {
       "id": 4,
-      "title": "3B. AUDIO BYPASS \u00b7 Preserved Pass-1 Audio",
+      "title": "3A. FIRST PASS (nothing to set here)",
       "bounding": [
-        1620,
-        460,
-        310,
-        180
-      ],
-      "color": "#5E3A50",
-      "font_size": 24,
-      "flags": {}
-    },
-    {
-      "id": 5,
-      "title": "3C. SECOND PASS \u00b7 Temporal/Spatial Upscale & Refine",
-      "bounding": [
-        1960,
-        20,
-        980,
-        650
+        0,
+        1162,
+        680,
+        930
       ],
       "color": "#224F38",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 6,
-      "title": "4. RESULT \u00b7 Tiled Decode + Pass-1 Audio Export",
+      "id": 5,
+      "title": "3B. AUDIO BYPASS",
       "bounding": [
-        2970,
-        20,
-        1225,
-        775
+        740,
+        1162,
+        411,
+        930
       ],
-      "color": "#184D3D",
+      "color": "#5E3A50",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "3C. UPSCALE PASS (nothing to set here)",
+      "bounding": [
+        1211,
+        1162,
+        1152,
+        930
+      ],
+      "color": "#5E431E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "3D. DECODE",
+      "bounding": [
+        2423,
+        1162,
+        350,
+        930
+      ],
+      "color": "#233E63",
       "font_size": 24,
       "flags": {}
     }
@@ -1614,15 +1625,97 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.72,
+      "scale": 0.5,
       "offset": [
-        40,
-        40
+        60,
+        100
       ]
     },
     "ue_links": [],
     "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-    "suite_version": "2.0.0"
+    "suite_version": "2.0.0",
+    "linkPresentation": {
+      "2": {
+        "hidden": true,
+        "label": "model"
+      },
+      "3": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "4": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "6": {
+        "hidden": true,
+        "label": "model"
+      },
+      "7": {
+        "hidden": true,
+        "label": "conditioning"
+      },
+      "8": {
+        "hidden": true,
+        "label": "model"
+      },
+      "13": {
+        "hidden": true,
+        "label": "latent_image"
+      },
+      "14": {
+        "hidden": true,
+        "label": "samples"
+      },
+      "15": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "16": {
+        "hidden": true,
+        "label": "av_latent"
+      },
+      "21": {
+        "hidden": true,
+        "label": "model"
+      },
+      "22": {
+        "hidden": true,
+        "label": "steps"
+      },
+      "24": {
+        "hidden": true,
+        "label": "guider"
+      },
+      "25": {
+        "hidden": true,
+        "label": "sampler"
+      },
+      "28": {
+        "hidden": true,
+        "label": "samples"
+      },
+      "29": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "30": {
+        "hidden": true,
+        "label": "images"
+      },
+      "31": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "32": {
+        "hidden": true,
+        "label": "images"
+      },
+      "33": {
+        "hidden": true,
+        "label": "audio"
+      }
+    }
   },
   "version": 0.4
 }

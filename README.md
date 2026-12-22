@@ -1,20 +1,22 @@
-# Geekatplay Video Editor Suite v2 for ComfyUI
+# Geekatplay Video Editor Suite for ComfyUI
 
 **Created by Vladimir Chopine · [geekatplay.com](https://www.geekatplay.com) · [YouTube @geekatplay](https://www.youtube.com/@geekatplay)**
 
-A complete, creator-ready local AI video production & nonlinear editing suite for **ComfyUI v0.49.0+** — uniting **40 custom nodes**, **34 ready-to-run workflows**, an in-ComfyUI **Master Workflow Catalog Browser**, an all-local **One-Idea AI Short Film Studio**, a **Live GPU / VRAM / RAM Resource Monitor** (with real 8 GB VRAM cap enforcement), an interactive **Multi-Shot Timeline Video Editor**, and a **Zero-VRAM Editorial Finishing Stack**.
+A local AI video production and editing pack for ComfyUI: 40 custom nodes, 34 workflows, a workflow browser, an all-local short-film workflow, a live GPU/VRAM/RAM monitor, a multi-shot Timeline Video Editor, and a set of editorial finishing nodes that need no AI models.
+
+Tested with ComfyUI 0.49.0 and frontend 1.62.3. `pyproject.toml` declares `requires-comfyui = ">=0.35.0"`; the editorial nodes are the part that should work on older versions, and versions between 0.35.0 and 0.49.0 were not tested.
 
 ---
 
 ## Visual Tour
 
-### Master Workflow Catalog Browser (34 Workflows in One Click)
-Click **🎬 Geekatplay Templates** in ComfyUI's top menu bar (or right-click the canvas) to search, filter by VRAM tier (`All`, `8GB Low VRAM`, `MiniMax H3`, `LTX-2.5 / Kling`, `Tools & Existing`), inspect required models, and load any workflow cleanly into a new tab.
+### Workflow Catalog Browser (34 workflows)
+Click **Templates** in ComfyUI's action bar (or use **Geekatplay > Geekatplay Templates** in the top menu, or the canvas right-click menu). Search and filter by `All`, `8GB Low VRAM`, `MiniMax H3`, `LTX-2.5` or `Tools & Existing`, read the required models, and load a workflow into a new tab.
 
 ![Geekatplay Master Workflow Catalog Browser](docs/assets/screenshot-master-catalog.png)
 
 ### Main Hub (`00 - Master Workflow Catalog`) & Live Resource Monitor
-Open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json` for the interactive Catalog Launcher, Local Director (MIT) scene bridge, VRAM/model matrix, and the live **GPU / VRAM / RAM Resource Monitor** (available as a top-bar pill, a draggable Floating HUD over any workflow, and an embedded canvas node).
+`workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json` holds the Catalog Launcher node, the Local Director scene-manifest bridge, a VRAM/model quick reference and a Live Resource Monitor node. The **Monitor** button in the action bar toggles a draggable floating HUD with the same readout over any workflow.
 
 ![Main Hub Canvas and Floating Live Monitor](docs/assets/screenshot-main-hub.png)
 
@@ -23,13 +25,13 @@ Open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.jso
 </p>
 
 ### Interactive Multi-Shot Timeline Video Editor (`GAPVideoTimelineEditor`)
-Direct a complete multi-shot film inside a single ComfyUI node: shots, `@imageN` references, first/last frames, generated transitions, multi-track music with waveform & audible scrubbing, beat markers, incremental per-shot caching, and resume support — compatible with **LTX-2.5**, **MiniMax H3**, **Wan 2.2**, **HunyuanVideo 1.5**, **Kandinsky 5**, **Cosmos**, and **SVD**.
+Direct a multi-shot film inside one ComfyUI node: shots, `@imageN` references, first/last frames, generated transitions, multi-track music with waveform and audible scrubbing, beat markers, per-shot caching and resume. The editor has templates for 13 model profiles (LTX-2.5, LTX-2.3, Wan 2.2 14B and 5B, Wan 2.1, MiniMax H3, HunyuanVideo 1.5 and original, CogVideoX, Mochi, Cosmos Predict2, Kandinsky 5, SVD). Only some modes were render-tested: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Wan 2.2 14B 4-step (t2v) and Kandinsky 5 Lite (i2v). The other templates follow ComfyUI's reference workflows and were not rendered here.
 
 ![Timeline Video Editor Interface](docs/assets/screenshot-timeline-editor.png)
 
-### Real 8 GB Low-VRAM MiniMax H3 Pipeline & Side-by-Side Model Showdown
+### 8 GB MiniMax H3 Workflow & Side-by-Side Model Showdown
 
-| 8 GB Low-VRAM MiniMax H3 Turbo (Real 8 GB VRAM Cap) | Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5) |
+| 8 GB Low-VRAM MiniMax H3 Turbo | Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5) |
 | --- | --- |
 | ![8GB Low-VRAM MiniMax H3 Workflow](docs/assets/screenshot-8gb-lowvram.png) | ![Side-by-Side Model Showdown Workflow](docs/assets/screenshot-wow-showdown.png) |
 
@@ -37,103 +39,128 @@ Direct a complete multi-shot film inside a single ComfyUI node: shots, `@imageN`
 
 ## What's Included at a Glance
 
-- **Master Workflow Catalog Browser (`js/geekatplay_catalog.js`):** Top-bar **🎬 Geekatplay Templates** launcher + canvas context menu + `GeekatplayCatalogLauncher` node powered by `GET /geekatplay/video_catalog`.
-- **Live Resource Monitor (`js/geekatplay_resource_monitor.js` + `GeekatplayResourceMonitor`):** Real-time top-bar pill, draggable Floating HUD, and embedded canvas node showing **ComfyUI VRAM (PyTorch Allocated / Reserved + Hardware Peak)**, **Total GPU VRAM**, **System RAM**, **GPU Load %**, **CPU %**, **Temp (°C) & Power (W)**, **60-second sparkline**, **currently running node & step**, elapsed render timer, and one-click **`🧹 Free VRAM`**.
-- **Real 8 GB VRAM Enforcement (`GeekatplayLowVRAMOptimizer`):** Enforces a genuine `<= 8.0 GB` VRAM ceiling directly on `comfy.model_management` (`VRAMState.LOW_VRAM` + `EXTRA_RESERVED_VRAM`), pairs with 20-block swap hints, CPU-offloaded NVFP4 text encoding, 480p / 81-frame guard, tiled video/audio VAE decode, and sequential CUDA/RAM stage purges — so you can test and prove 8 GB execution even on a 24 GB RTX 3090.
-- **34 Unified Workflows in `workflows/`:** Every video workflow includes ComfyUI's native **`CreateVideo -> SaveVideo` (`Finished Video · Preview & Save`)** playable video+audio player alongside `GAPVideoExporter` (or `GAPTimelineResult`), complete in-canvas **Required Models** notes, and zero external math-pack dependencies (`GAPIntAffine`).
-- **Editorial Finishing Stack (Zero VRAM Required):** Trim, reverse, loop, ping-pong, speed-ramp, freeze-hold, picture-in-picture compositing, crossfades/wipes/slides, animated text overlays, background music ducking, and muxed MP4/MOV/WebM/GIF export.
-- **Side-by-Side Safe Namespace:** All legacy/copied timeline tools live under `GAP*` and all new v2 tools live under `Geekatplay/VideoSuite` so this pack coexists cleanly alongside upstream node packs with zero node-ID collisions.
+- **Workflow Catalog Browser (`js/geekatplay_catalog.js`):** the **Templates** action-bar button, a menu entry, a canvas menu entry and the `GeekatplayCatalogLauncher` node, all backed by `GET /geekatplay/video_catalog`.
+- **Live Resource Monitor (`js/geekatplay_resource_monitor.js`, `GeekatplayResourceMonitor`):** shows ComfyUI VRAM, total GPU VRAM, system RAM, GPU load, CPU load, temperature and power (NVIDIA only), peak VRAM, a 60-second history, the running node and step, an elapsed timer and a **Free VRAM** button. It polls once a second while the HUD or a monitor node is visible.
+- **Low-VRAM helper (`GeekatplayLowVRAMOptimizer`):** caps width, height and frame count to a VRAM tier (`8GB Ultra-Low`, `12GB Balanced`, `16GB Comfort`, `24GB Workstation`), outputs matching `VAEDecodeTiled` tile sizes, and can empty the cache or unload models at that point of the graph. It does not limit how much VRAM ComfyUI uses. Memory is managed by ComfyUI itself; start it with `--lowvram` or `--reserve-vram` for that.
+- **34 workflows in `workflows/`:** workflows `01`-`12` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player; `GAPVideoExporter` writes the file to `output/Geekatplay/VideoEditorSuite` and previews it on its own node. Other workflows end in `SaveVideo`, `GAPVideoExporter` or `GAPTimelineResult`. Each workflow has a note with the models it needs. The LTX workflows use `GAPIntAffine` instead of an external math node pack.
+- **Editorial finishing nodes (no AI models):** trim, reverse, loop, ping-pong, speed ramps, freeze holds, picture-in-picture, crossfades/wipes/slides, animated text, audio-bed mixing with ducking, and export to MP4, MOV, WebM, MKV or GIF.
+- **Node namespaces:** the timeline and editing nodes use the `GAP` prefix; the nodes added later use `Geekatplay/VideoSuite`. All node IDs are prefixed, so the pack should not collide with other packs.
 
 ---
 
 ## Quick Install & Model Setup
 
-### Recommended: v2 Idempotent Installer (`install_or_update.bat`)
+ComfyUI-KJNodes is required by 9 of the 34 workflows (the LTX Director, LTX I2V First/Last and Smart Timeline render workflows use `VAELoaderKJ` and `LazySwitchKJ`). `install.bat` clones it; `install_or_update.bat` does not, so install it from the ComfyUI Manager or `https://github.com/kijai/ComfyUI-KJNodes` if you use `install_or_update.bat` only. The other 25 workflows need no KJNodes. The four editorial workflows, Smart Timeline Planner and Smart Timeline Director Debug also need no model files.
 
-1. Clone or place `ComfyUI-Geekatplay-VideoEditorSuite` inside `ComfyUI/custom_nodes/`.
-2. Run **`install_or_update.bat`** (auto-detects ComfyUI's `python_embeded` or `.venv`, installs lightweight packages from `requirements.txt` + `huggingface_hub` + `psutil` **without touching or downgrading PyTorch/CUDA**, checks `sageattention`, and audits installed models).
-3. Restart ComfyUI and click **🎬 Geekatplay Templates** in the top menu bar.
+### `install_or_update.bat` (Python packages and MiniMax H3 / LTX-2.5 models)
+
+1. Place `ComfyUI-Geekatplay-VideoEditorSuite` inside `ComfyUI/custom_nodes/`.
+2. Run `install_or_update.bat` with one of the options below. It finds ComfyUI's `python_embeded` or `.venv`, installs `requirements.txt`, `huggingface_hub` and `psutil` with `pip --upgrade-strategy only-if-needed` (it does not change PyTorch), skips pip if ComfyUI is still using that Python, then runs `setup_models.py`.
+3. Restart ComfyUI and click **Templates** in the action bar.
+
+| Command | What it does |
+| --- | --- |
+| `install_or_update.bat` | Installs Python packages, then reports which MiniMax H3 files are missing. No downloads. It does not check LTX-2.5 files. |
+| `--check-only` | No pip. Reports missing MiniMax H3 and LTX-2.5 files. No downloads. |
+| `--deps-only` | Python packages only. Skips the model step. |
+| `--download-h3` | Python packages, then downloads the 7 missing MiniMax H3 files (24GB and 8GB sets) from `Comfy-Org/MiniMax-H3`. |
+| `--download-h3-8gb` | Python packages, then downloads only the 5 files the 8GB workflow needs. |
+| `--download-ltx25` | Python packages, then downloads the 5 LTX-2.5 files from `Lightricks/LTX-2.5`. The repo is gated: accept its license on Hugging Face and run `hf auth login` first. |
+| `--download-all` | Python packages, then downloads every missing MiniMax H3 and LTX-2.5 file. |
+| `--models-root PATH`, `--python PATH`, `--no-pause` | Use another models folder or Python, or exit without waiting for a key. |
+
+`setup_models.py` only downloads files that are missing and prints whether `sageattention` is installed. ComfyUI uses it only when started with `--use-sage-attention`.
+
+### `install.bat` (ffmpeg, ComfyUI-KJNodes and the LTX-2.3 files)
+
+`install.bat` installs the Python packages, finds or downloads ffmpeg (and sets the `VHS_FORCE_FFMPEG_PATH` and `IMAGEIO_FFMPEG_EXE` user variables), clones `ComfyUI-KJNodes` (needs `git`), and downloads the LTX-2.3 model set into `ComfyUI/models`. From that set the workflows use `vae/taeltx2_3.safetensors` and the `loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors` alias (its loader is bypassed). The LTX-2.5 files come from `install_or_update.bat --download-ltx25`, not from `install.bat`.
 
 ```bat
-:: Audit environment, SageAttention & installed models (no downloads)
-install_or_update.bat --check-only
+:: Python packages and ffmpeg only (no KJNodes, no models)
+install.bat --deps-only
 
-:: Download missing MiniMax H3 (24GB + 8GB) weights from Comfy-Org/MiniMax-H3
-install_or_update.bat --download-h3
-
-:: Download missing MiniMax H3 8GB Ultra-Low VRAM weights only
-install_or_update.bat --download-h3-8gb
-
-:: Download missing LTX-2.5 weights (requires accepting Lightricks/LTX-2.5 license + hf auth login)
-install_or_update.bat --download-ltx25
-
-:: Install Python dependencies only
-install_or_update.bat --deps-only
+:: ComfyUI-KJNodes and the LTX-2.3 models only (no pip, ffmpeg still checked; add --skip-ffmpeg to skip it)
+install.bat --models-only
 ```
 
-*(Note: The editorial/finishing workflows require **zero AI models** and work immediately after installing Python dependencies. Legacy `install.bat` is also kept for full ffmpeg + `ComfyUI-KJNodes` provisioning.)*
+### Models no installer downloads
+
+You must get these yourself and put them in the folders the workflow note shows:
+
+| Workflow | Files |
+| --- | --- |
+| `07` AI Music Video, `12` Short Film Studio | `diffusion_models/minimax_music3_dit_int8_convrot.safetensors`, `text_encoders/minimax_music3_text_encoder_pruned_int8_convrot.safetensors`, `vae/minimax_music3_dav.safetensors` |
+| `12` Short Film Studio | `text_encoders/qwen3.5_9b_w4a8_gptq.safetensors`, `diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors`, `vae/minimax_h3_image_vae_fp16.safetensors` |
+| `09` FastH3 8-Step Cinema | `diffusion_models/fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors` |
+| `10` Wan 2.2 4-Step MoE | `diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors`, `diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors`, `loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors`, `loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors`, `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `vae/wan_2.1_vae.safetensors` |
+| `06`, `09` | Each holds a bypassed, optional LoRA loader. Its file name is on the node; no file is needed unless you enable it. |
+| LipSync GAP Bridge | Models of the separate `ComfyUI-LipSync-GAP` add-on (see below). |
 
 ---
 
-## Complete Workflow Suite (34 Workflows in `workflows/`)
+## Workflows (34 in `workflows/`)
 
-All 34 workflows are documented in detail in **[WORKFLOW_CATALOG.md](WORKFLOW_CATALOG.md)** (auto-synced with [`catalog/catalog.json`](catalog/catalog.json)) and launchable directly from **🎬 Geekatplay Templates**.
+All 34 are listed with models and tips in **[WORKFLOW_CATALOG.md](WORKFLOW_CATALOG.md)** (it mirrors [`catalog/catalog.json`](catalog/catalog.json)) and can be opened from **Templates**.
 
-### Flagship v2 & WOW Viral Workflows (`00`–`12`)
-Every flagship workflow includes an embedded **`GeekatplayResourceMonitor`**, complete in-canvas model paths, and native **`CreateVideo -> SaveVideo`** preview + **`GAPVideoExporter`**.
+### Flagship workflows (`00`-`12`)
+Each one has a `GeekatplayResourceMonitor` node and a note listing its models. Workflows `01`-`12` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`.
 
 | # | Workflow | Min VRAM | What It Does |
 | --- | --- | --- | --- |
-| `00` | **[Master Workflow Catalog](workflows/00%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20Master%20Workflow%20Catalog.json)** | `0GB` | Starter hub with Catalog Launcher button, Live Resource Monitor, VRAM matrix & Local Director bridge |
-| `01` | **[MiniMax H3 T2V / I2V Fast (24GB)](workflows/01%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20T2V%20I2V%20Fast%20%2824GB%29.json)** | `24GB` | Fast RTX 3090 `pruned_int8_convrot` + 8-step Turbo LoRA + SageAttention + native stereo audio |
-| `02` | **[MiniMax H3 R2V Character Lock (24GB)](workflows/02%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20R2V%20Character%20Lock%20%2824GB%29.json)** | `24GB` | Lock actor identity, wardrobe, scene style & voice via `<Picture 1>`, `<Picture 2>`, `<Audio 1>` |
-| `03` | **[MiniMax H3 Low-VRAM Turbo (8GB)](workflows/03%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Low-VRAM%20Turbo%20%288GB%29.json)** | `8GB` | Real `<= 8 GB` VRAM cap + 20-block swap + CPU NVFP4 CLIP + 480p / 81f guard + tiled VAE + stage purges |
-| `04` | **[MiniMax H3 Temporal Upscaler 4x V2](workflows/04%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Temporal%20Upscaler%204x%20V2.json)** | `16GB` | Two-pass H3 upscale with Pass-1 `VAEDecodeAudio` bypass so stereo voice & SFX stay untouched |
-| `05` | **[LTX-2.5 Stereo Audio-to-Video 4K](workflows/05%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20LTX-2.5%20Stereo%20Audio-to-Video%204K.json)** | `24GB` | Audio-driven LTX-2.5 22B distilled generation + 2× latent spatial upscaler for 2.5K/4K VFX mastering |
-| `06` | **[WOW · MiniMax H3 Actor Recast & Motion Swap](workflows/06%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Actor%20Recast%20%26%20Motion%20Swap%20%28Viggle-Style%29.json)** | `24GB` | Viggle-style full-body actor swap: drop `<Picture 1>` into any driving video (`<Video 1>` + `<Audio 1>`) |
-| `07` | **[WOW · One-Click AI Music Video (Music 3 -> LTX-2.5)](workflows/07%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20AI%20Music%20Video%20%28MiniMax%20Music%203%20to%20LTX-2.5%29.json)** | `24GB` | MiniMax Music 3 composes an original stereo song -> full VRAM purge -> LTX-2.5 renders beat-synced video |
-| `08` | **[WOW · LTX-2.5 Ripple First-Frame Restyler](workflows/08%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20LTX-2.5%20Ripple%20First-Frame%20Video%20Restyler.json)** | `16GB` | Edit just Frame 1 and propagate the new wardrobe, lighting, or style across the full video + audio |
-| `09` | **[WOW · FastH3 8-Step Cinema + Pika Flex](workflows/09%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20FastH3%208-Step%20Cinema%20%2B%20Pika%20Flex%20%2824GB%29.json)** | `24GB` | Distilled `fastvideo_fasth3_8step_v2` 8-step cinema pipeline + optional Pika H3 Flex LoRA |
-| `10` | **[WOW · Wan 2.2 Commercial 4-Step MoE (Apache 2.0)](workflows/10%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20Wan%202.2%20Commercial%204-Step%20MoE%20Turbo%20%28Apache%202.0%29.json)** | `12GB` | 100% **Apache 2.0** commercial-safe Wan 2.2 14B High/Low-Noise MoE + LightX2V 4-step lightning LoRAs |
-| `11` | **[WOW · Side-by-Side Showdown (H3 vs LTX-2.5)](workflows/11%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20Side-by-Side%20Model%20Showdown%20%28MiniMax%20H3%20vs%20LTX-2.5%29.json)** | `24GB` | One shared prompt -> MiniMax H3 -> full VRAM purge -> LTX-2.5 -> labeled Side-by-Side / Split Wipe MP4 |
-| `12` | **[WOW · One-Idea AI Short Film Studio (All-Local)](workflows/12%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20One-Idea%20AI%20Short%20Film%20Studio%20%28All-Local%29.json)** | `16–24GB` | Single idea -> Qwen 3.5 9B local LLM screenplay -> MiniMax H3 Image `<Picture 1>` character-locked keyframes -> MiniMax Music 3 score -> 4× MiniMax H3 8-Step video+dialogue/SFX shots -> cuts, hook/reveal titles, music ducking & 9:16 MP4 |
+| `00` | **[Master Workflow Catalog](workflows/00%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20Master%20Workflow%20Catalog.json)** | `0GB` | Starter hub: Catalog Launcher node, Live Resource Monitor, VRAM matrix and Local Director bridge |
+| `01` | **[MiniMax H3 T2V / I2V Fast (24GB)](workflows/01%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20T2V%20I2V%20Fast%20%2824GB%29.json)** | `24GB` | `pruned_int8_convrot` checkpoint, 8-step Turbo LoRA and native stereo audio; optional first frame for I2V |
+| `02` | **[MiniMax H3 R2V Character Lock (24GB)](workflows/02%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20R2V%20Character%20Lock%20%2824GB%29.json)** | `24GB` | Locks actor, wardrobe, scene style and voice with `<Picture 1>`, `<Picture 2>`, `<Audio 1>` |
+| `03` | **[MiniMax H3 Low-VRAM Turbo (8GB)](workflows/03%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Low-VRAM%20Turbo%20%288GB%29.json)** | `8GB` | NVFP4 text encoder on the CPU, 832x480 / 81-frame caps, tiled VAE decode and cache purges. Start ComfyUI with `--lowvram` |
+| `04` | **[MiniMax H3 Two-Pass Upscale](workflows/04%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Two-Pass%20Upscale.json)** | `16GB` | 864x480 draft, latent upscale to 1536x864 (about 1.8x) and a 6-step refine; Pass-1 audio goes straight to the export |
+| `05` | **[LTX-2.5 Stereo Audio-to-Video 1440p](workflows/05%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20LTX-2.5%20Stereo%20Audio-to-Video%201440p.json)** | `24GB` | LTX-2.5 22B distilled driven by your stereo track: 1280x704, then 2x latent upscale to 2560x1408 |
+| `06` | **[MiniMax H3 Actor Recast & Motion Swap](workflows/06%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Actor%20Recast%20%26%20Motion%20Swap.json)** | `24GB` | Put a new actor (`<Picture 1>`) into a driving video (`<Video 1>` + `<Audio 1>`) |
+| `07` | **[AI Music Video (MiniMax Music 3 to LTX-2.5)](workflows/07%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20AI%20Music%20Video%20%28MiniMax%20Music%203%20to%20LTX-2.5%29.json)** | `24GB` | Music 3 composes a stereo song, then LTX-2.5 renders a video synced to it |
+| `08` | **[LTX-2.5 Ripple First-Frame Video Restyler](workflows/08%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20LTX-2.5%20Ripple%20First-Frame%20Video%20Restyler.json)** | `16GB` | Edit frame 1 and carry the new look across the video while keeping its audio |
+| `09` | **[FastH3 8-Step Cinema (24GB)](workflows/09%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20FastH3%208-Step%20Cinema%20%2824GB%29.json)** | `24GB` | Distilled `fastvideo_fasth3_8step_v2` checkpoint in 8 steps, no Turbo LoRA |
+| `10` | **[Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0)](workflows/10%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20Wan%202.2%20Commercial%204-Step%20MoE%20Turbo%20%28Apache%202.0%29.json)** | `12GB` | Wan 2.2 14B high-noise and low-noise experts with LightX2V 4-step LoRAs, 832x480 at 16 fps |
+| `11` | **[Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5)](workflows/11%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20Side-by-Side%20Model%20Showdown%20%28MiniMax%20H3%20vs%20LTX-2.5%29.json)** | `24GB` | One prompt through MiniMax H3, then LTX-2.5, joined into a labeled comparison clip |
+| `12` | **[One-Idea AI Short Film Studio (All-Local)](workflows/12%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20One-Idea%20AI%20Short%20Film%20Studio%20%28All-Local%29.json)** | `16-24GB` | One idea -> local Qwen 3.5 9B screenplay -> MiniMax H3 Image keyframes -> Music 3 score -> 4 MiniMax H3 8-step shots -> cuts, titles, music ducking, MP4 |
 
-### Additional Workflow Families (21 Workflows in `workflows/`)
-- **Timeline Video Editor (5):** `Unified Local Generate`, `Local Model Templates` (all 13 supported model profiles side-by-side), `Music Timing`, `Reference and First-Last Shots`, `Resume and Reassemble`.
-- **Zero-VRAM Editorial & Finishing (4):** `Clip Editor Export`, `Full Edit Chain`, `Overlay Showcase`, `Transition Showcase`.
-- **Smart Timeline Mixed-Mode Orchestration (6):** `Smart Timeline Planner`, `Director Debug`, `Director Render` *(LTX-2.5)*, `FFLF Lane` *(LTX-2.5)*, `V2V Lane` *(LTX-2.5)*, `Unified Render` *(LTX-2.5)*.
-- **LTX-2.5 Director & First/Last Frame (5):** `LTX 2.5 Director Lab`, `LTX 2.5 Director (Subgraphs)`, `LTX 2.5 I2V First-Last (2-Stage)`, `LTX 2.5 I2V First-Last (3-Stage)`, `LTX 2.5 I2V First-Last Custom Audio`.
-- **Optional Add-On Bridge (1):** `LipSync GAP Bridge` (for strict phoneme mouth-sync with `GeekatplayStudio/ComfyUI-LipSync-GAP`).
+### Other workflows (21 in `workflows/`)
+- **Timeline Video Editor (5):** `Unified Local Generate`, `Local Model Templates`, `Music Timing`, `Reference and First-Last Shots`, `Resume and Reassemble`.
+- **Editorial and finishing (4, no AI models):** `Clip Editor Export`, `Full Edit Chain`, `Overlay Showcase`, `Transition Showcase`.
+- **Smart Timeline (6):** `Smart Timeline Planner`, `Director Debug`, `Director Render`, `FFLF Lane`, `V2V Lane`, `Unified Render`. Planner and Debug need no models; the other four use LTX-2.5.
+- **LTX-2.5 Director and First/Last Frame (5):** `LTX 2.5 Director Lab`, `LTX 2.5 Director (Subgraphs)`, `LTX 2.5 I2V First-Last (2-Stage)`, `LTX 2.5 I2V First-Last (3-Stage)`, `LTX 2.5 I2V First-Last Custom Audio`.
+- **Optional add-on bridge (1):** `LipSync GAP Bridge`, for the separate `ComfyUI-LipSync-GAP` pack.
 
 ---
 
-## Complete Node Inventory (40 Nodes)
+## Node Inventory (40 nodes)
 
-### VideoSuite v2 Nodes (`Geekatplay/VideoSuite` — 8 Nodes)
+### VideoSuite nodes (`Geekatplay/VideoSuite`, 8)
 | Node | Purpose |
 | --- | --- |
-| **`GeekatplayIdeaToScreenplayBrief`** | Converts a single short or detailed movie idea into a strict JSON local-LLM director prompt (`TextGenerateV2`), format/aspect preset (`9:16`, `16:9`, `1:1`), H3-aligned frame counts & music duration |
-| **`GeekatplayScreenplayTimelineCompiler`** | Parses local-LLM screenplay JSON (with resilient fallback) into 4 `<Picture 1>` character-locked keyframe prompts, 4 MiniMax H3 video+dialogue+SFX prompts, Music 3 cues, Hook/Reveal captions & `GAPVideoTimelineEditor` project JSON |
-| **`GeekatplayResourceMonitor`** | Live GPU, ComfyUI VRAM (`[8GB CAP]` + Peak), System RAM, CPU, Temp/Power, active node/step, 60s sparkline & `🧹 Free VRAM` button (canvas node + top-bar pill + draggable HUD) |
-| **`GeekatplayLowVRAMOptimizer`** | Real ComfyUI VRAM cap enforcement (`8GB` / `12GB` / `16GB` / `24GB`), 20-block swap hints, 480p/81f guard, tiled VAE sizing, and aggressive CUDA/RAM stage purges |
-| **`GeekatplayH3AcceleratorConfig`** | MiniMax H3 `pruned_int8_convrot` / FastH3 / Ref2VA config, safe SageAttention patching (auto fallback to PyTorch SDPA), step-forecasting / token-caching flags & VRAM presets |
-| **`GeekatplayVideoCompareGrid`** | Auto-matches dimensions & frames of two videos and outputs labeled **Side-by-Side**, **Stacked**, or animated **Split Wipe** comparison clips |
-| **`GeekatplayLocalDirectorBridge`** | Path-safe JSON scene-manifest loader for Local Director (MIT) batch shot rendering with consistent stitch-ready clip prefixes |
-| **`GeekatplayCatalogLauncher`** | Companion node to the Master Workflow Browser modal and `/geekatplay/video_catalog` routes |
+| **`GeekatplayIdeaToScreenplayBrief`** | Turns a movie idea into a JSON-screenplay prompt for ComfyUI's local LLM node (`TextGenerateV2`), plus width, height, MiniMax H3-aligned shot frame count and music length |
+| **`GeekatplayScreenplayTimelineCompiler`** | Parses the LLM's screenplay JSON (with a built-in fallback screenplay) into 4 keyframe prompts, 4 MiniMax H3 video prompts, Music 3 caption and lyrics, hook/reveal captions and a `GAPVideoTimelineEditor` project JSON |
+| **`GeekatplayResourceMonitor`** | Snapshots device VRAM, RAM, CPU and peak VRAM when it runs; its canvas panel shows live values (see above) |
+| **`GeekatplayLowVRAMOptimizer`** | Resolution and frame caps per VRAM tier, matching `VAEDecodeTiled` sizes, optional cache purge or model unload |
+| **`GeekatplayH3AcceleratorConfig`** | MiniMax H3 width, height, length and steps for a VRAM tier and accelerator mode; applies the mode's video/audio flow shift to a connected `MODEL` |
+| **`GeekatplayVideoCompareGrid`** | Joins two videos as side-by-side, stacked or animated split-wipe, with optional labels |
+| **`GeekatplayLocalDirectorBridge`** | Loads one shot from a Local Director (MIT) scene-manifest JSON and builds clip file name prefixes |
+| **`GeekatplayCatalogLauncher`** | Lists the catalog's workflows for a category; companion to the browser and the `/geekatplay/video_catalog` routes |
 
-### Interactive Timeline Video Editor (5 Nodes)
-- `GAPVideoTimelineEditor`, `GAPTimelineGenerate`, `GAPTimelineResult`, `GAPTimelineFrame`, `GAPTimelineSaveShot`
+### Timeline Video Editor (5)
+`GAPVideoTimelineEditor`, `GAPTimelineGenerate`, `GAPTimelineResult`, `GAPTimelineFrame`, `GAPTimelineSaveShot`
 
-### Editorial, Finishing & Media Loaders (10 Nodes)
-- `GAPLoadVideoUI` *(interactive trim/crop/resize/audio extract)*, `GAPLoadAudioUI` *(waveform trim + linked overrides)*, `GAPMultiImageLoader`, `GAPSpeechLengthCalculator`, `GAPClipEditor`, `GAPLayerComposer`, `GAPTransitionComposer`, `GAPAudioBedMixer`, `GAPMotionTextFX`, `GAPVideoExporter`, `GAPTextExporter`
+### Editorial, finishing and media loaders (11)
+`GAPLoadVideoUI`, `GAPLoadAudioUI`, `GAPMultiImageLoader`, `GAPSpeechLengthCalculator`, `GAPClipEditor`, `GAPLayerComposer`, `GAPTransitionComposer`, `GAPAudioBedMixer`, `GAPMotionTextFX`, `GAPVideoExporter`, `GAPTextExporter`
 
-### Smart Timeline & LTX-2.5 Director Tools (16 Nodes)
-- `GAPDirector`, `GAPDirectorGuide`, `GAPSequencer`, `GAPKeyframer`, `GAPIntAffine`
-- `GAPSmartTimelinePlanner`, `GAPSmartTimelineRouter`, `GAPSmartTimelineContractSelector`, `GAPSmartTimelineDirectorBridge`, `GAPSmartTimelineDirectorRender`, `GAPSmartTimelineHandoffBridge`, `GAPSmartTimelineGuideVideoPrep`, `GAPSmartTimelineGuideVideoSequencer`, `GAPSmartTimelineFirstLastGuidePrep`, `GAPSmartTimelineSupervisor`, `GAPSmartTimelineAssembler`
+### LTX Director tools (5)
+`GAPDirector`, `GAPDirectorGuide`, `GAPSequencer`, `GAPKeyframer`, `GAPIntAffine`
+
+### Smart Timeline (11)
+`GAPSmartTimelinePlanner`, `GAPSmartTimelineRouter`, `GAPSmartTimelineContractSelector`, `GAPSmartTimelineDirectorBridge`, `GAPSmartTimelineDirectorRender`, `GAPSmartTimelineHandoffBridge`, `GAPSmartTimelineGuideVideoPrep`, `GAPSmartTimelineGuideVideoSequencer`, `GAPSmartTimelineFirstLastGuidePrep`, `GAPSmartTimelineSupervisor`, `GAPSmartTimelineAssembler`
+
+Inputs and outputs are in the **[Node Reference](docs/node-reference.md)**.
 
 ---
 
-## Editorial Finishing Preview GIFs
+## Editorial Preview GIFs
 
 | Transition Showcase | Clip Editor Export | Full Edit Chain + Music Bed |
 | --- | --- | --- |
@@ -141,34 +168,51 @@ Every flagship workflow includes an embedded **`GeekatplayResourceMonitor`**, co
 
 ---
 
+## Example Media (Not for Commercial Use)
+
+Every workflow opens with example images, music or video already loaded. They live in `example_media/`, and ComfyUI copies them to `ComfyUI/input/geekatplay_example/` when it starts. It never overwrites a file that is already there.
+
+| Folder | What it is |
+| --- | --- |
+| `characters/` | Character sheets (moon warrior, fluffy bird, little dragon) and a cast of five characters |
+| `dragon/` | "The Little Dragon's First Flight": painted landscapes with matched first and last frames |
+| `garden/` | "The Garden Party Trick": one palace-garden scene in 16:9, 1:1 and 9:16 first/last pairs |
+| `neon-city/` | "Where Are You?": twenty storyboard frames of a rainy neon city at night |
+| `music/` | Two songs: `song-by.mp3` and `cyberpunk-theme.mp3` |
+| `video/` | A steampunk airship take-off clip and a moonlit restyle of its first frame |
+
+**All rights to the example media belong to Geekatplay Studio.** The media is provided only for trying the example workflows. Do not use it, or anything made from it, commercially, and do not redistribute it. The GPL-3.0 license covers the code only. See [`example_media/LICENSE.md`](example_media/LICENSE.md).
+
+---
+
 ## Model Licensing Notice
 
 | Model Family | Typical Local VRAM | Native Stereo Audio | License |
 | --- | --- | --- | --- |
-| **MiniMax H3 / Music 3** | 8 GB (Low-VRAM Cap) – 24 GB | Yes | **MiniMax Community License** *(non-commercial local use vs. commercial & regional restrictions — verify official terms before commercial deployment)* |
-| **LTX-2.5 22B Distilled** | 16–24 GB (32 GB+ for native 4K) | Yes | **Lightricks LTX-2.x Community License** *(gated Hugging Face repo; commercial allowed under Lightricks' revenue threshold)* |
-| **Wan 2.2 (14B MoE / 5B)** | 8–24 GB | No | **Apache 2.0** *(permissive commercial license)* |
-| **Editorial / Finishing Workflows** | 0 GB (CPU / ffmpeg) | Passthrough / Mix | **No AI weights required** |
+| **MiniMax H3 / Music 3** | 8-24 GB | Yes | **MiniMax Community License** *(non-commercial local use vs. commercial and regional restrictions; verify the official terms before commercial deployment)* |
+| **LTX-2.5 22B Distilled** | 16-24 GB | Yes | **Lightricks LTX-2.x Community License** *(gated Hugging Face repo; verify the official terms before commercial deployment)* |
+| **Wan 2.2 (14B MoE)** | 12 GB and up | No | **Apache 2.0** |
+| **Editorial / finishing workflows** | 0 GB (CPU / ffmpeg) | Passthrough / mix | No AI weights |
 
 ---
 
 ## Optional Lip-Sync Add-On
 
-For strict phoneme mouth-sync on talking-head shots, install [GeekatplayStudio/ComfyUI-LipSync-GAP](https://github.com/GeekatplayStudio/ComfyUI-LipSync-GAP) under `ComfyUI/custom_nodes/ComfyUI-LipSync-GAP`, run its `install.bat`, and open `workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`.
+For strict mouth sync on talking-head shots, install [GeekatplayStudio/ComfyUI-LipSync-GAP](https://github.com/GeekatplayStudio/ComfyUI-LipSync-GAP) under `ComfyUI/custom_nodes/ComfyUI-LipSync-GAP`, run its `install.bat`, and open `workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`.
 
 ---
 
 ## Documentation & Compatibility
 
-- **[Master Workflow Catalog (All 34 Workflows)](WORKFLOW_CATALOG.md)**
+- **[Workflow Catalog (all 34 workflows)](WORKFLOW_CATALOG.md)**
 - **[Getting Started](docs/getting-started.md)**
 - **[Node Reference](docs/node-reference.md)**
 - **[Workflows Guide](docs/workflows.md)**
 - **[Development & Validation](docs/development-and-validation.md)**
 
-**Compatibility & Security:**
-- Requires **ComfyUI v0.49.0+** for native MiniMax H3, MiniMax Music 3, and LTX-2.5 nodes (editorial nodes support v0.35.0+).
-- All media, catalog, preview, and manifest file paths are strictly confined to ComfyUI's `input`, `output`, `temp`, or suite directories. Zero hardcoded credentials, tokens, or API keys anywhere in code, docs, or workflows.
-- Run unit tests anytime with `python -m unittest discover tests -v`.
+**Compatibility & security:**
+- Tested with ComfyUI 0.49.0 and frontend 1.62.3 (see the top of this file).
+- Media, catalog, preview and manifest file paths are confined to ComfyUI's `input`, `output` and `temp` folders or the pack's own folders. No credentials, tokens or API keys are stored in the code, docs or workflows.
+- Run the unit tests from the pack folder with `python -m unittest discover tests -v`.
 
 **Repository:** [https://github.com/GeekatplayStudio/video-editor-suite](https://github.com/GeekatplayStudio/video-editor-suite)

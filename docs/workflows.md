@@ -1,30 +1,44 @@
 # Workflows
 
-> **Complete 34-Workflow Reference Table:** See **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)** (auto-synced with `catalog/catalog.json` and the in-ComfyUI **🎬 Geekatplay Templates** browser).
+> **Complete 34-workflow table:** see **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)**. It mirrors `catalog/catalog.json`, which feeds the **Templates** browser in ComfyUI; both are edited by hand.
 
 ## Included Workflows (`workflows/`)
 
-Every workflow follows the same layout: numbered color-coded groups from left to right, with **1. START HERE** and a **How It Works** note (including exact model filenames & folders) first, and **Finished Video · Preview & Save** (`CreateVideo -> SaveVideo` + `GAPVideoExporter`, or `GAPTimelineResult`) last. All 13 flagship v2/WOW workflows (`00`–`12`) also include the embedded **`GeekatplayResourceMonitor`** live GPU/VRAM/RAM HUD right on the canvas.
+The numbered workflows (`00`-`12`) follow one layout: color-coded groups from left to right, with **1. START HERE** and a note that lists the model files and folders first. Each has a `GeekatplayResourceMonitor` node. Workflows `01`-`12` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player and saves to the output folder. `GAPVideoExporter` writes `output/Geekatplay/VideoEditorSuite/...` and shows its own preview on the node.
 
-### v2 & WOW Viral Workflows (`00`–`12`)
+The other workflows end differently: the LTX Director, LTX I2V First/Last and most Smart Timeline render workflows use `SaveVideo` only; the editorial workflows, Smart Timeline Planner and LipSync GAP Bridge use `GAPVideoExporter` only; the Timeline Video Editor workflows use `GAPTimelineResult`.
 
-| Workflow (`workflows/…`) | Min VRAM | Highlights |
+### Flagship workflows (`00`-`12`)
+
+| Workflow (`workflows/...`) | Min VRAM | Highlights |
 | --- | --- | --- |
-| `00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json` | 0GB | Starter hub with Catalog Launcher, Live Resource Monitor, VRAM matrix & Local Director bridge |
-| `01 - Geekatplay Video Editor Suite - MiniMax H3 T2V I2V Fast (24GB).json` | 24GB | Pruned `int8_convrot` + 8-step Turbo LoRA + SageAttention + native stereo audio |
-| `02 - Geekatplay Video Editor Suite - MiniMax H3 R2V Character Lock (24GB).json` | 24GB | Character/wardrobe/style/voice lock using `<Picture 1>`, `<Picture 2>`, `<Audio 1>` |
-| `03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json` | 8GB | 20-block swap, CPU NVFP4 CLIP, 480p / 81f guard, tiled VAE & sequential VRAM purges |
-| `04 - Geekatplay Video Editor Suite - MiniMax H3 Temporal Upscaler 4x V2.json` | 16–24GB | Two-pass H3 upscale with Pass-1 `VAEDecodeAudio` bypass preserving stereo audio |
-| `05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 4K.json` | 24GB+ | Stereo audio-driven LTX-2.5 + 2× latent spatial upscaler for 2.5K/4K VFX mastering |
-| `06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap (Viggle-Style).json` | 24GB | Recast any actor (`<Picture 1>`) into a driving video (`<Video 1>` + `<Audio 1>`) |
-| `07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json` | 24GB | One-click MiniMax Music 3 stereo song -> VRAM purge -> beat-synced LTX-2.5 video |
-| `08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json` | 16GB | Propagate an edited Frame 1 style seamlessly across an entire video + original audio |
-| `09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json` | 24GB | Distilled FastH3 V2 8-step cinema workflow + optional Pika H3 Flex LoRA |
-| `10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json` | 12GB | 100% Apache 2.0 commercial-safe Wan 2.2 14B High/Low-Noise 4-step lightning workflow |
-| `11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json` | 24GB | One prompt -> MiniMax H3 -> full VRAM purge -> LTX-2.5 -> labeled Side-by-Side comparison |
-| `12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json` | 16–24GB | One idea -> Qwen 3.5 9B local LLM screenplay -> MiniMax H3 Image `<Picture 1>` character-locked keyframes -> MiniMax Music 3 score -> 4× MiniMax H3 8-Step video+dialogue/SFX -> cuts, hook/reveal titles, music ducking & 9:16 MP4 |
+| `00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json` | 0GB | Starter hub with Catalog Launcher, Live Resource Monitor, VRAM matrix and Local Director bridge |
+| `01 - Geekatplay Video Editor Suite - MiniMax H3 T2V I2V Fast (24GB).json` | 24GB | Pruned `int8_convrot` checkpoint, 8-step Turbo LoRA and native stereo audio |
+| `02 - Geekatplay Video Editor Suite - MiniMax H3 R2V Character Lock (24GB).json` | 24GB | Character, wardrobe, style and voice lock with `<Picture 1>`, `<Picture 2>`, `<Audio 1>` |
+| `03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json` | 8GB | NVFP4 text encoder on the CPU, 832x480 / 81-frame caps, tiled VAE decode and cache purges. Start ComfyUI with `--lowvram` |
+| `04 - Geekatplay Video Editor Suite - MiniMax H3 Two-Pass Upscale.json` | 16GB | 864x480 draft, latent upscale to 1536x864 (about 1.8x), 6-step refine; Pass-1 `VAEDecodeAudio` goes straight to the export |
+| `05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 1440p.json` | 24GB | Audio-driven LTX-2.5: 1280x704, then 2x latent spatial upscale to 2560x1408 |
+| `06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap.json` | 24GB | Recast an actor (`<Picture 1>`) into a driving video (`<Video 1>` + `<Audio 1>`) |
+| `07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json` | 24GB | Music 3 composes a stereo song, then LTX-2.5 renders a video synced to it |
+| `08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json` | 16GB | Carry an edited frame 1 across a whole video, keeping its audio |
+| `09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema (24GB).json` | 24GB | Distilled FastH3 V2 checkpoint in 8 steps |
+| `10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json` | 12GB | Wan 2.2 14B high-noise and low-noise experts with LightX2V 4-step LoRAs |
+| `11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json` | 24GB | One prompt through MiniMax H3, then LTX-2.5, joined into a labeled comparison clip |
+| `12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json` | 16-24GB | One idea -> local Qwen 3.5 9B screenplay -> MiniMax H3 Image keyframes -> Music 3 score -> 4 MiniMax H3 8-step shots -> cuts, titles, music ducking, MP4 |
 
-*All 9 legacy LTX 2.3 and Smart Timeline render workflows (`LTX 2.5 Director Lab`, `LTX 2.5 Director (Subgraphs)`, `LTX 2.5 I2V First-Last 2-Stage / 3-Stage / Custom Audio`, and Smart Timeline render lanes) have been upgraded to **LTX-2.5 22B Distilled** (`int8_convrot`) with `GAPIntAffine` replacing external math nodes.*
+The nine LTX Director, LTX I2V First/Last and Smart Timeline render workflows use LTX-2.5 22B Distilled (`int8_convrot`) and `GAPIntAffine` instead of an external math node pack.
+
+### Where The Models Come From
+
+| Models | Source |
+| --- | --- |
+| MiniMax H3 files (workflows `01`-`04`, `06`, `09` except its FastH3 checkpoint, `11`, `12`, Timeline Reference and First-Last) | `install_or_update.bat --download-h3` (or `--download-h3-8gb` for workflow `03`) |
+| LTX-2.5 files (workflows `05`, `07`, `08`, `11`, the LTX Director / I2V / Smart Timeline render workflows) | `install_or_update.bat --download-ltx25` (gated `Lightricks/LTX-2.5`; accept the license and run `hf auth login`) |
+| `vae/taeltx2_3.safetensors` (nine LTX Director, I2V and Smart Timeline render workflows) | `install.bat --models-only` |
+| MiniMax Music 3 (`07`, `12`), `qwen3.5_9b_w4a8_gptq`, `minimax_h3_image_pruned_int8_convrot` and `minimax_h3_image_vae_fp16` (`12`) | Not downloaded by any installer. Get the files yourself |
+| `fastvideo_fasth3_8step_v2_pruned_int8_convrot` (`09`) | Not downloaded by any installer |
+| Wan 2.2 high/low-noise fp8 models, LightX2V 4-step LoRAs, `umt5_xxl_fp8_e4m3fn_scaled`, `wan_2.1_vae` (`10`) | Not downloaded by any installer |
+| Optional LoRA loaders in `06` and `09` (bypassed) | Not downloaded by any installer; no file is needed unless you enable the node |
 
 ### Timeline Video Editor workflows
 
@@ -40,7 +54,9 @@ Five workflows share the same `GAPVideoTimelineEditor` node. Each has a note on 
 
 Each one has a **Finished Film** player (`GAPTimelineResult`) that shows the film and every shot as soon as a render finishes.
 
-Example media: ComfyUI copies the files in `docs/assets/timeline-example` to `ComfyUI/input/geekatplay_example` when it starts, and never overwrites a file already there. The two images were generated with LTX-2.5 and the beat was synthesised for this package.
+The editor has templates for 13 model profiles. Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Wan 2.2 14B 4-step (t2v) and Kandinsky 5 Lite (i2v). The other templates follow ComfyUI's reference workflows and were not rendered here.
+
+Example media: ComfyUI copies `example_media/` to `ComfyUI/input/geekatplay_example/` when it starts, and never overwrites a file already there. The media belongs to Geekatplay Studio and is for trying the workflows only, not for commercial use; see `example_media/LICENSE.md`.
 
 ### `Geekatplay Video Editor Suite - Overlay Showcase.json`
 
@@ -145,7 +161,7 @@ Use this workflow when:
 - You want to iterate on Director lane output while still rendering `v2v` and `fflf` shots in their dedicated lanes.
 
 Requirements:
-- Run `install.bat` first so the bundled LTX model pack and `ComfyUI-KJNodes` dependency are present.
+- Install the LTX-2.5 files (`install_or_update.bat --download-ltx25`) and run `install.bat --models-only` for `ComfyUI-KJNodes` and `taeltx2_3.safetensors`.
 - This workflow renders Director-compatible timeline segments on the Director lane. Non-Director (`v2v` / `fflf`) segments still belong in their dedicated lanes, then get stitched with the planner supervisor and assembler.
 - Source of truth order in this workflow is `GAPSmartTimelinePlanner -> GAPSmartTimelineRouter -> GAPSmartTimelineContractSelector -> GAPSmartTimelineDirectorBridge -> GAPSmartTimelineDirectorRender`.
 - `GAPSmartTimelineDirectorRender` is a clean wrapper around `GAPDirector` for this exact workflow. It accepts only the bridge-fed active values plus render settings such as `epsilon`, `resize_method`, `divisible_by`, and `img_compression`.
@@ -175,7 +191,7 @@ Use this workflow when:
 - You want a workflow that can stand alone or serve as the downstream lane for `GAPSmartTimelinePlanner` guide-video contracts.
 
 Requirements:
-- Run `install.bat` first so the bundled LTX model pack and `ComfyUI-KJNodes` dependency are present.
+- Install the LTX-2.5 files (`install_or_update.bat --download-ltx25`) and run `install.bat --models-only` for `ComfyUI-KJNodes` and `taeltx2_3.safetensors`.
 - Match `target_duration_frames` and `frame_rate` in `GAPSmartTimelineGuideVideoPrep` to the shot you intend to render, because the sequencer uses those values to spread guide frames across the latent timeline.
 
 ### `Geekatplay Video Editor Suite - Smart Timeline FFLF Lane.json`
@@ -189,7 +205,7 @@ Use this workflow when:
 - You want a dedicated lane that stays compatible with the existing Smart Timeline planner and handoff contract format.
 
 Requirements:
-- Run `install.bat` first so the bundled LTX model pack and `ComfyUI-KJNodes` dependency are present.
+- Install the LTX-2.5 files (`install_or_update.bat --download-ltx25`) and run `install.bat --models-only` for `ComfyUI-KJNodes` and `taeltx2_3.safetensors`.
 - Use this workflow when the selected Smart Timeline shot is `fflf`; the Director render workflow is still Director-only for actual rendering.
 
 ### `Geekatplay Video Editor Suite - Smart Timeline Unified Render.json`
@@ -206,10 +222,10 @@ Requirements:
 - Leave `Render a First & Last Shot` off for Director-compatible shots and turn it on only when the selected planner shot is `fflf`.
 - This unified workflow ends at `SaveVideo` preview/save. For the full Director mux export path, keep using `Geekatplay Video Editor Suite - Smart Timeline Director Render.json`.
 
-### `Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json`
+### `Geekatplay Video Editor Suite - LTX 2.5 Director Lab.json`
 
 Purpose:
-Keeps the fully expanded `LTX Director Example Workflow (Fixed)` canvas under a Geekatplay entry-point filename, then adds a hub note that points to the companion first/last-frame, custom-audio, and lip-sync workflows.
+The fully expanded `GAPDirector` canvas for LTX-2.5, plus a hub note that points to the companion first/last-frame, custom-audio, and lip-sync workflows.
 
 Use this workflow when:
 - You want the expanded Director workflow without the newer UUID-style core wrapper nodes used by the subgraph-based canvases.
@@ -217,7 +233,7 @@ Use this workflow when:
 - You want an in-canvas map that tells you which companion workflow to open next for first/last-frame, custom-audio, or lip-sync work.
 
 Requirements:
-- Run `install.bat` first so the bundled LTX model pack and `ComfyUI-KJNodes` dependency are present.
+- Install the LTX-2.5 files (`install_or_update.bat --download-ltx25`) and run `install.bat --models-only` for `ComfyUI-KJNodes` and `taeltx2_3.safetensors`.
 - This workflow intentionally stays on the expanded Director canvas instead of embedding the newer subgraph-based first/last-frame lane.
 
 ### `Geekatplay Video Editor Suite - LipSync GAP Bridge.json`
@@ -235,43 +251,30 @@ Requirements:
 - Run the LipSync GAP `install.bat` so the `GapLipSyncModelLoader` and `GapLipSyncSampler` nodes load and the `latentsync` model assets are present.
 - `GAPLoadAudioUI` now accepts linked `audio_input`, `start_time_input`, `end_time_input`, and `duration_input` overrides, so the bridge can drive the speech file path and segment-aligned trim window directly instead of making you reselect it manually.
 
-## Bundled LTX Workflow Model Pack
+## LTX Workflow Models
 
-Running `install.bat` installs the `ComfyUI-KJNodes` dependency plus the model set used by the bundled LTX workflows into the correct ComfyUI folders:
+The LTX-2.5 workflows need the five LTX-2.5 files (`install_or_update.bat --download-ltx25`), `vae/taeltx2_3.safetensors` from `install.bat --models-only`, and `ComfyUI-KJNodes` (`VAELoaderKJ`, `LazySwitchKJ`). Each loads `taeltx2_3.safetensors` through `VAELoaderKJ`; the LTX-2.3 distilled LoRA loader (`loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`) is bypassed. If `ComfyUI-KJNodes` is missing, ComfyUI reports a missing node pack when you open the workflow.
 
-- `models/checkpoints/ltx-2.3-22b-dev-fp8.safetensors`
-- `models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`
-- `models/text_encoders/ltx-2.3_text_projection_bf16.safetensors`
-- `models/vae/LTX23_audio_vae_bf16.safetensors`
-- `models/vae/LTX23_video_vae_bf16.safetensors`
-- `models/vae/taeltx2_3.safetensors`
-- `models/latent_upscale_models/ltx-2.3-spatial-upscaler-x2-1.1.safetensors`
-- `models/latent_upscale_models/ltx-2.3-spatial-upscaler-x1.5-1.0.safetensors`
-- `models/loras/ltx-2.3-22b-distilled-lora-384.safetensors`
-- `models/loras/ltx2/ltx-2.3-22b-distilled-lora-dynamic_fro09_avg_rank_105_bf16.safetensors`
+`install.bat` downloads more LTX-2.3 files than these workflows load (see [Getting Started](getting-started.md#what-installbat-adds)). The extra files are for your own LTX-2.3 graphs.
 
-That final `loras/ltx2/...` file is created as a workflow-safe alias so the copied workflow JSON files match the files on disk without manual edits.
+The timeline-driven LTX nodes run a PromptRelay safety preflight. If an edit would allocate an oversized video or audio attention mask, the workflow stops early with a matrix-size estimate and tuning guidance instead of failing later after heavy model staging.
 
-The copied LTX workflows also use `VAELoaderKJ` from `ComfyUI-KJNodes` and will report a missing node pack if that repo is not present. The installer now clones `https://github.com/kijai/ComfyUI-KJNodes.git` automatically during the LTX setup path.
+## LTX Mode Guide
 
-The timeline-driven LTX nodes now also run a PromptRelay safety preflight. If an edit would allocate an oversized video or audio attention mask, the workflow stops early with a matrix-size estimate and tuning guidance instead of failing later after heavy model staging.
-
-## LTX 2.3 Mode Guide
-
-Use the bundled LTX workflows based on the job you are actually trying to run:
+Use the LTX workflows based on the job you are running:
 
 - Text to video:
-	Start with `Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json` when you want the compatibility-safe Director hub, or `LTX Director Example Workflow (Fixed).json` when you want the original fixed canvas directly.
+	Start with `Geekatplay Video Editor Suite - LTX 2.5 Director Lab.json` (expanded Director canvas) or `Geekatplay Video Editor Suite - LTX 2.5 Director (Subgraphs).json`.
 - Image to video:
-	Use `LTX I2V First Last Frame 2 Stage Workflow v6.json` or `LTX I2V First Last Frame 3 Stage Workflow v6.json` when one or more guide frames should shape the shot.
+	Use `Geekatplay Video Editor Suite - LTX 2.5 I2V First-Last (2-Stage).json` or `(3-Stage).json` when one or more guide frames should shape the shot.
 - First frame, last frame, or sparse keyframes:
-	Use the same `LTX I2V First Last Frame` workflows and drive guide placement with `GAPSequencer`.
+	Use the same `LTX 2.5 I2V First-Last` workflows and drive guide placement with `GAPSequencer`.
 - Custom audio or audio-driven shots:
-	Use `LTX I2V FFLF Custom Audio Workflow - SUPPORTS LATEST COMFYUI VERSION - V3.json` when you want a bundled example that already exposes `GAPLoadAudioUI` and the custom-audio switch.
+	Use `Geekatplay Video Editor Suite - LTX 2.5 I2V First-Last Custom Audio.json`, which exposes `GAPLoadAudioUI` and the custom-audio switch. For audio-only driving with an upscaler, use workflow `05`.
 - Exact lip-sync post pass:
 	Use `Geekatplay Video Editor Suite - LipSync GAP Bridge.json` after installing `GeekatplayStudio/ComfyUI-LipSync-GAP`.
 - Editorial finishing after generation:
-	Move the generated clip into the four Geekatplay editor/export workflows when you want trims, overlays, transitions, captions, or export tuning.
+	Move the generated clip into the four editorial workflows when you want trims, overlays, transitions, captions, or export tuning.
 
 ## Video-To-Video Recipe
 
@@ -282,7 +285,7 @@ There is no separate bundled file named "video to video," but the existing nodes
 - Feed the node's `IMAGE` output into the `multi_input` side of `GAPSequencer` in one of the bundled guide-based LTX workflows.
 - Use `insert_mode`, frame placement, and strength controls to decide whether the source clip acts like dense motion guidance or sparse guide frames.
 
-This is the stable way to do V2V-style motion transfer in this fork without pretending there is a separate solver hidden elsewhere.
+This is the guide-driven path for V2V-style motion transfer; there is no separate V2V solver.
 
 ## Lip-Sync Scope
 
@@ -293,17 +296,13 @@ The bundled workflows are audio-ready, not a full phoneme lip-sync package:
 - That is enough for narration-driven timing and for pipelines that need audio carried cleanly through generation and export.
 - If you need strict mouth-shape tracking to speech, install `GeekatplayStudio/ComfyUI-LipSync-GAP`, use `Geekatplay Video Editor Suite - LipSync GAP Bridge.json` as the post-generation stage, and feed it `speech_audio_path` from `GAPSmartTimelineHandoffBridge` when the shot came from Smart Timeline.
 
-## Existing Legacy-Compatible Workflows
+## Model Folders In The LTX Workflows
 
-The package also keeps the copied LTX workflows from the original suite under `workflows/`. Those files were bulk-updated to GAP node IDs and remain useful for timeline-driven LTX generation.
-
-Each LTX workflow now includes in-canvas FAQ notes with the exact filenames and destination folders used by that workflow family:
-- `models/checkpoints/`
+Each LTX workflow has a note with the exact filenames and destination folders:
+- `models/diffusion_models/`
 - `models/text_encoders/`
 - `models/vae/`
-- `models/loras/` or `models/loras/ltx2/`
 - `models/latent_upscale_models/`
+- `models/loras/ltx2/` (bypassed loader)
 
-Use `install.bat` when you want those folders populated automatically and the required `ComfyUI-KJNodes` pack installed alongside them.
-
-The three Geekatplay editor/export demo workflows do not need extra AI model downloads. They operate on source clips loaded from `ComfyUI/input` or uploaded directly through `GAPLoadVideoUI`.
+The four editorial workflows (Clip Editor Export, Full Edit Chain, Overlay Showcase, Transition Showcase) need no AI model downloads. They operate on source clips loaded from `ComfyUI/input` or uploaded through `GAPLoadVideoUI`.

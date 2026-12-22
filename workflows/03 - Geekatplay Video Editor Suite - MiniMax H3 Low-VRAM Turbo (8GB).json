@@ -12,8 +12,8 @@
         90
       ],
       "size": [
-        440,
-        440
+        520,
+        430
       ],
       "flags": {},
       "order": 0,
@@ -24,9 +24,9 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 MiniMax H3 8GB Ultra-Low VRAM\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com)**\n\n## Engineered for 8GB Consumer GPUs\n1. **Pruned Weights + CPU Text Encoder:** Keeps `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` offloaded on `cpu`.\n2. **20-Block Swap & Guard:** Enforces **832\u00d7480 / 81 frames**, SageAttention auto, tiled VAE (`tile=256, temp=32`), and sequential VRAM purges between stages.\n\n## Required Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-h3-8gb` or fetch from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3):\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `vae/minimax_h3_audio_vae_fp32.safetensors`\n\n**License Note:** Check MiniMax H3 Community License terms before commercial use.\n"
+        "# Geekatplay Studio · MiniMax H3 8GB Low-VRAM Turbo\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write your scene** in **Your Prompt**.\n2. Keep **Duration & Speed** on `8GB Ultra-Low`. The 8GB guard caps the video at **832×480 / 81 frames**.\n3. **Run.** The text encoder runs on the CPU, 20 blocks are swapped, VRAM is purged between stages and the video is decoded in tiles.\n\n**Example loaded:** a text-only shot from the *Where Are You?* neon-city story; `neon-city/12-back-alley-walker.jpg` in `input/geekatplay_example` shows the look. Type your own scene to replace it.\n\n## Models (`ComfyUI/models/`)\nRun `install_or_update.bat --download-h3-8gb` or get them from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3):\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `vae/minimax_h3_audio_vae_fp32.safetensors`\n\n**License:** MiniMax H3 weights use the MiniMax H3 Community License (non-commercial / regional limits). Check it before commercial use.\n"
       ],
-      "title": "How It Works \u00b7 8GB VRAM Guard",
+      "title": "How It Works · 8GB VRAM Guard",
       "color": "#163742",
       "bgcolor": "#1F4C5B"
     },
@@ -34,7 +34,7 @@
       "id": 2,
       "type": "UNETLoader",
       "pos": [
-        540,
+        1220,
         90
       ],
       "size": [
@@ -62,15 +62,15 @@
         "default"
       ],
       "title": "H3 Pruned INT8 Diffusion",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 3,
       "type": "LoraLoaderModelOnly",
       "pos": [
-        540,
-        220
+        1220,
+        260
       ],
       "size": [
         360,
@@ -103,15 +103,15 @@
         1.0
       ],
       "title": "H3 Turbo 8-Step LoRA",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 4,
       "type": "CLIPLoader",
       "pos": [
-        540,
-        350
+        1220,
+        430
       ],
       "size": [
         360,
@@ -139,15 +139,15 @@
         "cpu"
       ],
       "title": "Qwen3-VL NVFP4 (CPU Offload for 8GB)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 5,
       "type": "VAELoader",
       "pos": [
-        540,
-        500
+        1220,
+        620
       ],
       "size": [
         360,
@@ -174,15 +174,15 @@
         "minimax_h3_video_vae_int8_convrot.safetensors"
       ],
       "title": "H3 Video VAE (INT8)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 6,
       "type": "VAELoader",
       "pos": [
-        540,
-        620
+        1220,
+        780
       ],
       "size": [
         360,
@@ -208,19 +208,19 @@
         "minimax_h3_audio_vae_fp32.safetensors"
       ],
       "title": "H3 Audio VAE (FP32)",
-      "color": "#34294F",
-      "bgcolor": "#453766"
+      "color": "#302647",
+      "bgcolor": "#423561"
     },
     {
       "id": 7,
       "type": "GeekatplayH3AcceleratorConfig",
       "pos": [
-        970,
-        90
+        620,
+        460
       ],
       "size": [
-        360,
-        310
+        460,
+        410
       ],
       "flags": {},
       "order": 6,
@@ -238,7 +238,8 @@
           "name": "model",
           "type": "MODEL",
           "links": [
-            3
+            14,
+            16
           ]
         },
         {
@@ -297,28 +298,25 @@
       "widgets_values": [
         "8GB Ultra-Low",
         "pruned_int8_convrot",
-        "auto",
         "h3_accelerator_turbo_8step",
-        true,
-        true,
         "16:9 Landscape",
         "8GB Safe (~3.4s / 81f)",
         false
       ],
-      "title": "H3 Accelerator (8GB Ultra-Low)",
-      "color": "#4E3719",
-      "bgcolor": "#664821"
+      "title": "Duration & Speed (8GB Preset)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 8,
       "type": "GeekatplayLowVRAMOptimizer",
       "pos": [
-        1370,
-        90
+        40,
+        1242
       ],
       "size": [
-        380,
-        350
+        398,
+        430
       ],
       "flags": {},
       "order": 7,
@@ -329,12 +327,6 @@
           "type": "*",
           "shape": 7,
           "link": null
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "shape": 7,
-          "link": 3
         },
         {
           "name": "requested_width",
@@ -366,13 +358,6 @@
           "name": "passthrough",
           "type": "*",
           "links": null
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "links": [
-            13
-          ]
         },
         {
           "name": "safe_width",
@@ -410,16 +395,6 @@
           ]
         },
         {
-          "name": "tiled_video_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
-          "name": "tiled_audio_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
           "name": "memory_report",
           "type": "STRING",
           "links": null
@@ -431,28 +406,25 @@
       },
       "widgets_values": [
         "8GB Ultra-Low",
-        20,
-        true,
-        true,
         true,
         832,
         480,
         81,
         "Cache Only (Fast)"
       ],
-      "title": "Stage 0 \u00b7 8GB Guard (20-Block Swap + 480p/81f Cap)",
-      "color": "#4E3719",
-      "bgcolor": "#664821"
+      "title": "Stage 0 · 8GB Guard (20-Block Swap + 480p/81f Cap)",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 9,
       "type": "MiniMaxH3ImageToVideo",
       "pos": [
-        970,
-        480
+        620,
+        90
       ],
       "size": [
-        380,
+        460,
         290
       ],
       "flags": {},
@@ -526,25 +498,25 @@
         "Node name for S&R": "MiniMaxH3ImageToVideo"
       },
       "widgets_values": [
-        "Cozy cinematic close-up of a steaming ceramic mug on a wooden cabin desk by a rainy window at golden hour, soft rain tapping on glass.",
+        "Low tracking shot behind a hooded figure walking slowly down a narrow rainy back alley in a neon-lit Tokyo night, a purple neon sign and tangled cables overhead, steam drifting from a vent, pink and cyan light in the puddles, footsteps splashing and rain drumming on metal awnings.",
         832,
         480,
         81
       ],
-      "title": "Stage 1 \u00b7 Text Encoder & 480p AV Latent",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "title": "Your Prompt · Scene & Dialogue (Stage 1)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
     },
     {
       "id": 10,
       "type": "GeekatplayLowVRAMOptimizer",
       "pos": [
-        1390,
-        490
+        538,
+        1242
       ],
       "size": [
         360,
-        280
+        430
       ],
       "flags": {},
       "order": 9,
@@ -555,12 +527,6 @@
           "type": "*",
           "shape": 7,
           "link": 12
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "shape": 7,
-          "link": 13
         }
       ],
       "outputs": [
@@ -569,14 +535,6 @@
           "type": "*",
           "links": [
             15
-          ]
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "links": [
-            14,
-            16
           ]
         },
         {
@@ -605,16 +563,6 @@
           "links": null
         },
         {
-          "name": "tiled_video_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
-          "name": "tiled_audio_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
           "name": "memory_report",
           "type": "STRING",
           "links": null
@@ -626,25 +574,22 @@
       },
       "widgets_values": [
         "8GB Ultra-Low",
-        20,
-        true,
-        true,
         true,
         832,
         480,
         81,
-        "Unload Models + Full Purge (8GB Stage Boundary)"
+        "None"
       ],
-      "title": "Stage 1->2 Purge \u00b7 Unload Text Encoder",
-      "color": "#4E3719",
-      "bgcolor": "#664821"
+      "title": "Stage 1->2 Purge · Unload Text Encoder",
+      "color": "#4F381A",
+      "bgcolor": "#6B4C23"
     },
     {
       "id": 11,
       "type": "BasicGuider",
       "pos": [
-        1820,
-        90
+        1038,
+        1412
       ],
       "size": [
         250,
@@ -677,14 +622,17 @@
       "properties": {
         "Node name for S&R": "BasicGuider"
       },
-      "widgets_values": []
+      "widgets_values": [],
+      "title": "Guider",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 12,
       "type": "BasicScheduler",
       "pos": [
-        1820,
-        210
+        1038,
+        1722
       ],
       "size": [
         250,
@@ -724,14 +672,17 @@
         "simple",
         8,
         1.0
-      ]
+      ],
+      "title": "Steps",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 13,
       "type": "KSamplerSelect",
       "pos": [
-        1820,
-        370
+        1038,
+        1572
       ],
       "size": [
         250,
@@ -755,14 +706,17 @@
       },
       "widgets_values": [
         "res_multistep"
-      ]
+      ],
+      "title": "Sampler",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 14,
       "type": "RandomNoise",
       "pos": [
-        1820,
-        480
+        1038,
+        1242
       ],
       "size": [
         250,
@@ -787,14 +741,17 @@
       "widgets_values": [
         808,
         "randomize"
-      ]
+      ],
+      "title": "Seed",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 15,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        2110,
-        200
+        1388,
+        1242
       ],
       "size": [
         270,
@@ -848,20 +805,20 @@
         "Node name for S&R": "SamplerCustomAdvanced"
       },
       "widgets_values": [],
-      "title": "Stage 2 \u00b7 8-Step Turbo Sampler",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "title": "Stage 2 · 8-Step Turbo Sampler",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
     },
     {
       "id": 16,
       "type": "GeekatplayLowVRAMOptimizer",
       "pos": [
-        2450,
-        90
+        1798,
+        1242
       ],
       "size": [
         350,
-        280
+        430
       ],
       "flags": {},
       "order": 15,
@@ -872,12 +829,6 @@
           "type": "*",
           "shape": 7,
           "link": 23
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "shape": 7,
-          "link": null
         }
       ],
       "outputs": [
@@ -888,11 +839,6 @@
             24,
             28
           ]
-        },
-        {
-          "name": "model",
-          "type": "MODEL",
-          "links": null
         },
         {
           "name": "safe_width",
@@ -920,16 +866,6 @@
           "links": null
         },
         {
-          "name": "tiled_video_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
-          "name": "tiled_audio_vae",
-          "type": "BOOLEAN",
-          "links": null
-        },
-        {
           "name": "memory_report",
           "type": "STRING",
           "links": null
@@ -941,28 +877,25 @@
       },
       "widgets_values": [
         "8GB Ultra-Low",
-        20,
-        true,
-        true,
         true,
         832,
         480,
         81,
-        "Unload Models + Full Purge (8GB Stage Boundary)"
+        "None"
       ],
-      "title": "Stage 2->3 Purge \u00b7 Unload DiT Before VAE",
-      "color": "#4E3719",
-      "bgcolor": "#664821"
+      "title": "Stage 2->3 Purge · Unload DiT Before VAE",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 17,
       "type": "VAEDecodeTiled",
       "pos": [
-        2840,
-        90
+        2248,
+        1242
       ],
       "size": [
-        280,
+        339,
         160
       ],
       "flags": {},
@@ -1015,17 +948,19 @@
         32,
         8
       ],
-      "title": "Stage 3 \u00b7 Tiled Video VAE Decode (8GB Safe)"
+      "title": "Stage 3 · Tiled Video VAE Decode (8GB Safe)",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 18,
       "type": "VAEDecodeAudio",
       "pos": [
-        2840,
-        290
+        2248,
+        1482
       ],
       "size": [
-        280,
+        339,
         80
       ],
       "flags": {},
@@ -1057,17 +992,19 @@
         "Node name for S&R": "VAEDecodeAudio"
       },
       "widgets_values": [],
-      "title": "Decode Stereo Audio"
+      "title": "Decode Sound",
+      "color": "#1D3554",
+      "bgcolor": "#294B75"
     },
     {
       "id": 19,
       "type": "GAPVideoExporter",
       "pos": [
-        3160,
-        360
+        1720,
+        400
       ],
       "size": [
-        340,
+        680,
         350
       ],
       "flags": {},
@@ -1115,19 +1052,19 @@
         "192k",
         true
       ],
-      "title": "Export 8GB Turbo MP4",
-      "color": "#154235",
-      "bgcolor": "#1D5948"
+      "title": "Export File (Format & Quality)",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
     },
     {
       "id": 20,
       "type": "CreateVideo",
       "pos": [
-        3160,
+        1720,
         90
       ],
       "size": [
-        340,
+        680,
         230
       ],
       "flags": {},
@@ -1178,11 +1115,11 @@
       "id": 21,
       "type": "SaveVideo",
       "pos": [
-        3540,
+        2460,
         90
       ],
       "size": [
-        480,
+        680,
         520
       ],
       "flags": {},
@@ -1207,18 +1144,18 @@
       ],
       "color": "#154234",
       "bgcolor": "#1E5E4A",
-      "title": "Finished Video \u00b7 Preview & Save"
+      "title": "Finished Video · Preview & Save"
     },
     {
       "id": 22,
       "type": "GeekatplayResourceMonitor",
       "pos": [
         40,
-        564
+        600
       ],
       "size": [
-        420,
-        365
+        520,
+        452
       ],
       "flags": {},
       "order": 21,
@@ -1259,11 +1196,10 @@
       },
       "widgets_values": [
         "H3 8GB Low-VRAM Monitor",
-        1000,
         true
       ],
-      "color": "#152A38",
-      "bgcolor": "#1B384A",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
       "title": "Live GPU / VRAM / RAM Monitor"
     }
   ],
@@ -1285,19 +1221,11 @@
       "MODEL"
     ],
     [
-      3,
-      7,
-      0,
-      8,
-      1,
-      "MODEL"
-    ],
-    [
       4,
       7,
       1,
       8,
-      2,
+      1,
       "INT"
     ],
     [
@@ -1305,7 +1233,7 @@
       7,
       2,
       8,
-      3,
+      2,
       "INT"
     ],
     [
@@ -1313,7 +1241,7 @@
       7,
       3,
       8,
-      4,
+      3,
       "INT"
     ],
     [
@@ -1335,7 +1263,7 @@
     [
       9,
       8,
-      2,
+      1,
       9,
       4,
       "INT"
@@ -1343,7 +1271,7 @@
     [
       10,
       8,
-      3,
+      2,
       9,
       5,
       "INT"
@@ -1351,7 +1279,7 @@
     [
       11,
       8,
-      4,
+      3,
       9,
       6,
       "INT"
@@ -1365,17 +1293,9 @@
       "CONDITIONING"
     ],
     [
-      13,
-      8,
-      1,
-      10,
-      1,
-      "MODEL"
-    ],
-    [
       14,
-      10,
-      1,
+      7,
+      0,
       11,
       0,
       "MODEL"
@@ -1390,8 +1310,8 @@
     ],
     [
       16,
-      10,
-      1,
+      7,
+      0,
       12,
       0,
       "MODEL"
@@ -1471,7 +1391,7 @@
     [
       26,
       8,
-      5,
+      4,
       17,
       2,
       "INT"
@@ -1479,7 +1399,7 @@
     [
       27,
       8,
-      6,
+      5,
       17,
       3,
       "INT"
@@ -1544,12 +1464,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE \u00b7 8GB Low-VRAM Guide",
+      "title": "1. START HERE · Write Your Shot",
       "bounding": [
-        20,
-        20,
-        480,
-        934
+        0,
+        0,
+        1120,
+        1092
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -1557,12 +1477,12 @@
     },
     {
       "id": 2,
-      "title": "2. MODELS \u00b7 Pruned INT8 + CPU CLIP",
+      "title": "2. MODELS · Pruned INT8 + CPU Text Encoder",
       "bounding": [
-        520,
-        20,
-        400,
-        720
+        1180,
+        0,
+        440,
+        1092
       ],
       "color": "#3F335E",
       "font_size": 24,
@@ -1570,40 +1490,53 @@
     },
     {
       "id": 3,
-      "title": "3. STAGE 1 \u00b7 8GB Guard, Encode & Purge",
+      "title": "4. RESULT · Finished Video",
       "bounding": [
-        950,
-        20,
-        820,
-        790
+        1680,
+        0,
+        1500,
+        1092
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "3A. 8GB GUARD & TEXT ENCODER PURGE (nothing to set here)",
+      "bounding": [
+        0,
+        1152,
+        938,
+        730
       ],
       "color": "#5E431E",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 4,
-      "title": "4. STAGE 2 \u00b7 8-Step Turbo Sampler",
+      "id": 5,
+      "title": "3B. RENDER (nothing to set here)",
       "bounding": [
-        1800,
-        20,
-        600,
-        600
+        998,
+        1152,
+        700,
+        730
       ],
-      "color": "#233E63",
+      "color": "#224F38",
       "font_size": 24,
       "flags": {}
     },
     {
-      "id": 5,
-      "title": "5. RESULT \u00b7 Stage Purge, Tiled Decode & Export",
+      "id": 6,
+      "title": "3C. PURGE & TILED DECODE (nothing to set here)",
       "bounding": [
-        2430,
-        20,
-        1625,
-        725
+        1758,
+        1152,
+        869,
+        730
       ],
-      "color": "#184D3D",
+      "color": "#233E63",
       "font_size": 24,
       "flags": {}
     }
@@ -1611,15 +1544,113 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.72,
+      "scale": 0.5,
       "offset": [
-        40,
-        40
+        60,
+        100
       ]
     },
     "ue_links": [],
     "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-    "suite_version": "2.0.0"
+    "suite_version": "2.0.0",
+    "linkPresentation": {
+      "2": {
+        "hidden": true,
+        "label": "model"
+      },
+      "4": {
+        "hidden": true,
+        "label": "requested_width"
+      },
+      "5": {
+        "hidden": true,
+        "label": "requested_height"
+      },
+      "6": {
+        "hidden": true,
+        "label": "requested_frames"
+      },
+      "7": {
+        "hidden": true,
+        "label": "text_encoder"
+      },
+      "8": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "9": {
+        "hidden": true,
+        "label": "width"
+      },
+      "10": {
+        "hidden": true,
+        "label": "height"
+      },
+      "11": {
+        "hidden": true,
+        "label": "length"
+      },
+      "12": {
+        "hidden": true,
+        "label": "passthrough"
+      },
+      "14": {
+        "hidden": true,
+        "label": "model"
+      },
+      "15": {
+        "hidden": true,
+        "label": "conditioning"
+      },
+      "16": {
+        "hidden": true,
+        "label": "model"
+      },
+      "17": {
+        "hidden": true,
+        "label": "steps"
+      },
+      "22": {
+        "hidden": true,
+        "label": "latent_image"
+      },
+      "23": {
+        "hidden": true,
+        "label": "passthrough"
+      },
+      "25": {
+        "hidden": true,
+        "label": "video_vae"
+      },
+      "26": {
+        "hidden": true,
+        "label": "tile_size"
+      },
+      "27": {
+        "hidden": true,
+        "label": "temporal_size"
+      },
+      "29": {
+        "hidden": true,
+        "label": "audio_vae"
+      },
+      "30": {
+        "hidden": true,
+        "label": "images"
+      },
+      "31": {
+        "hidden": true,
+        "label": "audio"
+      },
+      "32": {
+        "hidden": true,
+        "label": "images"
+      },
+      "33": {
+        "hidden": true,
+        "label": "audio"
+      }
+    }
   },
   "version": 0.4
 }

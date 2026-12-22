@@ -12,8 +12,8 @@
         90
       ],
       "size": [
-        520,
-        440
+        560,
+        510
       ],
       "flags": {},
       "order": 0,
@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio \u00b7 Video Editor Suite v2\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com) \u00b7 [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n## Open Any Workflow in One Click\n1. Click **\ud83c\udfac Geekatplay Templates** in the ComfyUI top menu bar (or click **Browse Geekatplay Templates** on the Launcher node).\n2. Filter by **8GB Low VRAM**, **MiniMax H3**, **LTX-2.5 / Kling**, or **Tools & Existing**.\n3. Click **Open Workflow** to load any template cleanly onto the canvas.\n\n## New v2 Production Workflows\n- `01 - Geekatplay Video Editor Suite - MiniMax H3 T2V I2V Fast (24GB).json` \u2014 MiniMax H3 fast pruned `int8_convrot` + stereo audio (RTX 3090 / 24GB)\n- `02 - Geekatplay Video Editor Suite - MiniMax H3 R2V Character Lock (24GB).json` \u2014 Identity, wardrobe, motion & voice lock via `<Picture 1>` / `<Audio 1>`\n- `03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json` \u2014 8GB VRAM guard (20-block swap, 480p / 81f, tiled VAE, stage VRAM purges)\n- `04 - Geekatplay Video Editor Suite - MiniMax H3 Temporal Upscaler 4x V2.json` \u2014 Two-pass H3 upscale with Pass-1 stereo audio bypass\n- `05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 4K.json` \u2014 Native stereo audio-to-video + 2x spatial upscaler to 4K-ready output\n\n### License Notice\nMiniMax H3 open weights carry non-commercial / geographic restrictions under the MiniMax H3 Community License. Check official terms before commercial deployment. For Apache 2.0 commercial projects, see Wan 2.2 templates in the Timeline Editor.\n"
+        "# Geekatplay Studio \u00b7 Video Editor Suite v2\n**Created by Vladimir Chopine \u00b7 [geekatplay.com](https://geekatplay.com) \u00b7 [@geekatplay](https://www.youtube.com/@geekatplay)**\n\n## Open any workflow\n1. Click **\ud83c\udfac Geekatplay Templates** in the top bar, or **Browse Geekatplay Templates** on the launcher node.\n2. Filter by **8GB Low VRAM**, **MiniMax H3**, **LTX-2.5** or **Tools & Existing**.\n3. Click **Open Workflow**.\n\n## v2 workflows\n- **01** MiniMax H3 T2V / I2V Fast (24GB)\n- **02** MiniMax H3 R2V Character Lock (24GB)\n- **03** MiniMax H3 Low-VRAM Turbo (8GB)\n- **04** MiniMax H3 Two-Pass Upscaler\n- **05** LTX-2.5 Stereo Audio-to-Video\n- **06** MiniMax H3 Actor Recast & Motion Swap\n- **07** AI Music Video (Music 3 to LTX-2.5)\n- **08** LTX-2.5 Ripple First-Frame Restyler\n- **09** FastH3 8-Step Cinema\n- **10** Wan 2.2 4-Step MoE Turbo (Apache 2.0)\n- **11** Side-by-Side Model Showdown\n- **12** One-Idea AI Short Film Studio (all local)\n\n## Example loaded\n**Local Director Scene Bridge** holds an 8-shot storyboard, *Where Are You?*, built on the `neon-city` images. Change `shot_index` to step through it or paste your own manifest.\n\nThe example images, music and video in `input/geekatplay_example` are \u00a9 Geekatplay Studio, for learning only and not for commercial use (`example_media/LICENSE.md`).\n\n**License:** MiniMax H3 weights use the MiniMax H3 Community License (non-commercial / regional limits). Check it before commercial use.\n"
       ],
       "title": "How It Works \u00b7 Master Workflow Hub",
       "color": "#163742",
@@ -34,11 +34,11 @@
       "id": 2,
       "type": "GeekatplayCatalogLauncher",
       "pos": [
-        600,
+        660,
         90
       ],
       "size": [
-        380,
+        420,
         220
       ],
       "flags": {},
@@ -77,12 +77,12 @@
       "id": 3,
       "type": "GeekatplayLocalDirectorBridge",
       "pos": [
-        1050,
+        1220,
         90
       ],
       "size": [
         440,
-        440
+        700
       ],
       "flags": {},
       "order": 2,
@@ -157,7 +157,7 @@
         "cnr_id": "comfyui-geekatplay-video-editor-suite"
       },
       "widgets_values": [
-        "{\n  \"project\": \"Demo_LocalDirector_Short\",\n  \"fps\": 24,\n  \"width\": 1344,\n  \"height\": 768,\n  \"shots\": [\n    {\n      \"id\": \"shot_001\",\n      \"title\": \"Opening Establishing\",\n      \"prompt\": \"Wide cinematic dolly shot across a misty pine valley at sunrise, golden volumetric light.\",\n      \"dialogue\": \"Every frame begins with light and rhythm.\",\n      \"duration\": 5.0,\n      \"seed\": 1001,\n      \"reference_image\": \"\"\n    }\n  ]\n}",
+        "{\n  \"project\": \"Where_Are_You\",\n  \"fps\": 24,\n  \"width\": 1344,\n  \"height\": 768,\n  \"shots\": [\n    {\n      \"id\": \"shot_001_city\",\n      \"title\": \"City in the Rain\",\n      \"prompt\": \"Slow aerial push-in over a rain-soaked neon Tokyo skyline at night, pink and cyan signs glowing through drifting rain, distant thunder and city hum.\",\n      \"dialogue\": \"\",\n      \"duration\": 4.0,\n      \"seed\": 2001,\n      \"reference_image\": \"geekatplay_example/neon-city/01-skyline.jpg\"\n    },\n    {\n      \"id\": \"shot_002_crossing\",\n      \"title\": \"Scramble Crossing\",\n      \"prompt\": \"High overhead shot of a scramble crossing in the rain, umbrellas flowing over glowing crosswalk lines, the camera sinks slowly toward the crowd.\",\n      \"dialogue\": \"\",\n      \"duration\": 4.0,\n      \"seed\": 2002,\n      \"reference_image\": \"geekatplay_example/neon-city/04-scramble-crossing.jpg\"\n    },\n    {\n      \"id\": \"shot_003_station\",\n      \"title\": \"Station Crowd\",\n      \"prompt\": \"Eye-level tracking shot past a neon station entrance, commuters hurrying through the rain, signs reflecting on the wet ground.\",\n      \"dialogue\": \"\",\n      \"duration\": 4.0,\n      \"seed\": 2003,\n      \"reference_image\": \"geekatplay_example/neon-city/06-station-entrance.jpg\"\n    },\n    {\n      \"id\": \"shot_004_device\",\n      \"title\": \"Broken Device\",\n      \"prompt\": \"Close-up of a smashed handheld device lying in a puddle, its cracked screen flickering, raindrops rippling the neon reflections.\",\n      \"dialogue\": \"Where are you?\",\n      \"duration\": 4.0,\n      \"seed\": 2004,\n      \"reference_image\": \"geekatplay_example/neon-city/16-broken-device.jpg\"\n    },\n    {\n      \"id\": \"shot_005_billboard\",\n      \"title\": \"Where Are You?\",\n      \"prompt\": \"Slow tilt up to a giant pink screen above the street that asks 'where are you?' in Japanese, rain falling through its glow, umbrellas passing below.\",\n      \"dialogue\": \"\",\n      \"duration\": 4.0,\n      \"seed\": 2005,\n      \"reference_image\": \"geekatplay_example/neon-city/17-billboard-where-are-you.jpg\"\n    },\n    {\n      \"id\": \"shot_006_hologram\",\n      \"title\": \"The Hand Points\",\n      \"prompt\": \"A holographic hand flickers to life in the rain and points at a neon sign that reads 'place', the camera follows its gesture down the street.\",\n      \"dialogue\": \"\",\n      \"duration\": 4.0,\n      \"seed\": 2006,\n      \"reference_image\": \"geekatplay_example/neon-city/18-hologram-hand.jpg\"\n    },\n    {\n      \"id\": \"shot_007_alley\",\n      \"title\": \"Back Alley\",\n      \"prompt\": \"A hooded figure walks away down a narrow wet back alley, a purple neon sign on the left, steam drifting, the camera follows slowly behind, footsteps splashing.\",\n      \"dialogue\": \"\",\n      \"duration\": 5.0,\n      \"seed\": 2007,\n      \"reference_image\": \"geekatplay_example/neon-city/12-back-alley-walker.jpg\"\n    },\n    {\n      \"id\": \"shot_008_window\",\n      \"title\": \"One Lit Window\",\n      \"prompt\": \"Static wide shot of a dark apartment block in the rain, one window lit warm yellow, the rain softens to silence.\",\n      \"dialogue\": \"\",\n      \"duration\": 5.0,\n      \"seed\": 2008,\n      \"reference_image\": \"geekatplay_example/neon-city/20-lonely-window.jpg\"\n    }\n  ]\n}",
         "",
         0,
         "Geekatplay/LocalDirector",
@@ -167,19 +167,19 @@
         true
       ],
       "title": "Local Director (MIT) Scene Bridge",
-      "color": "#1C3454",
-      "bgcolor": "#264670"
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
     },
     {
       "id": 4,
       "type": "MarkdownNote",
       "pos": [
-        1560,
+        1800,
         90
       ],
       "size": [
-        460,
-        440
+        640,
+        360
       ],
       "flags": {},
       "order": 3,
@@ -190,7 +190,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# VRAM Profiles & Required Folders\n\n| Tier | Preset | Target Canvas | Frames | Block Swap |\n| --- | --- | --- | --- | --- |\n| **8GB** | 8GB Ultra-Low | 832\u00d7480 | 81f | 20 blocks + CPU CLIP |\n| **12\u201316GB** | Balanced | 1024\u00d7576 | 124f | 12 blocks + Tiled VAE |\n| **24GB** | 24GB Fast (RTX 3090) | 1344\u00d7768 | 124\u2013362f | 0 (Full GPU) |\n\n### Model Locations (`ComfyUI/models/`)\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors`\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` *(8GB)*\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors` & `minimax_h3_audio_vae_fp32.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n\nRun `install_or_update.bat` in the suite folder to verify or fetch missing models.\n"
+        "# VRAM Profiles & Required Folders\n\n| Tier | Preset | Target Canvas | Frames | Notes |\n| --- | --- | --- | --- | --- |\n| **8GB** | 8GB Ultra-Low | 832\u00d7480 | 81f | CPU CLIP + Tiled VAE, `--lowvram` |\n| **12\u201316GB** | Balanced | 1024\u00d7576 | 124f | Tiled VAE |\n| **24GB** | 24GB Fast (RTX 3090) | 1344\u00d7768 | 124\u2013362f | Full GPU |\n\n### Model Locations (`ComfyUI/models/`)\n- `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`\n- `diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors`\n- `diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors`\n- `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` *(8GB)*\n- `text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `vae/minimax_h3_video_vae_int8_convrot.safetensors` & `minimax_h3_audio_vae_fp32.safetensors`\n- `loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors`\n\nRun `install_or_update.bat` in the suite folder to verify or fetch missing models.\n"
       ],
       "title": "VRAM Profiles & Model Folders",
       "color": "#163742",
@@ -200,12 +200,12 @@
       "id": 5,
       "type": "GeekatplayResourceMonitor",
       "pos": [
-        40,
-        570
+        660,
+        390
       ],
       "size": [
         420,
-        365
+        452
       ],
       "flags": {},
       "order": 4,
@@ -246,11 +246,10 @@
       },
       "widgets_values": [
         "Master Hub Live Monitor",
-        1000,
         true
       ],
-      "color": "#152A38",
-      "bgcolor": "#1B384A",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B",
       "title": "Live GPU / VRAM / RAM Monitor"
     }
   ],
@@ -258,12 +257,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "1. START HERE \u00b7 Master Catalog Launcher",
+      "title": "1. START HERE \u00b7 Open Any Workflow",
       "bounding": [
-        20,
-        20,
-        990,
-        940
+        0,
+        0,
+        1120,
+        882
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -271,12 +270,12 @@
     },
     {
       "id": 2,
-      "title": "2. OPTIONAL \u00b7 Local Director Scene Manifest",
+      "title": "2. OPTIONAL \u00b7 Local Director Scene Bridge",
       "bounding": [
-        1030,
-        20,
-        480,
-        540
+        1180,
+        0,
+        520,
+        882
       ],
       "color": "#1F4A66",
       "font_size": 24,
@@ -286,10 +285,10 @@
       "id": 3,
       "title": "3. QUICK REFERENCE \u00b7 VRAM & Models",
       "bounding": [
-        1540,
-        20,
-        500,
-        540
+        1760,
+        0,
+        720,
+        882
       ],
       "color": "#184D3D",
       "font_size": 24,
@@ -299,15 +298,16 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.72,
+      "scale": 0.5,
       "offset": [
-        40,
-        40
+        60,
+        100
       ]
     },
     "ue_links": [],
     "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-    "suite_version": "2.0.0"
+    "suite_version": "2.0.0",
+    "linkPresentation": {}
   },
   "version": 0.4
 }

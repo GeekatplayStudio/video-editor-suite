@@ -1,12 +1,12 @@
 {
   "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
-  "version": "2.2.0",
-  "license_notice": "MiniMax H3 open weights carry non-commercial / geographic restrictions under the MiniMax H3 Community License; verify official terms before commercial use. Wan 2.2 (Apache 2.0) and Editorial workflows have no commercial restrictions.",
+  "version": "0.1.0",
+  "license_notice": "MiniMax H3 open weights carry non-commercial / geographic restrictions under the MiniMax H3 Community License; verify official terms before commercial use. Wan 2.2 is released under Apache 2.0. The editorial workflows load no AI weights.",
   "categories": [
     "All",
     "8GB Low VRAM",
     "MiniMax H3",
-    "LTX-2.5 / Kling",
+    "LTX-2.5",
     "Tools & Existing"
   ],
   "workflows": [
@@ -24,7 +24,7 @@
       "models_required": [],
       "best_for": "Starting point & browsing all suite workflows",
       "when_to_use": "Open this first when exploring the suite or loading a Local Director (MIT) JSON scene manifest.",
-      "key_tips": "Click 'Geekatplay Templates' in the ComfyUI top bar or the gold button on the Launcher node."
+      "key_tips": "Click 'Templates' in the ComfyUI action bar, use Geekatplay > Geekatplay Templates in the top menu, or press the button on the Launcher node."
     },
     {
       "id": "h3_t2v_i2v_fast_24gb",
@@ -36,7 +36,7 @@
       "speed_tier": "Turbo (8-Step)",
       "category": "MiniMax H3",
       "low_vram_friendly": false,
-      "description": "Fast RTX 3090 MiniMax H3 pruned int8_convrot workflow with SageAttention auto-patch, 8-step Turbo LoRA, optional I2V first frame, and native stereo audio.",
+      "description": "Fast RTX 3090 MiniMax H3 pruned int8_convrot workflow with 8-step Turbo LoRA, optional I2V first frame, and native stereo audio.",
       "models_required": [
         "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
         "loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
@@ -71,7 +71,7 @@
     },
     {
       "id": "h3_lowvram_8gb_turbo",
-      "title": "MiniMax H3 Ultra-Low VRAM Turbo (8GB)",
+      "title": "MiniMax H3 Low-VRAM Turbo (8GB)",
       "filename": "03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json",
       "path": "workflows/03 - Geekatplay Video Editor Suite - MiniMax H3 Low-VRAM Turbo (8GB).json",
       "thumbnail": "catalog/previews/h3_lowvram_8gb_turbo.png",
@@ -79,7 +79,7 @@
       "speed_tier": "8GB Optimized",
       "category": "MiniMax H3",
       "low_vram_friendly": true,
-      "description": "Dedicated 8GB VRAM MiniMax H3 pipeline with 20-block swap offloading, CPU-offloaded NVFP4 text encoder, 480p/81-frame guard, tiled VAE, and stage VRAM purges.",
+      "description": "Dedicated 8GB VRAM MiniMax H3 pipeline with CPU-offloaded NVFP4 text encoder, 480p/81-frame guard, and tiled VAE decode. Start ComfyUI with --lowvram on 8GB cards.",
       "models_required": [
         "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
         "loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
@@ -89,19 +89,19 @@
       ],
       "best_for": "Running MiniMax H3 locally on 8GB consumer GPUs without OOM crashes",
       "when_to_use": "Use on RTX 3060 Ti / 3070 / 4060 (8GB) or laptops with constrained VRAM.",
-      "key_tips": "Keep enforce_resolution_cap enabled (832x480 / 81f) and leave both stage VRAM purges active."
+      "key_tips": "Keep enforce_resolution_cap enabled (832x480 / 81f); ComfyUI offloads models between stages on its own."
     },
     {
       "id": "h3_temporal_upscaler_4xv2",
-      "title": "MiniMax H3 Temporal Upscaler 4x V2 (Audio Bypass)",
-      "filename": "04 - Geekatplay Video Editor Suite - MiniMax H3 Temporal Upscaler 4x V2.json",
-      "path": "workflows/04 - Geekatplay Video Editor Suite - MiniMax H3 Temporal Upscaler 4x V2.json",
+      "title": "MiniMax H3 Two-Pass Upscale (Audio Bypass)",
+      "filename": "04 - Geekatplay Video Editor Suite - MiniMax H3 Two-Pass Upscale.json",
+      "path": "workflows/04 - Geekatplay Video Editor Suite - MiniMax H3 Two-Pass Upscale.json",
       "thumbnail": "catalog/previews/h3_temporal_upscaler_4xv2.png",
       "vram_min": "16GB",
-      "speed_tier": "2-Pass High-Res",
+      "speed_tier": "2-Pass Upscale",
       "category": "MiniMax H3",
       "low_vram_friendly": false,
-      "description": "Two-pass MiniMax H3 workflow: fast draft generation followed by a latent spatial/temporal upscale refine pass while bypassing Pass-1 stereo audio untouched.",
+      "description": "Two-pass MiniMax H3 workflow: an 864x480 draft in 8 steps, then a latent upscale to 1536x864 (about 1.8x) and a 6-step refine pass. Pass-1 stereo audio is decoded once and sent to the export untouched.",
       "models_required": [
         "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
         "loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
@@ -109,21 +109,21 @@
         "vae/minimax_h3_video_vae_int8_convrot.safetensors",
         "vae/minimax_h3_audio_vae_fp32.safetensors"
       ],
-      "best_for": "Crisp high-resolution H3 shots without corrupting first-pass voice or stereo audio",
-      "when_to_use": "Use when you want sharper detail than single-pass 480p/768p while preserving Pass-1 speech.",
+      "best_for": "Sharper H3 shots without regenerating the first-pass voice or stereo audio",
+      "when_to_use": "Use when you want more detail than a single 864x480 pass while keeping the Pass-1 speech.",
       "key_tips": "Pass-2 refine denoise defaults to 0.42 (6 steps); Group 3B routes Pass-1 VAEDecodeAudio straight to export."
     },
     {
       "id": "ltx25_audio_to_video_4k",
-      "title": "LTX-2.5 Stereo Audio-to-Video + 4K VFX Upscale",
-      "filename": "05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 4K.json",
-      "path": "workflows/05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 4K.json",
+      "title": "LTX-2.5 Stereo Audio-to-Video (1440p)",
+      "filename": "05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 1440p.json",
+      "path": "workflows/05 - Geekatplay Video Editor Suite - LTX-2.5 Stereo Audio-to-Video 1440p.json",
       "thumbnail": "catalog/previews/ltx25_audio_to_video_4k.png",
       "vram_min": "24GB",
-      "speed_tier": "2-Pass 4K Ready",
-      "category": "LTX-2.5 / Kling",
+      "speed_tier": "2-Pass Upscale",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
-      "description": "Audio-driven LTX-2.5 22B distilled workflow encoding your stereo soundtrack into joint AV latents, then running the 2x latent spatial upscaler for crisp 4K VFX mastering.",
+      "description": "Audio-driven LTX-2.5 22B distilled workflow: your stereo track is encoded into the audio latent, Stage 1 renders 1280x704, then the 2x latent spatial upscaler brings it to 2560x1408.",
       "models_required": [
         "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
         "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
@@ -131,18 +131,18 @@
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
       ],
-      "best_for": "Music videos, beat-synced VFX shots, and high-res audio-to-video mastering",
+      "best_for": "Music videos, beat-synced shots, and audio-to-video at 2560x1408",
       "when_to_use": "Use when driving video generation directly from a stereo song, voiceover, or SFX stem.",
-      "key_tips": "Defaults to 1280x704 -> 2560x1408 for 24GB; bump Stage 1 to 1920x1088 on 32GB+ GPUs for true 3840x2176 4K."
+      "key_tips": "Final size is 2560x1408. On 32GB+ GPUs set Stage 1 to 1920x1088 for 3840x2176 output (not tested here)."
     },
     {
       "id": "wow_h3_actor_recast_swap",
-      "title": "WOW · MiniMax H3 Actor Recast & Motion Swap (Viggle-Style)",
-      "filename": "06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap (Viggle-Style).json",
-      "path": "workflows/06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap (Viggle-Style).json",
+      "title": "MiniMax H3 Actor Recast & Motion Swap",
+      "filename": "06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap.json",
+      "path": "workflows/06 - Geekatplay Video Editor Suite - MiniMax H3 Actor Recast & Motion Swap.json",
       "thumbnail": "catalog/previews/wow_h3_actor_recast_swap.png",
       "vram_min": "24GB",
-      "speed_tier": "Viral Swap",
+      "speed_tier": "Actor Recast",
       "category": "MiniMax H3",
       "low_vram_friendly": false,
       "description": "Drop any new character portrait (<Picture 1>) into an existing performance video (<Video 1> + <Audio 1>) while preserving choreography, camera motion, lighting, and voice.",
@@ -152,21 +152,21 @@
         "vae/minimax_h3_video_vae_int8_convrot.safetensors",
         "vae/minimax_h3_audio_vae_fp32.safetensors"
       ],
-      "best_for": "Viggle-style full-body actor replacement and motion transfer",
+      "best_for": "Replacing the person in a driving video with a new character while keeping motion and sound",
       "when_to_use": "Use to recast a person in a real clip with your custom character while keeping original motion and sound.",
-      "key_tips": "Includes optional Pika H3 Flex Ref2VA LoRA (unbypass with Ctrl+B) and live Resource Monitor."
+      "key_tips": "You supply the actor photo and a 2-10 s driving video. The workflow also holds a bypassed, optional LoRA loader; no installer downloads that file."
     },
     {
       "id": "wow_ai_music_video_music3_ltx25",
-      "title": "WOW · One-Click AI Music Video (MiniMax Music 3 -> LTX-2.5)",
+      "title": "AI Music Video (MiniMax Music 3 -> LTX-2.5)",
       "filename": "07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json",
       "path": "workflows/07 - Geekatplay Video Editor Suite - AI Music Video (MiniMax Music 3 to LTX-2.5).json",
       "thumbnail": "catalog/previews/wow_ai_music_video_music3_ltx25.png",
       "vram_min": "24GB",
       "speed_tier": "2-Stage Audio+Video",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
-      "description": "End-to-end AI music video pipeline: MiniMax Music 3 composes an original stereo song from lyrics, purges VRAM, and drives LTX-2.5 to render a beat-synced music video.",
+      "description": "End-to-end AI music video pipeline: MiniMax Music 3 composes an original stereo song from lyrics and drives LTX-2.5 to render a beat-synced music video.",
       "models_required": [
         "diffusion_models/minimax_music3_dit_int8_convrot.safetensors",
         "text_encoders/minimax_music3_text_encoder_pruned_int8_convrot.safetensors",
@@ -176,21 +176,21 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors"
       ],
-      "best_for": "Generating both original stereo music and synchronized visuals in a single click",
+      "best_for": "Generating an original song and a video synced to it in one queue",
       "when_to_use": "Use for instant AI music video creation with zero external DAW or audio tools.",
-      "key_tips": "Mid-stage GeekatplayLowVRAMOptimizer unloads Music 3 before LTX-2.5 loads; pristine stereo song muxes straight to SaveVideo."
+      "key_tips": "ComfyUI offloads Music 3 when LTX-2.5 needs the VRAM. The Music 3 files are not downloaded by any installer; the LTX-2.5 files come from install_or_update.bat --download-ltx25."
     },
     {
       "id": "wow_ltx25_ripple_restyler",
-      "title": "WOW · LTX-2.5 Ripple First-Frame Video Restyler",
+      "title": "LTX-2.5 Ripple First-Frame Video Restyler",
       "filename": "08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json",
       "path": "workflows/08 - Geekatplay Video Editor Suite - LTX-2.5 Ripple First-Frame Video Restyler.json",
       "thumbnail": "catalog/previews/wow_ltx25_ripple_restyler.png",
       "vram_min": "16GB",
       "speed_tier": "Fast Restyle",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
-      "description": "Viral Ripple Edit workflow: edit just Frame 1 (new outfit, relighting, cyberpunk/anime style) and propagate that exact look across the whole clip while keeping original audio.",
+      "description": "Ripple Edit workflow: edit just Frame 1 (new outfit, relighting, cyberpunk/anime style) and propagate that look across the whole clip while keeping the original audio.",
       "models_required": [
         "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
         "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
@@ -203,28 +203,28 @@
     },
     {
       "id": "wow_fasth3_8step_cinema",
-      "title": "WOW · FastH3 8-Step Cinema + Pika H3 Flex (24GB)",
-      "filename": "09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json",
-      "path": "workflows/09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema + Pika Flex (24GB).json",
+      "title": "FastH3 8-Step Cinema (24GB)",
+      "filename": "09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema (24GB).json",
+      "path": "workflows/09 - Geekatplay Video Editor Suite - FastH3 8-Step Cinema (24GB).json",
       "thumbnail": "catalog/previews/wow_fasth3_8step_cinema.png",
       "vram_min": "24GB",
       "speed_tier": "Ultra-Fast 8-Step",
       "category": "MiniMax H3",
       "low_vram_friendly": false,
-      "description": "High-speed local cinema workflow running distilled FastH3 V2 (int8_convrot) in 8 steps with optional Pika H3 Flex LoRA, native stereo audio, and live resource monitoring.",
+      "description": "Distilled FastH3 V2 (int8_convrot) running in 8 steps with native stereo audio and live resource monitoring. The FastH3 model replaces the Turbo LoRA.",
       "models_required": [
         "diffusion_models/fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
         "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
         "vae/minimax_h3_video_vae_int8_convrot.safetensors",
         "vae/minimax_h3_audio_vae_fp32.safetensors"
       ],
-      "best_for": "Rapid 8-step cinematic prototyping with native stereo audio and optional Pika Flex effects",
+      "best_for": "Rapid 8-step cinematic prototyping with native stereo audio",
       "when_to_use": "Use when you want maximum MiniMax H3 iteration speed without stacking a separate turbo LoRA.",
-      "key_tips": "Unbypass the Pika H3 Flex LoRA node (Ctrl+B) to experiment with Pika Flex motion dynamics."
+      "key_tips": "The FastH3 8-step checkpoint is not downloaded by any installer. The workflow also holds a bypassed, optional LoRA loader whose file no installer provides."
     },
     {
       "id": "wow_wan22_commercial_4step_moe",
-      "title": "WOW · Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0)",
+      "title": "Wan 2.2 4-Step MoE Turbo (Apache 2.0)",
       "filename": "10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json",
       "path": "workflows/10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json",
       "thumbnail": "catalog/previews/wow_wan22_commercial_4step_moe.png",
@@ -232,7 +232,7 @@
       "speed_tier": "Turbo (4-Step)",
       "category": "Tools & Existing",
       "low_vram_friendly": true,
-      "description": "100% Apache 2.0 commercial-safe Wan 2.2 14B Mixture-of-Experts pipeline pairing High-Noise and Low-Noise LightX2V 4-step LoRAs with mid-stage cache purge.",
+      "description": "Wan 2.2 14B Mixture-of-Experts text-to-video pipeline pairing High-Noise and Low-Noise LightX2V 4-step LoRAs.",
       "models_required": [
         "diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors",
         "diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors",
@@ -241,13 +241,13 @@
         "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
         "vae/wan_2.1_vae.safetensors"
       ],
-      "best_for": "Fast commercial client work requiring permissive Apache 2.0 weights",
-      "when_to_use": "Use whenever commercial licensing rules require Apache 2.0 open weights with 4-step turnaround.",
-      "key_tips": "Zero commercial revenue thresholds or geographic restrictions; outputs 832x480 @ 16fps in just 4 steps."
+      "best_for": "Fast 4-step text-to-video with Apache 2.0 Wan 2.2 weights",
+      "when_to_use": "Use when you want an Apache 2.0 base model with 4-step turnaround. Check the license of every file you download.",
+      "key_tips": "Outputs 832x480 @ 16fps in 4 steps. No installer downloads these Wan files; you must get them yourself."
     },
     {
       "id": "wow_side_by_side_showdown",
-      "title": "WOW · Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5)",
+      "title": "Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5)",
       "filename": "11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json",
       "path": "workflows/11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json",
       "thumbnail": "catalog/previews/wow_side_by_side_showdown.png",
@@ -255,7 +255,7 @@
       "speed_tier": "Benchmark A/B",
       "category": "MiniMax H3",
       "low_vram_friendly": false,
-      "description": "One shared prompt runs MiniMax H3 Fast, purges VRAM, runs LTX-2.5 Distilled, and stitches both into a crisp labeled side-by-side (or split-wipe) comparison MP4.",
+      "description": "One shared prompt runs MiniMax H3 Fast, then LTX-2.5 Distilled, and stitches both into a crisp labeled side-by-side (or split-wipe) comparison MP4.",
       "models_required": [
         "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
         "loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
@@ -267,13 +267,13 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors"
       ],
-      "best_for": "YouTube benchmarks, prompt shootouts, and comparing motion/lighting across top video engines",
+      "best_for": "Comparing motion and lighting from one prompt across MiniMax H3 and LTX-2.5",
       "when_to_use": "Use to test the exact same prompt across MiniMax H3 and LTX-2.5 in one automated run.",
       "key_tips": "Switch GeekatplayVideoCompareGrid layout between Side-by-Side, Stacked, or animated Split Wipe."
     },
     {
       "id": "wow_one_idea_short_film_studio",
-      "title": "WOW · One-Idea AI Short Film Studio (All-Local LLM + Frames + Music + Video)",
+      "title": "One-Idea AI Short Film Studio (All-Local LLM + Frames + Music + Video)",
       "filename": "12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json",
       "path": "workflows/12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json",
       "thumbnail": "catalog/previews/wow_one_idea_short_film_studio.png",
@@ -297,7 +297,7 @@
       ],
       "best_for": "One-prompt vertical 9:16 comedy shorts, Reels/Shorts/TikTok story films, and all-local script-to-final-edit pipelines",
       "when_to_use": "Use when you want to go from a single idea to a fully edited, scored, captioned, character-consistent multi-shot movie in one local ComfyUI queue.",
-      "key_tips": "Keyframe 1 locks the actor and kitchen via <Picture 1> into Keyframes 2-4; paste timeline_project_json into GAPVideoTimelineEditor anytime to tweak individual beats."
+      "key_tips": "Keyframe 1 locks the actor and set via <Picture 1> into Keyframes 2-4; paste timeline_project_json into GAPVideoTimelineEditor to tweak single beats. The Qwen 3.5 LLM, H3 Image and Music 3 files are not downloaded by any installer."
     },
     {
       "id": "tve_unified_local_generate",
@@ -307,9 +307,9 @@
       "thumbnail": "catalog/previews/tve_unified_local_generate.png",
       "vram_min": "12GB",
       "speed_tier": "Multi-Model",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
-      "description": "All-in-one multi-shot Timeline Video Editor canvas set to LTX-2.5 (supports MiniMax H3, Wan 2.2, HunyuanVideo, Kandinsky) with one-click Generate and Finished Film player.",
+      "description": "All-in-one multi-shot Timeline Video Editor canvas set to LTX-2.5, with one-click Generate and a Finished Film player. The editor lists 13 model profiles; pick one in its Video model list.",
       "models_required": [
         "Any installed model profile (defaults to LTX-2.5 22B distilled)"
       ],
@@ -325,15 +325,15 @@
       "thumbnail": "catalog/previews/tve_local_model_templates.png",
       "vram_min": "8GB",
       "speed_tier": "Reference Hub",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": true,
-      "description": "Pre-configured Timeline Video Editor projects for every supported local video family (LTX-2.5, MiniMax H3, Wan 2.2, HunyuanVideo 1.5, Kandinsky 5, Cosmos, SVD).",
+      "description": "Pre-configured Timeline Video Editor projects: one template per model profile (13 profiles, including LTX-2.5, MiniMax H3, Wan 2.2, HunyuanVideo, Kandinsky 5, Cosmos, SVD).",
       "models_required": [
         "Per-model files listed on canvas beside each template"
       ],
-      "best_for": "Comparing local models side by side (including Apache 2.0 Wan 2.2)",
+      "best_for": "Comparing local models side by side, including Wan 2.2 (Apache 2.0)",
       "when_to_use": "Use to test which local video models are installed and ready on your workstation.",
-      "key_tips": "Includes verified MiniMax H3, LTX-2.5, Wan 2.2 4-step, and Kandinsky 5 projects."
+      "key_tips": "Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Wan 2.2 14B 4-step (t2v), Kandinsky 5 Lite (i2v). The other templates follow ComfyUI reference workflows and were not rendered here."
     },
     {
       "id": "tve_music_timing",
@@ -343,7 +343,7 @@
       "thumbnail": "catalog/previews/tve_music_timing.png",
       "vram_min": "12GB",
       "speed_tier": "Audio-Synced",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "Timeline Video Editor canvas showcasing waveform display, audible scrubbing, beat markers, and frame-accurate cut snapping to music.",
       "models_required": [
@@ -401,7 +401,7 @@
       "speed_tier": "Instant",
       "category": "Tools & Existing",
       "low_vram_friendly": true,
-      "description": "Zero-VRAM single-clip editor: trim, reverse, loop, ping-pong, retime, fade, adjust audio gain, and export muxed MP4/MOV/WebM/GIF.",
+      "description": "Zero-VRAM single-clip editor: trim, reverse, loop, ping-pong, retime, adjust audio gain and fades, and export muxed MP4/MOV/WebM/MKV/GIF.",
       "models_required": [],
       "best_for": "Fast clip trimming, speed changes, loops, and codec transcoding",
       "when_to_use": "Use for quick post-processing of any generated or captured clip without loading AI models.",
@@ -513,7 +513,7 @@
       "thumbnail": "catalog/previews/smart_timeline_director_render.png",
       "vram_min": "16GB",
       "speed_tier": "Balanced",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "Renders Director-compatible (t2v / i2v) Smart Timeline shots cleanly through GAPSmartTimelineDirectorBridge and GAPSmartTimelineDirectorRender.",
       "models_required": [
@@ -522,6 +522,7 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "vae/taeltx2_3.safetensors",
         "ComfyUI-KJNodes"
       ],
       "best_for": "Rendering multi-segment Smart Timeline Director shots",
@@ -536,7 +537,7 @@
       "thumbnail": "catalog/previews/smart_timeline_fflf_lane.png",
       "vram_min": "16GB",
       "speed_tier": "Balanced",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "Dedicated first-frame/last-frame Smart Timeline lane driving GAPSmartTimelineFirstLastGuidePrep into the LTX-2.5 FFLF render path.",
       "models_required": [
@@ -545,6 +546,7 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "vae/taeltx2_3.safetensors",
         "ComfyUI-KJNodes"
       ],
       "best_for": "Rendering Smart Timeline shots anchored by start & end keyframes",
@@ -559,7 +561,7 @@
       "thumbnail": "catalog/previews/smart_timeline_v2v_lane.png",
       "vram_min": "16GB",
       "speed_tier": "Balanced",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "Focused motion-guided V2V lane pairing GAPSmartTimelineGuideVideoPrep and GAPSmartTimelineGuideVideoSequencer with two-stage LTX sampling.",
       "models_required": [
@@ -568,6 +570,7 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "vae/taeltx2_3.safetensors",
         "ComfyUI-KJNodes"
       ],
       "best_for": "Video-to-video motion transfer guided by a reference clip",
@@ -582,7 +585,7 @@
       "thumbnail": "catalog/previews/smart_timeline_unified_render.png",
       "vram_min": "24GB",
       "speed_tier": "All-in-One",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "Single Smart Timeline render canvas combining both the Director lane and First/Last Frame lane behind an in-canvas switch into shared SaveVideo.",
       "models_required": [
@@ -591,6 +594,7 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "vae/taeltx2_3.safetensors",
         "ComfyUI-KJNodes"
       ],
       "best_for": "Switching between Director and FFLF renders without changing canvases",
@@ -605,7 +609,7 @@
       "thumbnail": "catalog/previews/ltx23_director_lab.png",
       "vram_min": "16GB",
       "speed_tier": "Balanced",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "Expanded GAPDirector hub built for maximum ComfyUI compatibility with timeline prompt shifts, two-stage upscale, and companion links.",
       "models_required": [
@@ -614,6 +618,7 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "vae/taeltx2_3.safetensors",
         "ComfyUI-KJNodes"
       ],
       "best_for": "Timeline-driven prompt transitions on LTX-2.5",
@@ -628,7 +633,7 @@
       "thumbnail": "catalog/previews/ltx_director_subgraphs_v2.png",
       "vram_min": "16GB",
       "speed_tier": "Compact",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "Compact subgraph-packaged version of the LTX Director workflow for cleaner, clutter-free canvases.",
       "models_required": [
@@ -637,6 +642,7 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "vae/taeltx2_3.safetensors",
         "ComfyUI-KJNodes"
       ],
       "best_for": "Minimalist canvas footprint for GAPDirector",
@@ -651,7 +657,7 @@
       "thumbnail": "catalog/previews/ltx_i2v_fflf_custom_audio_v3.png",
       "vram_min": "16GB",
       "speed_tier": "Audio-Driven",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "LTX I2V + First/Last Frame workflow wired with GAPLoadAudioUI and a custom-audio toggle for audio-driven shots.",
       "models_required": [
@@ -660,6 +666,7 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "vae/taeltx2_3.safetensors",
         "ComfyUI-KJNodes"
       ],
       "best_for": "Keyframe-anchored LTX-2.5 shots with uploaded custom audio",
@@ -674,7 +681,7 @@
       "thumbnail": "catalog/previews/ltx_i2v_fflf_2stage_v6.png",
       "vram_min": "12GB",
       "speed_tier": "Fast 2-Stage",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "Two-stage LTX image-to-video and first/last-frame keyframe workflow powered by GAPSequencer and GAPMultiImageLoader.",
       "models_required": [
@@ -683,6 +690,7 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "vae/taeltx2_3.safetensors",
         "ComfyUI-KJNodes"
       ],
       "best_for": "Faster 2-stage keyframe interpolation and I2V shots",
@@ -697,7 +705,7 @@
       "thumbnail": "catalog/previews/ltx_i2v_fflf_3stage_v6.png",
       "vram_min": "16GB",
       "speed_tier": "Quality 3-Stage",
-      "category": "LTX-2.5 / Kling",
+      "category": "LTX-2.5",
       "low_vram_friendly": false,
       "description": "Three-stage LTX image-to-video and first/last-frame workflow adding an extra detail-refinement upscale stage for higher clarity.",
       "models_required": [
@@ -706,11 +714,12 @@
         "vae/ltx-2.5-video-vae-bf16.safetensors",
         "vae/ltx-2.5-audio-vae-bf16.safetensors",
         "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "vae/taeltx2_3.safetensors",
         "ComfyUI-KJNodes"
       ],
       "best_for": "Highest visual detail on LTX-2.5 keyframe shots",
       "when_to_use": "Use for hero shots where extra upscale refinement beats raw speed.",
-      "key_tips": "Requires both LTX-2.5 2x latent spatial upscaler (distilled base; LoRA bypassed)."
+      "key_tips": "Needs the LTX-2.5 2x latent spatial upscaler; the LTX-2.3 distilled LoRA loader is bypassed."
     }
   ]
 }

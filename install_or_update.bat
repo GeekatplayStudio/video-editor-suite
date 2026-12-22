@@ -41,21 +41,24 @@ if "%INSTALL_DEPS%"=="1" (
     if errorlevel 1 goto :fail
 )
 
+if "%MODEL_ACTION%"=="none" goto :finish
 echo.
 echo Running setup_models.py...
 if "%MODEL_ACTION%"=="download" (
     call :run_python "%SCRIPT_DIR%setup_models.py" --models-root "%MODELS_ROOT%" --profile "%MODEL_PROFILE%" --download
 ) else (
-    call :run_python "%SCRIPT_DIR%setup_models.py" --models-root "%MODELS_ROOT%" --profile "%MODEL_PROFILE%" --check-only
+    call :run_python "%SCRIPT_DIR%setup_models.py" --models-root "%MODELS_ROOT%" --profile "%MODEL_PROFILE%"
 )
 if errorlevel 1 goto :fail
+
+:finish
 
 echo.
 if "%DEPS_SKIPPED_BUSY%"=="1" (
     echo Finished with warning: Python was busy (ComfyUI running), so pip installs were skipped.
     echo Close ComfyUI and run: install_or_update.bat --deps-only
 ) else (
-    echo Done! Restart ComfyUI and click "Geekatplay Templates" in the top bar.
+    echo Done! Restart ComfyUI and click "Templates" in the top action bar.
 )
 goto :done
 
@@ -66,11 +69,11 @@ echo.
 echo Default behavior:
 echo   1. Detects ComfyUI embedded Python / .venv (never downgrades PyTorch/CUDA).
 echo   2. Installs lightweight deps (requirements.txt, huggingface_hub, psutil).
-echo   3. Audits installed MiniMax H3 / LTX-2.5 models and SageAttention status.
+echo   3. Audits installed MiniMax H3 / LTX-2.5 models and SageAttention status (no downloads).
 echo.
 echo Options:
 echo   --deps-only          Install lightweight Python deps only.
-echo   --check-only         Check models and environment without downloading.
+echo   --check-only         Check all models and environment; no pip installs, no downloads.
 echo   --download-h3        Download missing MiniMax H3 24GB + 8GB models.
 echo   --download-h3-8gb    Download missing MiniMax H3 8GB Low-VRAM models only.
 echo   --download-ltx25     Download missing LTX-2.5 models (requires HF gated auth).
@@ -95,8 +98,8 @@ exit /b 0
 if "%~1"=="" exit /b 0
 if /I "%~1"=="--help" ( set "SHOW_HELP=1" & shift & goto :parse_args )
 if /I "%~1"=="--no-pause" ( set "PAUSE_AT_END=0" & shift & goto :parse_args )
-if /I "%~1"=="--deps-only" ( set "MODEL_ACTION=check" & shift & goto :parse_args )
-if /I "%~1"=="--check-only" ( set "MODEL_ACTION=check" & set "MODEL_PROFILE=all" & shift & goto :parse_args )
+if /I "%~1"=="--deps-only" ( set "MODEL_ACTION=none" & shift & goto :parse_args )
+if /I "%~1"=="--check-only" ( set "INSTALL_DEPS=0" & set "MODEL_ACTION=check" & set "MODEL_PROFILE=all" & shift & goto :parse_args )
 if /I "%~1"=="--download-h3" ( set "MODEL_ACTION=download" & set "MODEL_PROFILE=h3-all" & shift & goto :parse_args )
 if /I "%~1"=="--download-h3-8gb" ( set "MODEL_ACTION=download" & set "MODEL_PROFILE=h3-8gb" & shift & goto :parse_args )
 if /I "%~1"=="--download-ltx25" ( set "MODEL_ACTION=download" & set "MODEL_PROFILE=ltx25" & shift & goto :parse_args )

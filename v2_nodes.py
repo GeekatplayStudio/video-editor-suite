@@ -1,41 +1,41 @@
 """
-v2_nodes.py — Geekatplay Video Editor Suite v2 Nodes (MiniMax H3, 8GB Low-VRAM, Local Director, Catalog)
+v2_nodes.py - Geekatplay Video Editor Suite v2 nodes.
 Geekatplay Studio - Vladimir Chopine | https://www.geekatplay.com
 
-Nodes (Category: Geekatplay/VideoSuite):
-- GeekatplayH3AcceleratorConfig
-- GeekatplayLowVRAMOptimizer
-- GeekatplayLocalDirectorBridge
-- GeekatplayCatalogLauncher
-
-Security & Privacy:
-- Zero credentials, tokens, or hardcoded API keys.
-- All file paths are strictly confined to ComfyUI's input/output/temp or suite directories.
+Nodes (category Geekatplay/VideoSuite):
+- GeekatplayH3AcceleratorConfig: MiniMax H3 size / length / steps presets and the matching video/audio flow shift.
+- GeekatplayLowVRAMOptimizer: resolution / frame caps, VAEDecodeTiled sizes and an optional cache purge point.
+- GeekatplayLocalDirectorBridge: one shot of a scene-manifest JSON as prompts, sizes, seed and reference image.
+- GeekatplayCatalogLauncher: lists the workflows registered in catalog/catalog.json.
+- GeekatplayResourceMonitor: device memory / RAM / CPU snapshot (the live view is js/geekatplay_resource_monitor.js).
+- GeekatplayVideoCompareGrid: two clips side by side, stacked, or as an animated split wipe.
+- GeekatplayIdeaToScreenplayBrief: one movie idea -> local-LLM screenplay prompt.
+- GeekatplayScreenplayTimelineCompiler: screenplay JSON -> shot prompts, music cues and a timeline project.
 """
 
 from __future__ import annotations
 
-import contextlib
 import gc
 import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import time
 from typing import Any
 
 import numpy as np
+import psutil
 from PIL import Image, ImageDraw, ImageFont
 import torch
 import torch.nn.functional as F
 
-from .media_utils import resolve_media_path
+import comfy.model_management as mm
+import folder_paths
+from comfy_extras.nodes_minimax_h3 import MiniMaxH3SigmaShift
 
-try:
-    import folder_paths
-except Exception:  # pragma: no cover - allows standalone unit tests without ComfyUI runtime
-    folder_paths = None
+from .media_utils import media_fingerprint, resolve_media_path
 
 
 LOGGER = logging.getLogger("Geekatplay.VideoSuite")
@@ -45,16 +45,8 @@ CATALOG_DIR = os.path.join(SUITE_ROOT, "catalog")
 PREVIEWS_DIR = os.path.join(CATALOG_DIR, "previews")
 CATALOG_PATH = os.path.join(CATALOG_DIR, "catalog.json")
 CATEGORY_V2 = "Geekatplay/VideoSuite"
-
-
-class AnyType(str):
-    """Wildcard ComfyUI socket that connects cleanly to any upstream/downstream type."""
-
-    def __ne__(self, other: object) -> bool:
-        return False
-
-
-ANY = AnyType("*")
+NVIDIA_SMI = shutil.which("nvidia-smi")
+GB = 1024**3
 
 
 def align_h3_frames(frame_count: int) -> int:
@@ -71,44 +63,21 @@ def round_multiple(value: int, multiple: int = 32) -> int:
 
 
 def memory_stats_line() -> str:
-    """Return a concise human-readable RAM / VRAM usage line."""
-    parts = []
-    try:
-        import psutil
-
-        ram = psutil.virtual_memory()
-        parts.append(f"RAM {ram.used / 2**30:.1f}/{ram.total / 2**30:.1f} GB")
-    except Exception:
-        pass
-    try:
-        if torch.cuda.is_available():
-            free, total = torch.cuda.mem_get_info()
-            parts.append(f"VRAM {(total - free) / 2**30:.1f}/{total / 2**30:.1f} GB")
-    except Exception:
-        pass
-    return " | ".join(parts) or "memory stats unavailable"
+    """Return a concise RAM / torch-device memory usage line."""
+    ram = psutil.virtual_memory()
+    device = mm.get_torch_device()
+    total = mm.get_total_memory(device)
+    used = total - mm.get_free_memory(device)
+    return f"RAM {ram.used / GB:.1f}/{ram.total / GB:.1f} GB | {device} {used / GB:.1f}/{total / GB:.1f} GB"
 
 
 def purge_vram_and_ram(unload_models: bool = False) -> str:
-    """Run Python GC + ComfyUI/PyTorch CUDA cache cleanup (adapted from GeekatplayVRAMClean)."""
+    """Optionally unload all models, then run Python GC and empty the torch device cache."""
     before = memory_stats_line()
-    try:
-        import comfy.model_management as mm
-
-        if unload_models:
-            mm.unload_all_models()
-        gc.collect()
-        mm.soft_empty_cache()
-    except Exception as exc:
-        LOGGER.debug("[Geekatplay VideoSuite] model_management cleanup skipped/warn: %s", exc)
-        gc.collect()
-
-    if torch.cuda.is_available():
-        with contextlib.suppress(Exception):
-            torch.cuda.empty_cache()
-        with contextlib.suppress(Exception):
-            torch.cuda.ipc_collect()
-
+    if unload_models:
+        mm.unload_all_models()
+    gc.collect()
+    mm.soft_empty_cache()
     after = memory_stats_line()
     mode_label = "unload+purge" if unload_models else "cache-only"
     report = f"Memory Purge ({mode_label}) | before: {before} -> after: {after}"
@@ -116,172 +85,66 @@ def purge_vram_and_ram(unload_models: bool = False) -> str:
     return report
 
 
-def _resolve_sage_attention_fn(mode: str):
-    """Return (callable_or_None, status_message) for SageAttention without crashing if absent."""
-    if mode == "off":
-        return None, "off (stock ComfyUI attention)"
-
-    try:
-        import sageattention  # type: ignore
-    except Exception:
-        return None, f"{mode} requested, but sageattention package is not installed -> using stock PyTorch SDPA fallback"
-
-    candidates = []
-    if mode == "sage2_fallback":
-        candidates = [
-            ("sageattn_qk_int8_pv_fp16_triton", getattr(sageattention, "sageattn_qk_int8_pv_fp16_triton", None)),
-            ("sageattn_qk_int8_pv_fp16_cuda", getattr(sageattention, "sageattn_qk_int8_pv_fp16_cuda", None)),
-            ("sageattn", getattr(sageattention, "sageattn", None)),
-        ]
-    else:  # auto
-        candidates = [
-            ("sageattn", getattr(sageattention, "sageattn", None)),
-            ("sageattn_qk_int8_pv_fp16_cuda", getattr(sageattention, "sageattn_qk_int8_pv_fp16_cuda", None)),
-            ("sageattn_qk_int8_pv_fp16_triton", getattr(sageattention, "sageattn_qk_int8_pv_fp16_triton", None)),
-        ]
-
-    for fn_name, fn in candidates:
-        if callable(fn):
-            return fn, f"active ({fn_name})"
-
-    return None, "sageattention imported without callable kernel -> using stock SDPA fallback"
-
-
-def _make_sage_attention_override(sage_fn):
-    """Wrap sageattention safely for ComfyUI's `optimized_attention_override` hook."""
-
-    def _override(orig_func, q, k, v, heads, mask=None, attn_precision=None, skip_reshape=False, skip_output_reshape=False, **kwargs):
-        # Fall back cleanly when a mask is present or tensors are not on CUDA / half-precision.
-        if mask is not None or not q.is_cuda or q.dtype not in (torch.float16, torch.bfloat16):
-            return orig_func(
-                q, k, v, heads,
-                mask=mask,
-                attn_precision=attn_precision,
-                skip_reshape=skip_reshape,
-                skip_output_reshape=skip_output_reshape,
-                **kwargs,
-            )
-        try:
-            if skip_reshape:
-                # [B, H, N, D]
-                out = sage_fn(q, k, v, tensor_layout="HND", is_causal=False)
-                if skip_output_reshape:
-                    return out
-                b, h, n, d = out.shape
-                return out.transpose(1, 2).reshape(b, n, h * d)
-            b, n, dim = q.shape
-            head_dim = dim // heads
-            qh = q.view(b, n, heads, head_dim)
-            kh = k.view(b, k.shape[1], heads, head_dim)
-            vh = v.view(b, v.shape[1], heads, head_dim)
-            out = sage_fn(qh, kh, vh, tensor_layout="NHD", is_causal=False)
-            if skip_output_reshape:
-                return out.transpose(1, 2)
-            return out.reshape(b, n, dim)
-        except Exception:
-            return orig_func(
-                q, k, v, heads,
-                mask=mask,
-                attn_precision=attn_precision,
-                skip_reshape=skip_reshape,
-                skip_output_reshape=skip_output_reshape,
-                **kwargs,
-            )
-
-    return _override
-
-
-def _is_within_root(root: str, candidate: str) -> bool:
-    root_abs = os.path.abspath(root)
-    cand_abs = os.path.abspath(candidate)
-    try:
-        return os.path.commonpath([root_abs, cand_abs]) == root_abs
-    except ValueError:
-        return False
-
-
 def load_catalog_data() -> dict[str, Any]:
-    """Read workflows/catalog.json safely and return a normalized dictionary."""
-    if not os.path.isfile(CATALOG_PATH):
-        return {"suite": "ComfyUI-Geekatplay-VideoEditorSuite", "version": "2.0.0", "workflows": []}
+    """Read catalog/catalog.json; non-object workflow entries are dropped."""
     with open(CATALOG_PATH, "r", encoding="utf-8") as handle:
         data = json.load(handle)
-    if not isinstance(data, dict):
-        return {"suite": "ComfyUI-Geekatplay-VideoEditorSuite", "version": "2.0.0", "workflows": []}
-    workflows = data.get("workflows")
-    if not isinstance(workflows, list):
-        data["workflows"] = []
+    data["workflows"] = [entry for entry in data.get("workflows", []) if isinstance(entry, dict)]
     return data
 
 
+def catalog_entry_in_category(entry: dict[str, Any], category: str) -> bool:
+    """The one filter rule shared by the catalog browser and GeekatplayCatalogLauncher."""
+    if category == "All":
+        return True
+    if category == "8GB Low VRAM":
+        return bool(entry.get("low_vram_friendly"))
+    return entry.get("category") == category
+
+
 def resolve_catalog_workflow_path(entry: dict[str, Any]) -> str | None:
-    """Resolve a catalog entry's workflow path safely inside SUITE_ROOT."""
-    rel_path = str(entry.get("path") or "").strip()
-    filename = str(entry.get("filename") or "").strip()
-    candidates = []
-    if rel_path:
-        candidates.append(os.path.join(SUITE_ROOT, rel_path))
-    if filename:
-        candidates.append(os.path.join(WORKFLOWS_DIR, filename))
-    for path in candidates:
-        if _is_within_root(SUITE_ROOT, path) and os.path.isfile(path) and path.lower().endswith(".json"):
-            return os.path.abspath(path)
-    return None
-
-
-def resolve_catalog_preview_path(filename: str) -> str | None:
-    """Resolve a preview image strictly inside workflows/previews/."""
-    clean = os.path.basename(str(filename or "").strip())
-    if not clean or clean in {".", ".."}:
+    """Resolve a catalog entry's workflow file strictly inside workflows/."""
+    filename = os.path.basename(str(entry.get("filename") or "").strip())
+    if not filename.lower().endswith(".json"):
         return None
-    if os.path.splitext(clean)[1].lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-        return None
-    candidate = os.path.join(PREVIEWS_DIR, clean)
-    if _is_within_root(PREVIEWS_DIR, candidate) and os.path.isfile(candidate):
+    candidate = os.path.join(WORKFLOWS_DIR, filename)
+    if folder_paths.is_within_directory(WORKFLOWS_DIR, candidate) and os.path.isfile(candidate):
         return os.path.abspath(candidate)
     return None
 
 
-def _installed_model_names() -> set[str]:
-    if folder_paths is None:
-        return set()
-    installed: set[str] = set()
-    for folder in ("diffusion_models", "checkpoints", "text_encoders", "vae", "loras", "latent_upscale_models", "upscale_models"):
-        try:
-            for item in folder_paths.get_filename_list(folder):
-                installed.add(os.path.basename(item.replace("\\", "/")).lower())
-        except Exception:
-            continue
-    return installed
+def resolve_catalog_preview_path(filename: str) -> str | None:
+    """Resolve a preview image strictly inside catalog/previews/."""
+    clean = os.path.basename(str(filename or "").strip())
+    if os.path.splitext(clean)[1].lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+        return None
+    candidate = os.path.join(PREVIEWS_DIR, clean)
+    if folder_paths.is_within_directory(PREVIEWS_DIR, candidate) and os.path.isfile(candidate):
+        return os.path.abspath(candidate)
+    return None
+
+
+H3_CHECKPOINTS = {
+    "pruned_int8_convrot": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+    "fasth3_8step_v2_pruned_int8_convrot": "fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
+    "ref2va_pruned_int8_convrot": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+}
 
 
 def _preferred_h3_checkpoint(preference: str) -> str:
-    preferred_map = {
-        "pruned_int8_convrot": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
-        "fasth3_8step_v2_pruned_int8_convrot": "fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
-        "ref2va_pruned_int8_convrot": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-    }
-    if preference in preferred_map:
-        return preferred_map[preference]
-    installed = _installed_model_names()
-    for candidate in (
-        "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
-        "fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
-        "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-    ):
+    if preference in H3_CHECKPOINTS:
+        return H3_CHECKPOINTS[preference]
+    installed = {os.path.basename(name.replace("\\", "/")).lower() for name in folder_paths.get_filename_list("diffusion_models")}
+    for candidate in H3_CHECKPOINTS.values():
         if candidate.lower() in installed:
             return candidate
-    return "minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+    return H3_CHECKPOINTS["pruned_int8_convrot"]
 
-
-# =============================================================================
-# 1. GeekatplayH3AcceleratorConfig
-# =============================================================================
 
 H3_VRAM_PRESETS = {
-    "24GB Fast": {"width": 1344, "height": 768, "length": 124, "block_swap": 0, "tiled_vae": False},
-    "12-16GB Balanced": {"width": 1024, "height": 576, "length": 124, "block_swap": 12, "tiled_vae": True},
-    "8GB Ultra-Low": {"width": 832, "height": 480, "length": 81, "block_swap": 20, "tiled_vae": True},
+    "24GB Fast": {"width": 1344, "height": 768, "length": 124, "tiled_vae": False},
+    "12-16GB Balanced": {"width": 1024, "height": 576, "length": 124, "tiled_vae": True},
+    "8GB Ultra-Low": {"width": 832, "height": 480, "length": 81, "tiled_vae": True},
 }
 
 H3_ACCELERATOR_MODES = {
@@ -302,7 +165,7 @@ H3_DURATION_MAP = {
 
 
 class GeekatplayH3AcceleratorConfig:
-    """Configure fast local MiniMax H3 runs, SageAttention patching, Accelerator flags, and VRAM presets."""
+    """MiniMax H3 size / length / steps presets plus the accelerator mode's flow shift."""
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -310,24 +173,19 @@ class GeekatplayH3AcceleratorConfig:
             "required": {
                 "vram_preset": (list(H3_VRAM_PRESETS.keys()), {"default": "24GB Fast"}),
                 "checkpoint_preference": (
-                    [
-                        "pruned_int8_convrot",
-                        "fasth3_8step_v2_pruned_int8_convrot",
-                        "ref2va_pruned_int8_convrot",
-                        "auto_best_installed",
-                    ],
-                    {"default": "pruned_int8_convrot"},
+                    [*H3_CHECKPOINTS.keys(), "auto_best_installed"],
+                    {
+                        "default": "pruned_int8_convrot",
+                        "tooltip": "Only reported in the summary as the recommended diffusion model file; load it with your model loader.",
+                    },
                 ),
-                "sage_attention": (["auto", "off", "sage2_fallback"], {"default": "auto"}),
                 "accelerator_mode": (list(H3_ACCELERATOR_MODES.keys()), {"default": "h3_accelerator_turbo_8step"}),
-                "step_forecasting": ("BOOLEAN", {"default": True}),
-                "token_caching": ("BOOLEAN", {"default": True}),
                 "aspect_ratio": (["16:9 Landscape", "9:16 Portrait", "1:1 Square"], {"default": "16:9 Landscape"}),
                 "duration_preset": (list(H3_DURATION_MAP.keys()), {"default": "Preset Default"}),
                 "snap_to_h3_grid": ("BOOLEAN", {"default": True}),
             },
             "optional": {
-                "model": ("MODEL",),
+                "model": ("MODEL", {"tooltip": "MiniMax H3 model; gets the mode's video/audio flow shift, same as ModelSamplingMiniMaxH3."}),
             },
         }
 
@@ -346,26 +204,23 @@ class GeekatplayH3AcceleratorConfig:
     FUNCTION = "configure"
     CATEGORY = CATEGORY_V2
     DESCRIPTION = (
-        "Configures MiniMax H3 pruned int8_convrot runs, optional SageAttention patching, "
-        "step-forecasting / token-caching accelerator metadata, Temporal Upscaler 4x V2 settings, "
-        "and 24GB / 12-16GB / 8GB VRAM presets."
+        "Picks MiniMax H3 width / height / length / steps for a VRAM tier and accelerator mode. A connected model gets the "
+        "mode's video/audio flow shift exactly like ModelSamplingMiniMaxH3. Attention kernels and memory are managed by "
+        "ComfyUI (--use-sage-attention, --lowvram, --reserve-vram)."
     )
 
     def configure(
         self,
         vram_preset: str,
         checkpoint_preference: str,
-        sage_attention: str,
         accelerator_mode: str,
-        step_forecasting: bool,
-        token_caching: bool,
         aspect_ratio: str,
         duration_preset: str,
         snap_to_h3_grid: bool,
         model=None,
     ):
-        preset = H3_VRAM_PRESETS.get(vram_preset, H3_VRAM_PRESETS["24GB Fast"])
-        accel = H3_ACCELERATOR_MODES.get(accelerator_mode, H3_ACCELERATOR_MODES["h3_accelerator_turbo_8step"])
+        preset = H3_VRAM_PRESETS[vram_preset]
+        accel = H3_ACCELERATOR_MODES[accelerator_mode]
 
         base_w, base_h = preset["width"], preset["height"]
         if aspect_ratio == "9:16 Portrait":
@@ -376,7 +231,7 @@ class GeekatplayH3AcceleratorConfig:
         else:
             width, height = base_w, base_h
 
-        raw_length = H3_DURATION_MAP.get(duration_preset)
+        raw_length = H3_DURATION_MAP[duration_preset]
         if raw_length is None:
             raw_length = preset["length"]
         length = align_h3_frames(raw_length) if snap_to_h3_grid else int(raw_length)
@@ -384,49 +239,31 @@ class GeekatplayH3AcceleratorConfig:
         steps = int(accel["steps"])
         shift_video = float(accel["shift_video"])
         shift_audio = float(accel["shift_audio"])
-
-        sage_fn, sage_status = _resolve_sage_attention_fn(sage_attention)
         recommended_checkpoint = _preferred_h3_checkpoint(checkpoint_preference)
 
         config_payload = {
             "vram_preset": vram_preset,
             "checkpoint_preference": checkpoint_preference,
             "recommended_checkpoint": recommended_checkpoint,
-            "sage_attention_requested": sage_attention,
-            "sage_attention_status": sage_status,
             "accelerator_mode": accelerator_mode,
-            "step_forecasting": bool(step_forecasting),
-            "token_caching": bool(token_caching),
             "width": width,
             "height": height,
             "length": length,
             "steps": steps,
             "shift_video": shift_video,
             "shift_audio": shift_audio,
-            "recommended_block_swap": preset["block_swap"],
             "recommended_tiled_vae": preset["tiled_vae"],
         }
 
         out_model = model
         if model is not None:
-            out_model = model.clone()
-            to = out_model.model_options["transformer_options"] = out_model.model_options.get("transformer_options", {}).copy()
-            to["geekatplay_h3_accelerator"] = config_payload
-            to["minimax_h3_sigma_shift_video"] = shift_video
-            to["minimax_h3_sigma_shift_audio"] = shift_audio
-            if step_forecasting:
-                to["geekatplay_step_forecasting"] = True
-            if token_caching:
-                to["geekatplay_token_caching"] = True
-            if sage_fn is not None:
-                to["optimized_attention_override"] = _make_sage_attention_override(sage_fn)
+            out_model = MiniMaxH3SigmaShift.execute(model, shift_video, shift_audio).result[0]
 
         summary = (
             f"MiniMax H3 Accelerator Config [{vram_preset}]\n"
             f"Checkpoint: {recommended_checkpoint} ({checkpoint_preference})\n"
             f"Resolution: {width}x{height} | Frames: {length} @ 24fps | Steps: {steps}\n"
-            f"Mode: {accelerator_mode} | StepForecast={step_forecasting} | TokenCache={token_caching}\n"
-            f"SageAttention: {sage_status} | Shifts: video={shift_video}, audio={shift_audio}"
+            f"Mode: {accelerator_mode} | Shifts: video={shift_video}, audio={shift_audio}"
         )
         return (
             out_model,
@@ -441,199 +278,77 @@ class GeekatplayH3AcceleratorConfig:
         )
 
 
-# =============================================================================
-# 2. GeekatplayLowVRAMOptimizer
-# =============================================================================
-
 LOW_VRAM_CAPS = {
-    "8GB Ultra-Low": {
-        "max_pixels": 832 * 480,
-        "max_width": 832,
-        "max_height": 480,
-        "max_frames": 81,
-        "default_block_swap": 20,
-        "vae_tile_size": 256,
-        "vae_temporal_size": 32,
-        "tiled_video": True,
-        "tiled_audio": True,
-        "vram_budget_gb": 8.0,
-    },
-    "12GB Balanced": {
-        "max_pixels": 1024 * 576,
-        "max_width": 1024,
-        "max_height": 576,
-        "max_frames": 124,
-        "default_block_swap": 12,
-        "vae_tile_size": 384,
-        "vae_temporal_size": 48,
-        "tiled_video": True,
-        "tiled_audio": True,
-        "vram_budget_gb": 12.0,
-    },
-    "16GB Comfort": {
-        "max_pixels": 1280 * 704,
-        "max_width": 1280,
-        "max_height": 704,
-        "max_frames": 192,
-        "default_block_swap": 6,
-        "vae_tile_size": 512,
-        "vae_temporal_size": 64,
-        "tiled_video": True,
-        "tiled_audio": False,
-        "vram_budget_gb": 16.0,
-    },
-    "24GB Workstation": {
-        "max_pixels": 1344 * 768,
-        "max_width": 1344,
-        "max_height": 768,
-        "max_frames": 362,
-        "default_block_swap": 0,
-        "vae_tile_size": 768,
-        "vae_temporal_size": 96,
-        "tiled_video": False,
-        "tiled_audio": False,
-        "vram_budget_gb": 0.0,
-    },
+    "8GB Ultra-Low": {"max_pixels": 832 * 480, "max_frames": 81, "vae_tile_size": 256, "vae_temporal_size": 32},
+    "12GB Balanced": {"max_pixels": 1024 * 576, "max_frames": 124, "vae_tile_size": 384, "vae_temporal_size": 48},
+    "16GB Comfort": {"max_pixels": 1280 * 704, "max_frames": 192, "vae_tile_size": 512, "vae_temporal_size": 64},
+    "24GB Workstation": {"max_pixels": 1344 * 768, "max_frames": 362, "vae_tile_size": 768, "vae_temporal_size": 96},
 }
 
-_VRAM_BUDGET_STATE: dict[str, Any] = {
-    "saved": False,
-    "orig_reserved": None,
-    "orig_vram_state": None,
-    "active_budget_gb": 0.0,
-}
-
-
-def apply_comfy_vram_budget(budget_gb: float) -> str:
-    """Enforce a real ComfyUI VRAM ceiling (e.g. 8GB on a 24GB RTX 3090) via model_management."""
-    try:
-        import comfy.model_management as mm
-    except Exception:
-        _VRAM_BUDGET_STATE["active_budget_gb"] = float(budget_gb or 0.0)
-        return f"VRAM budget {budget_gb:.0f}GB recorded (standalone mode)" if budget_gb > 0 else "VRAM budget unrestricted"
-
-    if not _VRAM_BUDGET_STATE["saved"]:
-        _VRAM_BUDGET_STATE["orig_reserved"] = int(getattr(mm, "EXTRA_RESERVED_VRAM", 600 * 1024 * 1024))
-        _VRAM_BUDGET_STATE["orig_vram_state"] = getattr(mm, "vram_state", None)
-        _VRAM_BUDGET_STATE["saved"] = True
-
-    orig_reserved = int(_VRAM_BUDGET_STATE["orig_reserved"] or 600 * 1024 * 1024)
-    orig_state = _VRAM_BUDGET_STATE["orig_vram_state"]
-
-    if not budget_gb or budget_gb <= 0:
-        mm.EXTRA_RESERVED_VRAM = orig_reserved
-        if orig_state is not None:
-            mm.vram_state = orig_state
-        _VRAM_BUDGET_STATE["active_budget_gb"] = 0.0
-        return "VRAM budget: Full GPU (restored default)"
-
-    total_bytes = 0
-    try:
-        if torch.cuda.is_available():
-            _, total_bytes = torch.cuda.mem_get_info()
-    except Exception:
-        total_bytes = 0
-
-    budget_bytes = int(budget_gb * (1024**3))
-    # Leave ~1.0 GB activation headroom inside the target budget so ComfyUI peak stays under budget_gb
-    usable_weight_ceiling = max(int(2.5 * (1024**3)), budget_bytes - int(1.0 * (1024**3)))
-    if total_bytes > budget_bytes:
-        reserve_bytes = max(orig_reserved, total_bytes - usable_weight_ceiling)
-    else:
-        reserve_bytes = orig_reserved
-
-    mm.EXTRA_RESERVED_VRAM = int(reserve_bytes)
-    if hasattr(mm, "VRAMState"):
-        mm.vram_state = mm.VRAMState.LOW_VRAM
-    _VRAM_BUDGET_STATE["active_budget_gb"] = float(budget_gb)
-    return (
-        f"VRAM cap ENFORCED <= {budget_gb:.1f} GB "
-        f"(ComfyUI LOW_VRAM + reserved {reserve_bytes / (1024**3):.1f} GB of {total_bytes / (1024**3):.1f} GB)"
-    )
+PURGE_NONE = "None"
+PURGE_CACHE = "Cache Only (Fast)"
+PURGE_UNLOAD = "Unload Models + Full Purge (8GB Stage Boundary)"
 
 
 class GeekatplayLowVRAMOptimizer:
-    """Dedicated 8GB/12GB memory-guard node: block swap hints, resolution/frame caps, tiled VAE flags, and stage VRAM purge."""
+    """Resolution / frame caps per VRAM tier, VAEDecodeTiled sizes, and an optional purge point in the graph."""
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
                 "vram_profile": (list(LOW_VRAM_CAPS.keys()), {"default": "8GB Ultra-Low"}),
-                "block_swap_offload": (
-                    "INT",
-                    {
-                        "default": 20,
-                        "min": 0,
-                        "max": 50,
-                        "step": 1,
-                        "tooltip": "Number of DiT blocks marked for CPU offload / low-VRAM streaming (20 recommended on 8GB cards).",
-                    },
+                "enforce_resolution_cap": (
+                    "BOOLEAN",
+                    {"default": True, "tooltip": "Scale the requested size down to the profile's pixel budget and clamp the frame count."},
                 ),
-                "tiled_video_vae": ("BOOLEAN", {"default": True}),
-                "tiled_audio_vae": ("BOOLEAN", {"default": True}),
-                "enforce_resolution_cap": ("BOOLEAN", {"default": True}),
                 "requested_width": ("INT", {"default": 832, "min": 64, "max": 4096, "step": 32}),
                 "requested_height": ("INT", {"default": 480, "min": 64, "max": 4096, "step": 32}),
                 "requested_frames": ("INT", {"default": 81, "min": 5, "max": 362, "step": 1}),
                 "purge_stage": (
-                    [
-                        "Unload Models + Full Purge (8GB Stage Boundary)",
-                        "Cache Only (Fast)",
-                        "None",
-                    ],
-                    {"default": "Unload Models + Full Purge (8GB Stage Boundary)"},
+                    [PURGE_NONE, PURGE_CACHE, PURGE_UNLOAD],
+                    {
+                        "default": PURGE_NONE,
+                        "tooltip": "Runs only when this node executes (its inputs changed). Unloading forces every model to load "
+                        "again; ComfyUI already offloads models on its own when the next one needs the memory.",
+                    },
                 ),
             },
             "optional": {
-                "passthrough": (ANY, {"tooltip": "Any data passed through unchanged so VRAM purge executes at this stage boundary."}),
-                "model": ("MODEL", {"tooltip": "Optional MODEL to tag with block-swap offload and low-VRAM prefetch hints."}),
+                "passthrough": ("*", {"tooltip": "Value that must be computed before the purge runs; returned unchanged."}),
             },
         }
 
-    RETURN_TYPES = (ANY, "MODEL", "INT", "INT", "INT", "INT", "INT", "BOOLEAN", "BOOLEAN", "STRING")
+    RETURN_TYPES = ("*", "INT", "INT", "INT", "INT", "INT", "STRING")
     RETURN_NAMES = (
         "passthrough",
-        "model",
         "safe_width",
         "safe_height",
         "safe_frames",
         "vae_tile_size",
         "vae_temporal_size",
-        "tiled_video_vae",
-        "tiled_audio_vae",
         "memory_report",
     )
     OUTPUT_NODE = True
     FUNCTION = "optimize"
     CATEGORY = CATEGORY_V2
     DESCRIPTION = (
-        "Memory-guard node tuned for 8GB VRAM GPUs: configures block-swap offloading, enforces safe "
-        "resolution/frame caps (e.g. 480p / 81 frames on 8GB), outputs tiled VAE settings, and runs "
-        "aggressive CUDA/RAM cache purges between Text Encoder -> Sampler -> VAE Decode stages."
+        "Caps width / height / frames to a VRAM tier, outputs matching VAEDecodeTiled tile sizes, and can empty the cache or "
+        "unload models at this point of the graph. It does not limit how much VRAM ComfyUI uses; memory is managed by "
+        "ComfyUI (start it with --lowvram or --reserve-vram for that)."
     )
-
-    @classmethod
-    def IS_CHANGED(cls, **kwargs):
-        if kwargs.get("purge_stage", "None") != "None":
-            return float("nan")
-        return ""
 
     def optimize(
         self,
         vram_profile: str,
-        block_swap_offload: int,
-        tiled_video_vae: bool,
-        tiled_audio_vae: bool,
         enforce_resolution_cap: bool,
         requested_width: int,
         requested_height: int,
         requested_frames: int,
         purge_stage: str,
         passthrough=None,
-        model=None,
     ):
-        cap = LOW_VRAM_CAPS.get(vram_profile, LOW_VRAM_CAPS["8GB Ultra-Low"])
+        cap = LOW_VRAM_CAPS[vram_profile]
         safe_w = round_multiple(requested_width, 32)
         safe_h = round_multiple(requested_height, 32)
         safe_frames = max(5, int(requested_frames))
@@ -650,66 +365,31 @@ class GeekatplayLowVRAMOptimizer:
                 capped_notes.append(f"frames capped {safe_frames}->{cap['max_frames']}")
                 safe_frames = int(cap["max_frames"])
 
-        effective_block_swap = max(0, int(block_swap_offload))
-        vae_tile_size = int(cap["vae_tile_size"])
-        vae_temporal_size = int(cap["vae_temporal_size"])
-
-        # Enforce actual ComfyUI VRAM budget cap (e.g. <= 8GB even on a 24GB RTX 3090!)
-        budget_gb = float(cap.get("vram_budget_gb", 0.0)) if enforce_resolution_cap else 0.0
-        budget_report = apply_comfy_vram_budget(budget_gb)
-
         purge_report = "Memory Purge (disabled)"
-        if purge_stage == "Unload Models + Full Purge (8GB Stage Boundary)":
+        if purge_stage == PURGE_UNLOAD:
             purge_report = purge_vram_and_ram(unload_models=True)
-        elif purge_stage == "Cache Only (Fast)":
+        elif purge_stage == PURGE_CACHE:
             purge_report = purge_vram_and_ram(unload_models=False)
-
-        out_model = model
-        if model is not None:
-            out_model = model.clone()
-            to = out_model.model_options["transformer_options"] = out_model.model_options.get("transformer_options", {}).copy()
-            to["geekatplay_low_vram"] = {
-                "profile": vram_profile,
-                "block_swap_offload": effective_block_swap,
-                "tiled_video_vae": bool(tiled_video_vae),
-                "tiled_audio_vae": bool(tiled_audio_vae),
-                "safe_width": safe_w,
-                "safe_height": safe_h,
-                "safe_frames": safe_frames,
-            }
-            if effective_block_swap > 0:
-                # Signal ComfyUI's prefetch / low-VRAM heuristics to stream weights aggressively
-                to["block_swap_offload"] = effective_block_swap
-                to["lowvram_prefetch"] = True
 
         cap_summary = ", ".join(capped_notes) if capped_notes else "within profile limits"
         report = (
-            f"Low-VRAM Optimizer [{vram_profile}] | BlockSwap={effective_block_swap} | "
-            f"Safe={safe_w}x{safe_h}x{safe_frames}f ({cap_summary}) | "
-            f"TiledVAE(video={tiled_video_vae}, tile={vae_tile_size}, temp={vae_temporal_size}, audio={tiled_audio_vae})\n"
-            f"{budget_report}\n"
+            f"Low-VRAM Optimizer [{vram_profile}] | Safe={safe_w}x{safe_h}x{safe_frames}f ({cap_summary}) | "
+            f"VAE tile={cap['vae_tile_size']}, temporal={cap['vae_temporal_size']}\n"
             f"{purge_report}"
         )
         return {
             "ui": {"text": [report]},
             "result": (
                 passthrough,
-                out_model,
                 int(safe_w),
                 int(safe_h),
                 int(safe_frames),
-                int(vae_tile_size),
-                int(vae_temporal_size),
-                bool(tiled_video_vae),
-                bool(tiled_audio_vae),
+                int(cap["vae_tile_size"]),
+                int(cap["vae_temporal_size"]),
                 report,
             ),
         }
 
-
-# =============================================================================
-# 3. GeekatplayLocalDirectorBridge
-# =============================================================================
 
 DEFAULT_LOCAL_DIRECTOR_MANIFEST = json.dumps(
     {
@@ -747,15 +427,47 @@ def _slugify(value: str, fallback: str = "shot") -> str:
     return slug[:48] or fallback
 
 
-def _load_image_tensor_safe(image_ref: str, width: int, height: int) -> torch.Tensor:
-    """Load an image inside ComfyUI's input/output/temp directory, or return a neutral black placeholder."""
-    resolved = resolve_media_path(image_ref) if image_ref else None
-    if resolved and os.path.isfile(resolved):
-        with Image.open(resolved) as img:
-            rgb = img.convert("RGB")
-            arr = np.asarray(rgb, dtype=np.float32) / 255.0
-            return torch.from_numpy(arr).unsqueeze(0)
-    return torch.zeros((1, max(64, int(height)), max(64, int(width)), 3), dtype=torch.float32)
+def _load_manifest(scene_manifest_json: str, manifest_file_path: str) -> Any:
+    raw_text = scene_manifest_json
+    if str(manifest_file_path or "").strip():
+        resolved = resolve_media_path(manifest_file_path)
+        if resolved is None:
+            raise ValueError(
+                "GeekatplayLocalDirectorBridge: manifest_file_path must point to an existing file inside "
+                "ComfyUI's input, output, or temp directory."
+            )
+        with open(resolved, "r", encoding="utf-8") as handle:
+            raw_text = handle.read()
+    try:
+        return json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"GeekatplayLocalDirectorBridge: invalid JSON manifest - {exc}") from exc
+
+
+def _manifest_shots(parsed: Any) -> list:
+    if isinstance(parsed, list):
+        return parsed
+    if isinstance(parsed, dict):
+        return parsed.get("shots") or parsed.get("scenes") or parsed.get("segments") or []
+    raise ValueError("GeekatplayLocalDirectorBridge expects a JSON object with a 'shots'/'scenes' array or a list.")
+
+
+def _shot_reference(shot: dict) -> str:
+    return str(shot.get("reference_image") or shot.get("first_frame") or "").strip()
+
+
+def _load_reference_image(image_ref: str, width: int, height: int) -> torch.Tensor:
+    """Load a shot's reference image from ComfyUI's input/output/temp folders; black frame when the shot names none."""
+    if not image_ref:
+        return torch.zeros((1, max(64, int(height)), max(64, int(width)), 3), dtype=torch.float32)
+    resolved = resolve_media_path(image_ref)
+    if resolved is None:
+        raise FileNotFoundError(
+            f"GeekatplayLocalDirectorBridge: reference image '{image_ref}' was not found in ComfyUI's input, output, or temp directory."
+        )
+    with Image.open(resolved) as img:
+        arr = np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
+    return torch.from_numpy(arr).unsqueeze(0)
 
 
 class GeekatplayLocalDirectorBridge:
@@ -803,8 +515,17 @@ class GeekatplayLocalDirectorBridge:
     CATEGORY = CATEGORY_V2
     DESCRIPTION = (
         "Reads a Local Director (MIT) scene manifest JSON (prompt, dialogue, duration, seed, reference_image), "
-        "pipes one shot cleanly into MiniMax H3 or LTX-2.5, and emits stitch-ready clip filename prefixes."
+        "pipes one shot into MiniMax H3 or LTX-2.5, and emits stitch-ready clip filename prefixes."
     )
+
+    @classmethod
+    def IS_CHANGED(cls, scene_manifest_json=None, manifest_file_path=None, **kwargs):
+        # A linked manifest is not passed here; its value is already part of the cache key.
+        if scene_manifest_json is None or manifest_file_path is None:
+            return ""
+        shots = _manifest_shots(_load_manifest(scene_manifest_json, manifest_file_path))
+        refs = [_shot_reference(shot) for shot in shots if isinstance(shot, dict)]
+        return [media_fingerprint(manifest_file_path), *[media_fingerprint(ref) for ref in refs if ref]]
 
     def load_shot(
         self,
@@ -818,35 +539,17 @@ class GeekatplayLocalDirectorBridge:
         snap_h3_grid: bool,
         reference_image_override=None,
     ):
-        raw_text = scene_manifest_json
-        if str(manifest_file_path or "").strip():
-            resolved = resolve_media_path(manifest_file_path)
-            if resolved is None:
-                raise ValueError(
-                    "GeekatplayLocalDirectorBridge: manifest_file_path must point to an existing file inside "
-                    "ComfyUI's input, output, or temp directory."
-                )
-            with open(resolved, "r", encoding="utf-8") as handle:
-                raw_text = handle.read()
-
-        try:
-            parsed = json.loads(raw_text)
-        except Exception as exc:
-            raise ValueError(f"GeekatplayLocalDirectorBridge: invalid JSON manifest - {exc}") from exc
-
-        if isinstance(parsed, list):
-            project_name = "LocalDirector"
-            shots = parsed
-            root_fps = fps
-            root_w, root_h = fallback_width, fallback_height
-        elif isinstance(parsed, dict):
+        parsed = _load_manifest(scene_manifest_json, manifest_file_path)
+        shots = _manifest_shots(parsed)
+        if isinstance(parsed, dict):
             project_name = str(parsed.get("project") or parsed.get("name") or "LocalDirector")
-            shots = parsed.get("shots") or parsed.get("scenes") or parsed.get("segments") or []
             root_fps = int(parsed.get("fps") or fps)
             root_w = int(parsed.get("width") or fallback_width)
             root_h = int(parsed.get("height") or fallback_height)
         else:
-            raise ValueError("GeekatplayLocalDirectorBridge expects a JSON object with a 'shots'/'scenes' array or a list.")
+            project_name = "LocalDirector"
+            root_fps = fps
+            root_w, root_h = fallback_width, fallback_height
 
         if not isinstance(shots, list) or not shots:
             raise ValueError("GeekatplayLocalDirectorBridge: manifest contains no shots.")
@@ -864,7 +567,7 @@ class GeekatplayLocalDirectorBridge:
             quoted = dialogue if (dialogue.startswith('"') and dialogue.endswith('"')) else f'"{dialogue}"'
             combined_prompt = f"{visual_prompt} Spoken dialogue: {quoted}".strip()
 
-        if "frames" in shot and shot["frames"]:
+        if shot.get("frames"):
             raw_frames = int(shot["frames"])
         else:
             duration_sec = float(shot.get("duration") or shot.get("duration_seconds") or 5.0)
@@ -878,8 +581,7 @@ class GeekatplayLocalDirectorBridge:
         if reference_image_override is not None:
             ref_image = reference_image_override
         else:
-            ref_path = str(shot.get("reference_image") or shot.get("first_frame") or "").strip()
-            ref_image = _load_image_tensor_safe(ref_path, width, height)
+            ref_image = _load_reference_image(_shot_reference(shot), width, height)
 
         shot_slug = _slugify(shot.get("id") or shot.get("title") or f"shot_{clamped_idx + 1:03d}")
         clean_prefix = str(project_prefix or "Geekatplay/LocalDirector").strip().strip("/\\")
@@ -917,11 +619,6 @@ class GeekatplayLocalDirectorBridge:
         )
 
 
-# =============================================================================
-# 4. GeekatplayCatalogLauncher
-# =============================================================================
-
-
 class GeekatplayCatalogLauncher:
     """Companion node for the Geekatplay Master Workflow Browser modal and /geekatplay/video_catalog API."""
 
@@ -929,10 +626,7 @@ class GeekatplayCatalogLauncher:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "filter_category": (
-                    ["All", "8GB Low VRAM", "MiniMax H3", "LTX-2.5 / Kling", "Tools & Existing"],
-                    {"default": "All"},
-                ),
+                "filter_category": (load_catalog_data()["categories"], {"default": "All"}),
             }
         }
 
@@ -942,24 +636,16 @@ class GeekatplayCatalogLauncher:
     FUNCTION = "inspect_catalog"
     CATEGORY = CATEGORY_V2
     DESCRIPTION = (
-        "Companion node for the Geekatplay Master Workflow Browser (also available from the top menu bar). "
-        "Reads workflows/catalog.json and reports available workflows and VRAM tiers."
+        "Companion node for the Geekatplay Master Workflow Browser (also in the top bar and canvas menu). "
+        "Reads catalog/catalog.json and reports the available workflows and VRAM tiers."
     )
 
     def inspect_catalog(self, filter_category: str = "All"):
-        data = load_catalog_data()
-        entries = list(data.get("workflows", []))
-        if filter_category == "8GB Low VRAM":
-            entries = [e for e in entries if str(e.get("vram_min", "")).startswith("8GB") or e.get("vram_min") in ("0GB (CPU/Editorial)", "8GB")]
-        elif filter_category != "All":
-            entries = [e for e in entries if e.get("category") == filter_category]
-
+        entries = [e for e in load_catalog_data()["workflows"] if catalog_entry_in_category(e, filter_category)]
         lines = [f"Geekatplay Video Editor Suite Catalog ({filter_category}: {len(entries)} workflows)"]
         for entry in entries:
             title = entry.get("title", entry.get("id", "Untitled"))
-            vram = entry.get("vram_min", "N/A")
-            cat = entry.get("category", "General")
-            lines.append(f"- [{vram}] ({cat}) {title} -> {entry.get('filename', '')}")
+            lines.append(f"- [{entry.get('vram_min', 'N/A')}] ({entry.get('category', 'General')}) {title} -> {entry.get('filename', '')}")
 
         summary = "\n".join(lines)
         return {
@@ -968,180 +654,88 @@ class GeekatplayCatalogLauncher:
         }
 
 
-# =============================================================================
-# 5. GeekatplayResourceMonitor & System Telemetry Collector
-# =============================================================================
-
 _TELEMETRY_CACHE: dict[str, Any] = {"ts": 0.0, "data": None}
-_PEAK_TRACKER: dict[str, float] = {
-    "vram_used_gb": 0.0,
-    "torch_peak_alloc_gb": 0.0,
-    "torch_peak_reserved_gb": 0.0,
-    "ram_used_gb": 0.0,
-    "gpu_util_pct": 0.0,
-}
+_PEAKS: dict[str, float] = {"vram_used_gb": 0.0, "comfy_vram_gb": 0.0}
 
 
 def reset_peak_telemetry() -> None:
-    """Reset session peak VRAM / PyTorch peak / RAM / GPU utilization counters."""
-    _PEAK_TRACKER["vram_used_gb"] = 0.0
-    _PEAK_TRACKER["torch_peak_alloc_gb"] = 0.0
-    _PEAK_TRACKER["torch_peak_reserved_gb"] = 0.0
-    _PEAK_TRACKER["ram_used_gb"] = 0.0
-    _PEAK_TRACKER["gpu_util_pct"] = 0.0
+    """Reset the monitor's own peak counters (torch's global peak stats are left alone)."""
+    for key in _PEAKS:
+        _PEAKS[key] = 0.0
+
+
+def _smi_number(text: str) -> float | None:
     try:
-        if torch.cuda.is_available():
-            torch.cuda.reset_peak_memory_stats()
-    except Exception:
-        pass
+        return float(text)
+    except ValueError:
+        return None
 
 
-def _query_nvidia_smi() -> dict[str, Any]:
-    """Query GPU utilization, temp, power, and memory from nvidia-smi without crashing if unavailable."""
-    try:
-        out = subprocess.check_output(
-            [
-                "nvidia-smi",
-                "--query-gpu=name,utilization.gpu,temperature.gpu,power.draw,memory.used,memory.total",
-                "--format=csv,noheader,nounits",
-            ],
-            text=True,
-            timeout=1.5,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        ).strip()
-        if not out:
-            return {}
-        parts = [p.strip() for p in out.splitlines()[0].split(",")]
-        if len(parts) < 6:
-            return {}
-
-        def _f(val: str) -> float | None:
-            try:
-                return float(val)
-            except Exception:
-                return None
-
-        return {
-            "gpu_name": parts[0],
-            "gpu_util_pct": _f(parts[1]),
-            "gpu_temp_c": _f(parts[2]),
-            "gpu_power_w": _f(parts[3]),
-            "smi_vram_used_gb": round((_f(parts[4]) or 0.0) / 1024.0, 2),
-            "smi_vram_total_gb": round((_f(parts[5]) or 0.0) / 1024.0, 2),
-        }
-    except Exception:
+def _nvidia_smi_stats(device: torch.device) -> dict[str, float | None]:
+    """Utilization / temperature / power of `device`, matched to nvidia-smi by PCI address."""
+    if NVIDIA_SMI is None or device.type != "cuda" or torch.version.hip is not None:
         return {}
+    props = torch.cuda.get_device_properties(device)
+    try:
+        out = subprocess.run(
+            [NVIDIA_SMI, "--query-gpu=pci.bus_id,utilization.gpu,temperature.gpu,power.draw", "--format=csv,noheader,nounits"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    for line in out.splitlines():
+        bus_id, util, temp, power = (part.strip() for part in line.split(","))
+        domain, bus, dev_fn = bus_id.split(":")
+        if (int(domain, 16), int(bus, 16), int(dev_fn.split(".")[0], 16)) == (props.pci_domain_id, props.pci_bus_id, props.pci_device_id):
+            return {"gpu_util_pct": _smi_number(util), "gpu_temp_c": _smi_number(temp), "gpu_power_w": _smi_number(power)}
+    return {}
 
 
 def collect_system_telemetry(use_cache: bool = True) -> dict[str, Any]:
-    """Collect real-time GPU/VRAM/RAM/CPU telemetry with lightweight 0.6s caching."""
+    """Memory / CPU snapshot of ComfyUI's torch device, cached for 0.6 s."""
     now = time.monotonic()
     if use_cache and _TELEMETRY_CACHE["data"] is not None and (now - _TELEMETRY_CACHE["ts"]) < 0.6:
         return dict(_TELEMETRY_CACHE["data"])
 
-    gpu_name = "CPU / No CUDA GPU"
-    vram_used_gb = 0.0
-    vram_total_gb = 0.0
-    vram_pct = 0.0
-    torch_alloc_gb = 0.0
-    torch_reserved_gb = 0.0
-    torch_peak_alloc_gb = 0.0
-    torch_peak_reserved_gb = 0.0
+    device = mm.get_torch_device()
+    total, torch_reserved = mm.get_total_memory(device, torch_total_too=True)
+    free, torch_free = mm.get_free_memory(device, torch_free_too=True)
+    if device.type in ("cpu", "mps"):
+        torch_reserved = torch_free = 0
+        gpu_name = f"{device.type.upper()} (system memory)"
+    elif device.type == "cuda":
+        gpu_name = torch.cuda.get_device_name(device)
+    else:
+        gpu_name = mm.get_torch_device_name(device)
 
-    try:
-        if torch.cuda.is_available():
-            gpu_name = torch.cuda.get_device_name(0)
-            free_b, total_b = torch.cuda.mem_get_info()
-            vram_total_gb = round(total_b / (1024**3), 2)
-            vram_used_gb = round((total_b - free_b) / (1024**3), 2)
-            vram_pct = round((vram_used_gb / vram_total_gb * 100.0) if vram_total_gb > 0 else 0.0, 1)
-            torch_alloc_gb = round(torch.cuda.memory_allocated() / (1024**3), 2)
-            torch_reserved_gb = round(torch.cuda.memory_reserved() / (1024**3), 2)
-            torch_peak_alloc_gb = round(torch.cuda.max_memory_allocated() / (1024**3), 2)
-            torch_peak_reserved_gb = round(torch.cuda.max_memory_reserved() / (1024**3), 2)
-    except Exception:
-        pass
+    vram_total_gb = round(total / GB, 2)
+    vram_used_gb = round((total - free) / GB, 2)
+    comfy_vram_gb = round(torch_reserved / GB, 2)
+    _PEAKS["vram_used_gb"] = max(_PEAKS["vram_used_gb"], vram_used_gb)
+    _PEAKS["comfy_vram_gb"] = max(_PEAKS["comfy_vram_gb"], comfy_vram_gb)
 
-    smi = _query_nvidia_smi()
-    if smi.get("gpu_name"):
-        gpu_name = smi["gpu_name"]
-    if vram_total_gb <= 0 and smi.get("smi_vram_total_gb"):
-        vram_total_gb = float(smi["smi_vram_total_gb"])
-        vram_used_gb = float(smi.get("smi_vram_used_gb") or 0.0)
-        vram_pct = round((vram_used_gb / vram_total_gb * 100.0) if vram_total_gb > 0 else 0.0, 1)
-
-    gpu_util_pct = float(smi["gpu_util_pct"]) if smi.get("gpu_util_pct") is not None else None
-    gpu_temp_c = float(smi["gpu_temp_c"]) if smi.get("gpu_temp_c") is not None else None
-    gpu_power_w = round(float(smi["gpu_power_w"]), 1) if smi.get("gpu_power_w") is not None else None
-
-    ram_used_gb = 0.0
-    ram_total_gb = 0.0
-    ram_pct = 0.0
-    cpu_pct = 0.0
-    try:
-        import psutil
-
-        vm = psutil.virtual_memory()
-        ram_used_gb = round(vm.used / (1024**3), 2)
-        ram_total_gb = round(vm.total / (1024**3), 2)
-        ram_pct = round(float(vm.percent), 1)
-        cpu_pct = round(float(psutil.cpu_percent(interval=None)), 1)
-    except Exception:
-        pass
-
-    if vram_used_gb > _PEAK_TRACKER["vram_used_gb"]:
-        _PEAK_TRACKER["vram_used_gb"] = vram_used_gb
-    if torch_peak_alloc_gb > _PEAK_TRACKER["torch_peak_alloc_gb"]:
-        _PEAK_TRACKER["torch_peak_alloc_gb"] = torch_peak_alloc_gb
-    if torch_peak_reserved_gb > _PEAK_TRACKER["torch_peak_reserved_gb"]:
-        _PEAK_TRACKER["torch_peak_reserved_gb"] = torch_peak_reserved_gb
-    if ram_used_gb > _PEAK_TRACKER["ram_used_gb"]:
-        _PEAK_TRACKER["ram_used_gb"] = ram_used_gb
-    if gpu_util_pct is not None and gpu_util_pct > _PEAK_TRACKER["gpu_util_pct"]:
-        _PEAK_TRACKER["gpu_util_pct"] = gpu_util_pct
-
-    queue_running = 0
-    queue_pending = 0
-    try:
-        from server import PromptServer
-
-        if PromptServer is not None and getattr(PromptServer, "instance", None) is not None:
-            running, pending = PromptServer.instance.prompt_queue.get_current_queue()
-            queue_running = len(running)
-            queue_pending = len(pending)
-    except Exception:
-        pass
-
-    active_budget_gb = float(_VRAM_BUDGET_STATE.get("active_budget_gb") or 0.0)
-    comfy_vram_gb = round(max(torch_alloc_gb, torch_reserved_gb), 2)
-    comfy_peak_gb = round(max(_PEAK_TRACKER["torch_peak_alloc_gb"], _PEAK_TRACKER["torch_peak_reserved_gb"]), 2)
-    comfy_denom_gb = active_budget_gb if active_budget_gb > 0 else (vram_total_gb or 1.0)
-    comfy_vram_pct = round(min(100.0, (comfy_vram_gb / comfy_denom_gb) * 100.0), 1)
-
+    ram = psutil.virtual_memory()
+    smi = _nvidia_smi_stats(device)
     snapshot = {
-        "timestamp": round(time.time(), 2),
         "gpu_name": gpu_name,
         "vram_used_gb": vram_used_gb,
         "vram_total_gb": vram_total_gb,
-        "vram_pct": vram_pct,
-        "torch_alloc_gb": torch_alloc_gb,
-        "torch_reserved_gb": torch_reserved_gb,
+        "vram_pct": round(vram_used_gb / vram_total_gb * 100.0, 1) if vram_total_gb > 0 else 0.0,
         "comfy_vram_gb": comfy_vram_gb,
-        "comfy_peak_gb": comfy_peak_gb,
-        "comfy_vram_pct": comfy_vram_pct,
-        "vram_budget_gb": active_budget_gb,
-        "ram_used_gb": ram_used_gb,
-        "ram_total_gb": ram_total_gb,
-        "ram_pct": ram_pct,
-        "cpu_pct": cpu_pct,
-        "gpu_util_pct": gpu_util_pct,
-        "gpu_temp_c": gpu_temp_c,
-        "gpu_power_w": gpu_power_w,
-        "peak_vram_gb": round(_PEAK_TRACKER["vram_used_gb"], 2),
-        "peak_ram_gb": round(_PEAK_TRACKER["ram_used_gb"], 2),
-        "peak_gpu_util_pct": round(_PEAK_TRACKER["gpu_util_pct"], 1),
-        "queue_running": queue_running,
-        "queue_pending": queue_pending,
+        "comfy_active_gb": round((torch_reserved - torch_free) / GB, 2),
+        "comfy_peak_gb": round(_PEAKS["comfy_vram_gb"], 2),
+        "peak_vram_gb": round(_PEAKS["vram_used_gb"], 2),
+        "ram_used_gb": round(ram.used / GB, 2),
+        "ram_total_gb": round(ram.total / GB, 2),
+        "ram_pct": round(float(ram.percent), 1),
+        "cpu_pct": round(float(psutil.cpu_percent(interval=None)), 1),
+        "gpu_util_pct": smi.get("gpu_util_pct"),
+        "gpu_temp_c": smi.get("gpu_temp_c"),
+        "gpu_power_w": smi.get("gpu_power_w"),
     }
     _TELEMETRY_CACHE["ts"] = now
     _TELEMETRY_CACHE["data"] = snapshot
@@ -1149,36 +743,31 @@ def collect_system_telemetry(use_cache: bool = True) -> dict[str, Any]:
 
 
 class GeekatplayResourceMonitor:
-    """Live GPU/VRAM/RAM/CPU telemetry node & passthrough for monitoring video renders directly on canvas."""
+    """Device memory / RAM / CPU snapshot node with an optional passthrough; the canvas widget shows live values."""
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
                 "label": ("STRING", {"default": "Live Render Resource Monitor"}),
-                "poll_interval_ms": ("INT", {"default": 1000, "min": 500, "max": 5000, "step": 250}),
-                "reset_peak_on_run": ("BOOLEAN", {"default": True}),
+                "reset_peak_on_run": ("BOOLEAN", {"default": True, "tooltip": "Reset the monitor's peak values when this node runs."}),
             },
             "optional": {
-                "passthrough": (ANY, {"tooltip": "Optional passthrough to snapshot telemetry at a specific graph stage."}),
+                "passthrough": ("*", {"tooltip": "Optional value to snapshot telemetry after; returned unchanged."}),
             },
         }
 
-    RETURN_TYPES = (ANY, "STRING", "FLOAT", "FLOAT")
+    RETURN_TYPES = ("*", "STRING", "FLOAT", "FLOAT")
     RETURN_NAMES = ("passthrough", "telemetry_report", "vram_used_gb", "ram_used_gb")
     OUTPUT_NODE = True
     FUNCTION = "snapshot"
     CATEGORY = CATEGORY_V2
     DESCRIPTION = (
-        "Displays live GPU, VRAM, System RAM, CPU, temperature, power draw, and a 60-second sparkline "
-        "directly on the ComfyUI canvas while videos render, with optional stage passthrough."
+        "Snapshots device memory, system RAM and CPU when it runs (only when its inputs change, so it never forces "
+        "downstream nodes to re-run). The node's canvas panel shows live values and a 60-second history."
     )
 
-    @classmethod
-    def IS_CHANGED(cls, **kwargs):
-        return float("nan")
-
-    def snapshot(self, label: str = "Live Render Resource Monitor", poll_interval_ms: int = 1000, reset_peak_on_run: bool = True, passthrough=None):
+    def snapshot(self, label: str, reset_peak_on_run: bool, passthrough=None):
         if reset_peak_on_run:
             reset_peak_telemetry()
         stats = collect_system_telemetry(use_cache=False)
@@ -1200,18 +789,10 @@ class GeekatplayResourceMonitor:
         }
 
 
-# =============================================================================
-# 6. GeekatplayVideoCompareGrid
-# =============================================================================
-
-
 def _load_banner_font(size: int):
     for cand in ("C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
         if os.path.isfile(cand):
-            try:
-                return ImageFont.truetype(cand, size)
-            except Exception:
-                pass
+            return ImageFont.truetype(cand, size)
     return ImageFont.load_default()
 
 
@@ -1332,11 +913,6 @@ class GeekatplayVideoCompareGrid:
         )
         return (out.clamp(0.0, 1.0), summary)
 
-
-# =============================================================================
-# 7. GeekatplayIdeaToScreenplayBrief & 8. GeekatplayScreenplayTimelineCompiler
-#    All-Local One-Idea -> LLM Screenplay -> Keyframes -> Music -> Video -> Edit
-# =============================================================================
 
 DEFAULT_STORY_IDEA = (
     "Create a short vertical 9:16 comedy movie with a dramatic hook at the beginning "
@@ -1568,13 +1144,21 @@ def _extract_json_object(raw_text: str) -> dict[str, Any] | None:
             parsed = json.loads(attempt)
             if isinstance(parsed, dict):
                 return parsed
-        except Exception:
+        except json.JSONDecodeError:
             continue
     return None
 
 
-def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
-    """High-craft fallback 4-beat screenplay so queues never break even if a small LLM emits non-JSON prose."""
+def _framing_label(width: int, height: int) -> str:
+    if height > width:
+        return "Vertical 9:16"
+    if width > height:
+        return "Widescreen 16:9"
+    return "Square 1:1"
+
+
+def _build_fallback_screenplay(idea: str, framing: str) -> dict[str, Any]:
+    """Fallback 4-beat screenplay used when the LLM output is empty or not JSON."""
     clean_idea = str(idea or "").strip() or DEFAULT_STORY_IDEA
     lower = clean_idea.lower()
     if "egg" in lower and ("cook" in lower or "chef" in lower):
@@ -1598,7 +1182,7 @@ def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
             "shots": [
                 {
                     "beat": "Beat 1 - Opening Hook",
-                    "frame_prompt": "Vertical 9:16 close-up of the confident cook holding a fresh brown egg dramatically toward the camera with a smug eyebrow raise, warm kitchen stove behind him, crisp culinary lighting.",
+                    "frame_prompt": f"{framing} close-up of the confident cook holding a fresh brown egg dramatically toward the camera with a smug eyebrow raise, warm kitchen stove behind him, crisp culinary lighting.",
                     "video_prompt": "Quick dramatic dolly-in as the cook spins an egg between his fingers like a magician, winks smugly at the lens, and taps the egg boldly against a gleaming black frying pan.",
                     "dialogue": "People overthink eggs. Watch a master make perfection in ten seconds.",
                     "sfx": "crisp egg tap, dramatic whoosh, gentle stove igniter click",
@@ -1606,7 +1190,7 @@ def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
                 },
                 {
                     "beat": "Beat 2 - Confident Build",
-                    "frame_prompt": "Vertical 9:16 medium shot of the cook leaning over the sizzling stove with exaggerated Michelin-chef focus, high-tossing a pinch of salt from way above the smoking skillet.",
+                    "frame_prompt": f"{framing} medium shot of the cook leaning over the sizzling stove with exaggerated Michelin-chef focus, high-tossing a pinch of salt from way above the smoking skillet.",
                     "video_prompt": "Handheld dynamic tracking shot as he dramatically cracks two eggs one-handed with theatrical flair while butter sizzles wildly and a tiny puff of smoke rises from the hot pan.",
                     "dialogue": "Wrist flick, golden butter, zero hesitation—pure culinary poetry!",
                     "sfx": "loud butter sizzle, sharp double eggshell crack, upbeat whisk clink",
@@ -1614,7 +1198,7 @@ def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
                 },
                 {
                     "beat": "Beat 3 - Kitchen Chaos",
-                    "frame_prompt": "Vertical 9:16 comedic action medium-wide shot of the cook wide-eyed in panic ducking under a wildly flipped frying pan as yellow egg splatter, eggshell pieces, and white smoke billow across the kitchen.",
+                    "frame_prompt": f"{framing} comedic action medium-wide shot of the cook wide-eyed in panic ducking under a wildly flipped frying pan as yellow egg splatter, eggshell pieces, and white smoke billow across the kitchen.",
                     "video_prompt": "Fast energetic handheld camera shakes as the cook attempts an ambitious pan flip, launches scrambled egg straight toward the ceiling, flinches comically as a shell lands right on his nose, and frantically waves a dish towel at the smoke.",
                     "dialogue": "Whoa—wait, abort! Why is it on the ceiling?!",
                     "sfx": "loud pan clang, comedic splat on ceiling, frantic sizzling, gasping yelp",
@@ -1622,7 +1206,7 @@ def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
                 },
                 {
                     "beat": "Beat 4 - Funny Reveal",
-                    "frame_prompt": "Vertical 9:16 deadpan medium shot of the soot-smudged cook proudly presenting a fancy porcelain plate topped with a shiny silver restaurant cloche on the messy counter, big proud grin.",
+                    "frame_prompt": f"{framing} deadpan medium shot of the soot-smudged cook proudly presenting a fancy porcelain plate topped with a shiny silver restaurant cloche on the messy counter, big proud grin.",
                     "video_prompt": "Smooth slow push-in as the cook clears his throat, dramatically lifts the shiny silver cloche with a flourish to reveal a tiny raw egg sitting inside a store-bought fast-food wrapper next to a single sad parsley leaf, then stares proudly into the camera.",
                     "dialogue": "Behold... breakfast is served. Five stars, no notes.",
                     "sfx": "metallic cloche ding, sudden comedic silence, tiny deadpan garnish plop",
@@ -1633,7 +1217,7 @@ def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
 
     return {
         "title": "One-Idea Short Film",
-        "expanded_story": f"A punchy 4-beat vertical short film expanding the concept: {clean_idea}",
+        "expanded_story": f"A punchy 4-beat {framing} short film expanding the concept: {clean_idea}",
         "character_lock": "charismatic expressive protagonist with consistent wardrobe, hair, and vivid cinematic setting",
         "style_lock": IDEA_STYLE_LOCKS["Cinematic Live-Action Comedy"],
         "music_caption": IDEA_MUSIC_HINTS["Playful Pizzicato & Upbeat Comedy"],
@@ -1643,7 +1227,7 @@ def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
         "shots": [
             {
                 "beat": "Beat 1 - Opening Hook",
-                "frame_prompt": f"Vertical 9:16 dramatic establishing close-up introducing the main character and hook of: {clean_idea}",
+                "frame_prompt": f"{framing} dramatic establishing close-up introducing the main character and hook of: {clean_idea}",
                 "video_prompt": f"Confident push-in camera capturing the opening hook moment of {clean_idea}, lively facial expression and clear physical action.",
                 "dialogue": "Trust me, this is going to be effortless.",
                 "sfx": "crisp room ambience and natural prop sound",
@@ -1651,7 +1235,7 @@ def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
             },
             {
                 "beat": "Beat 2 - Escalating Build",
-                "frame_prompt": f"Vertical 9:16 medium shot showing the protagonist enthusiastically committing to the plan in: {clean_idea}",
+                "frame_prompt": f"{framing} medium shot showing the protagonist enthusiastically committing to the plan in: {clean_idea}",
                 "video_prompt": f"Dynamic tracking shot as the protagonist ramps up the action with playful swagger during {clean_idea}.",
                 "dialogue": "See? Total precision—nothing can go wrong.",
                 "sfx": "energetic foley motion and escalating environment audio",
@@ -1659,7 +1243,7 @@ def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
             },
             {
                 "beat": "Beat 3 - Peak Chaos",
-                "frame_prompt": f"Vertical 9:16 high-energy wide action shot capturing the hilarious peak chaos of: {clean_idea}",
+                "frame_prompt": f"{framing} high-energy wide action shot capturing the hilarious peak chaos of: {clean_idea}",
                 "video_prompt": f"Lively handheld camera as things hilariously spiral out of control with expressive reactions in {clean_idea}.",
                 "dialogue": "Okay, slight change of plans!",
                 "sfx": "snappy physical comedy foley, sudden clatter, surprised gasp",
@@ -1667,7 +1251,7 @@ def _build_fallback_screenplay(idea: str) -> dict[str, Any]:
             },
             {
                 "beat": "Beat 4 - Funny Reveal",
-                "frame_prompt": f"Vertical 9:16 deadpan payoff medium shot setting up the unexpected funny reveal ending for: {clean_idea}",
+                "frame_prompt": f"{framing} deadpan payoff medium shot setting up the unexpected funny reveal ending for: {clean_idea}",
                 "video_prompt": f"Slow comedic push-in revealing the hilarious twist ending of {clean_idea} with deadpan eye contact straight to the lens.",
                 "dialogue": "Nailed it. Exactly how I planned.",
                 "sfx": "comedic beat of silence followed by crisp punchline sound",
@@ -1744,7 +1328,7 @@ class GeekatplayScreenplayTimelineCompiler:
     CATEGORY = CATEGORY_V2
     DESCRIPTION = (
         "Compiles local-LLM screenplay JSON into 4 character-consistent keyframe prompts, 4 MiniMax H3 video+dialogue+SFX "
-        "shot prompts, MiniMax Music 3 cues, vertical Hook/Reveal captions, and a GAPVideoTimelineEditor project JSON."
+        "shot prompts, MiniMax Music 3 cues, Hook/Reveal captions, and a GAPVideoTimelineEditor project JSON."
     )
 
     def compile_screenplay(
@@ -1758,7 +1342,7 @@ class GeekatplayScreenplayTimelineCompiler:
         seed: int,
         lock_character_picture1: bool,
     ):
-        fallback = _build_fallback_screenplay(original_idea)
+        fallback = _build_fallback_screenplay(original_idea, _framing_label(width, height))
         parsed = _extract_json_object(llm_screenplay_text)
         source_mode = "Local LLM JSON"
         if not parsed or not isinstance(parsed.get("shots"), list) or len(parsed.get("shots") or []) < 2:

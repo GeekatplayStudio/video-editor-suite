@@ -2,9 +2,9 @@
  * Geekatplay Studio · Master Workflow Browser (v2)
  * Vladimir Chopine | https://www.geekatplay.com
  *
- * Adds a "Geekatplay Templates" launcher in ComfyUI's top menu bar, canvas right-click
- * menu, and on GeekatplayCatalogLauncher nodes. Fetches workflows/catalog.json from
- * /geekatplay/video_catalog and loads any selected workflow directly via app.loadGraphData().
+ * Adds a "Geekatplay Templates" launcher to ComfyUI's action bar, top menu, canvas and node
+ * context menus, and GeekatplayCatalogLauncher nodes. Fetches catalog/catalog.json from
+ * /geekatplay/video_catalog and loads the selected workflow with app.loadGraphData().
  */
 
 import { app } from "../../scripts/app.js";
@@ -13,18 +13,7 @@ import { api } from "../../scripts/api.js";
 const EXTENSION_NAME = "Geekatplay.VideoSuite.MasterCatalog";
 const MODAL_ID = "geekatplay-master-catalog-modal";
 const STYLE_ID = "geekatplay-master-catalog-styles";
-const TOP_BTN_ID = "geekatplay-templates-top-btn";
 const LAUNCHER_NODE_TYPE = "GeekatplayCatalogLauncher";
-
-const FILTER_PILLS = [
-  "All",
-  "8GB Low VRAM",
-  "MiniMax H3",
-  "LTX-2.5 / Kling",
-  "Tools & Existing",
-];
-
-let cachedCatalog = null;
 
 function injectStyles() {
   if (document.getElementById(STYLE_ID)) return;
@@ -310,37 +299,16 @@ function injectStyles() {
       color: #8b9bb0;
       font-size: 14px;
     }
-    #${TOP_BTN_ID} {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 7px;
-      border: 1px solid #35586b;
-      background: linear-gradient(135deg, #163742, #1d4b5a);
-      color: #f0f7fa;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      margin: 0 4px;
-    }
-    #${TOP_BTN_ID}:hover {
-      border-color: #dbb778;
-      color: #fff4df;
-    }
   `;
   document.head.appendChild(style);
 }
 
-async function fetchCatalog(force = false) {
-  if (cachedCatalog && !force) return cachedCatalog;
-  const resp = await api.fetchApi("/geekatplay/video_catalog");
+async function fetchCatalog() {
+  const resp = await api.fetchApi("/geekatplay/video_catalog", { cache: "no-store" });
   if (!resp.ok) {
     throw new Error(`Catalog request failed (${resp.status})`);
   }
-  cachedCatalog = await resp.json();
-  return cachedCatalog;
+  return resp.json();
 }
 
 function vramBadgeClass(vramMin) {
@@ -352,14 +320,7 @@ function vramBadgeClass(vramMin) {
 }
 
 function matchesFilter(entry, activeFilter, query) {
-  if (activeFilter === "8GB Low VRAM") {
-    const vram = String(entry.vram_min || "").toUpperCase();
-    const is8gb = vram.startsWith("8GB") || vram.startsWith("0GB") || Boolean(entry.low_vram_friendly);
-    if (!is8gb) return false;
-  } else if (activeFilter !== "All") {
-    if (entry.category !== activeFilter) return false;
-  }
-
+  if (!(entry.filters || []).includes(activeFilter)) return false;
   if (!query) return true;
   const haystack = [
     entry.title,
@@ -376,8 +337,12 @@ function matchesFilter(entry, activeFilter, query) {
   return haystack.includes(query);
 }
 
-async function loadWorkflowIntoCanvas(entry, buttonEl, closeModal, showStatus) {
-  const originalLabel = buttonEl.textContent;
+function toastError(summary, detail) {
+  app.extensionManager.toast.add({ severity: "error", summary, detail, life: 6000 });
+}
+
+async function loadWorkflowIntoCanvas(entry, buttonEl, closeModal) {
+  const title = entry.title || entry.filename;
   buttonEl.disabled = true;
   buttonEl.textContent = "Opening…";
   try {
@@ -386,50 +351,29 @@ async function loadWorkflowIntoCanvas(entry, buttonEl, closeModal, showStatus) {
     });
     if (!resp.ok) {
       const err = await resp.json().catch(() => ({}));
-      const msg = err.error || `HTTP ${resp.status}`;
-      if (resp.status === 404) {
-        throw new Error(`${msg} — Restart ComfyUI if you recently updated or moved workflow files.`);
-      }
-      throw new Error(msg);
+      throw new Error(err.error || `HTTP ${resp.status}`);
     }
     const graphData = await resp.json();
-    const safeName = String(entry.filename || entry.id || "Geekatplay_Workflow")
-      .replace(/\.json$/i, "")
-      .replace(/[\\/:*?"<>|]+/g, "-");
-
-    // Close modal before loading so ComfyUI's fitView/canvas focus runs cleanly
+    const name = String(entry.filename || entry.id).replace(/\.json$/i, "");
     closeModal();
-
-    const loadOpts = { openSource: "template", initiator: "user", newWorkflow: true };
-    let loaded;
-    try {
-      loaded = await app.loadGraphData(graphData, true, true, safeName, loadOpts);
-    } catch (innerErr) {
-      console.warn("[Geekatplay Catalog] template loadGraphData fallback:", innerErr);
-      loaded = await app.loadGraphData(graphData, true, true, null, loadOpts);
-    }
-    if (loaded === false) {
-      // Fallback: force load into a fresh unnamed graph if named load returned false
-      await app.loadGraphData(graphData, true, true, null, { newWorkflow: true });
-    }
+    await app.loadGraphData(graphData, true, true, name, { openSource: "template" });
   } catch (error) {
     console.error("[Geekatplay Catalog] Failed to load workflow:", error);
-    showStatus?.(`Could not open "${entry.title || entry.filename}": ${error.message}`);
-    buttonEl.textContent = "Load Failed";
-    setTimeout(() => {
-      buttonEl.textContent = originalLabel;
-      buttonEl.disabled = false;
-    }, 2200);
+    toastError(`Could not open "${title}"`, error.message);
+    buttonEl.textContent = "Open Workflow";
+    buttonEl.disabled = false;
   }
 }
 
-export async function openGeekatplayCatalogModal(initialFilter = "All") {
-  injectStyles();
-  const existing = document.getElementById(MODAL_ID);
-  if (existing) existing.remove();
+let closeOpenModal = null;
 
-  let activeFilter = FILTER_PILLS.includes(initialFilter) ? initialFilter : "All";
+async function openGeekatplayCatalogModal(initialFilter = "All") {
+  closeOpenModal?.();
+  injectStyles();
+
+  let activeFilter = initialFilter;
   let searchQuery = "";
+  let catalogData = null;
 
   const overlay = document.createElement("div");
   overlay.id = MODAL_ID;
@@ -438,7 +382,6 @@ export async function openGeekatplayCatalogModal(initialFilter = "All") {
   shell.className = "gap-cat-shell";
   overlay.appendChild(shell);
 
-  // Header
   const header = document.createElement("div");
   header.className = "gap-cat-header";
   header.innerHTML = `
@@ -461,7 +404,6 @@ export async function openGeekatplayCatalogModal(initialFilter = "All") {
   controls.append(searchInput, closeBtn);
   header.appendChild(controls);
 
-  // Toolbar with filter pills
   const toolbar = document.createElement("div");
   toolbar.className = "gap-cat-toolbar";
   const pillsWrap = document.createElement("div");
@@ -470,40 +412,15 @@ export async function openGeekatplayCatalogModal(initialFilter = "All") {
   countEl.className = "gap-cat-count";
   toolbar.append(pillsWrap, countEl);
 
-  // Grid area
   const gridWrap = document.createElement("div");
   gridWrap.className = "gap-cat-grid-wrap";
-  const statusBanner = document.createElement("div");
-  Object.assign(statusBanner.style, {
-    display: "none",
-    marginBottom: "14px",
-    padding: "10px 14px",
-    borderRadius: "8px",
-    background: "#3a1d22",
-    border: "1px solid #8a3845",
-    color: "#ffd6dc",
-    fontSize: "12px",
-    lineHeight: "1.45",
-  });
-  const showStatus = (message) => {
-    if (!message) {
-      statusBanner.style.display = "none";
-      statusBanner.textContent = "";
-      return;
-    }
-    statusBanner.style.display = "block";
-    statusBanner.textContent = message;
-  };
   const grid = document.createElement("div");
   grid.className = "gap-cat-grid";
-  gridWrap.append(statusBanner, grid);
+  gridWrap.append(grid);
 
-  // Footer
   const footer = document.createElement("div");
   footer.className = "gap-cat-footer";
   const licenseNote = document.createElement("span");
-  licenseNote.textContent =
-    "License Note: MiniMax H3 open weights carry non-commercial / geographic restrictions — verify MiniMax H3 license terms before commercial use.";
   const refreshLink = document.createElement("button");
   refreshLink.className = "gap-cat-pill";
   refreshLink.textContent = "↻ Refresh Catalog";
@@ -519,16 +436,16 @@ export async function openGeekatplayCatalogModal(initialFilter = "All") {
       closeModal();
       return;
     }
-    // Shield ComfyUI shortcuts while typing or browsing inside modal
-    if (document.getElementById(MODAL_ID)) {
-      event.stopPropagation();
-    }
+    // Keep ComfyUI shortcuts from firing while typing in the modal
+    event.stopPropagation();
   };
 
   function closeModal() {
     window.removeEventListener("keydown", keyHandler, true);
     overlay.remove();
+    if (closeOpenModal === closeModal) closeOpenModal = null;
   }
+  closeOpenModal = closeModal;
 
   window.addEventListener("keydown", keyHandler, true);
   closeBtn.addEventListener("click", closeModal);
@@ -536,11 +453,16 @@ export async function openGeekatplayCatalogModal(initialFilter = "All") {
     if (event.target === overlay) closeModal();
   });
 
-  let catalogData = null;
+  function showMessage(text) {
+    const msg = document.createElement("div");
+    msg.className = "gap-cat-empty";
+    msg.textContent = text;
+    grid.replaceChildren(msg);
+  }
 
   function renderPills() {
     pillsWrap.replaceChildren(
-      ...FILTER_PILLS.map((label) => {
+      ...catalogData.categories.map((label) => {
         const pill = document.createElement("button");
         pill.className = `gap-cat-pill${activeFilter === label ? " active" : ""}`;
         pill.textContent = label;
@@ -555,16 +477,12 @@ export async function openGeekatplayCatalogModal(initialFilter = "All") {
   }
 
   function renderCards() {
-    const workflows = Array.isArray(catalogData?.workflows) ? catalogData.workflows : [];
+    const workflows = catalogData.workflows;
     const filtered = workflows.filter((entry) => matchesFilter(entry, activeFilter, searchQuery));
     countEl.textContent = `Showing ${filtered.length} of ${workflows.length} workflows`;
 
     if (!filtered.length) {
-      grid.replaceChildren();
-      const empty = document.createElement("div");
-      empty.className = "gap-cat-empty";
-      empty.textContent = "No workflows match this filter. Try switching to 'All' or clearing your search.";
-      grid.appendChild(empty);
+      showMessage("No workflows match this filter. Try switching to 'All' or clearing your search.");
       return;
     }
 
@@ -621,12 +539,9 @@ export async function openGeekatplayCatalogModal(initialFilter = "All") {
 
         const openBtn = document.createElement("button");
         openBtn.className = "gap-cat-open-btn";
-        openBtn.textContent = entry.available === false ? "Missing File" : "Open Workflow";
-        openBtn.disabled = entry.available === false;
-        openBtn.addEventListener("click", () => {
-          showStatus("");
-          loadWorkflowIntoCanvas(entry, openBtn, closeModal, showStatus);
-        });
+        openBtn.textContent = entry.available ? "Open Workflow" : "Missing File";
+        openBtn.disabled = !entry.available;
+        openBtn.addEventListener("click", () => loadWorkflowIntoCanvas(entry, openBtn, closeModal));
 
         actions.append(tier, openBtn);
         body.append(title, desc, meta, actions);
@@ -638,115 +553,67 @@ export async function openGeekatplayCatalogModal(initialFilter = "All") {
 
   searchInput.addEventListener("input", () => {
     searchQuery = searchInput.value.trim().toLowerCase();
-    renderCards();
+    if (catalogData) renderCards();
   });
 
-  async function loadAndRender(force = false) {
-    grid.innerHTML = `<div class="gap-cat-empty">Loading Geekatplay Workflow Catalog…</div>`;
+  async function loadAndRender() {
+    showMessage("Loading Geekatplay Workflow Catalog…");
     try {
-      catalogData = await fetchCatalog(force);
-      if (catalogData.license_notice) {
-        licenseNote.textContent = catalogData.license_notice;
-      }
-      renderPills();
-      renderCards();
+      catalogData = await fetchCatalog();
     } catch (error) {
-      grid.innerHTML = `<div class="gap-cat-empty">Failed to load catalog: ${error.message}</div>`;
+      showMessage(`Failed to load catalog: ${error.message}`);
+      return;
     }
+    if (!catalogData.categories.includes(activeFilter)) activeFilter = "All";
+    licenseNote.textContent = catalogData.license_notice || "";
+    renderPills();
+    renderCards();
   }
 
-  refreshLink.addEventListener("click", () => loadAndRender(true));
-  renderPills();
-  await loadAndRender(true);
+  refreshLink.addEventListener("click", loadAndRender);
   searchInput.focus();
+  await loadAndRender();
 }
 
-function attachTopMenuButton() {
-  injectStyles();
-  if (document.getElementById(TOP_BTN_ID)) return;
-
-  const btn = document.createElement("button");
-  btn.id = TOP_BTN_ID;
-  btn.type = "button";
-  btn.title = "Open Geekatplay Video Editor Suite Master Workflow Catalog";
-  btn.textContent = "🎬 Geekatplay Templates";
-  btn.addEventListener("click", () => openGeekatplayCatalogModal("All"));
-
-  const tryMount = () => {
-    if (document.getElementById(TOP_BTN_ID)) return true;
-
-    // 1. Modern ComfyUI top menu bar (v0.49+)
-    const menuGroup =
-      app.menu?.settingsGroup?.element ||
-      document.querySelector(".comfyui-menu-right") ||
-      document.querySelector(".actionbar-container") ||
-      document.querySelector(".comfyui-menu .flex");
-
-    if (menuGroup) {
-      menuGroup.prepend(btn);
-      return true;
-    }
-
-    // 2. Legacy floating ComfyUI menu
-    const legacyMenu = document.querySelector(".comfy-menu");
-    if (legacyMenu) {
-      legacyMenu.appendChild(btn);
-      return true;
-    }
-
-    return false;
-  };
-
-  if (!tryMount()) {
-    let attempts = 0;
-    const timer = setInterval(() => {
-      attempts += 1;
-      if (tryMount() || attempts >= 20) {
-        clearInterval(timer);
-      }
-    }, 500);
-  }
-}
+const OPEN_COMMAND = "Geekatplay.VideoSuite.OpenTemplates";
+const suiteNodeTypes = new Set();
 
 app.registerExtension({
   name: EXTENSION_NAME,
 
-  async setup() {
-    attachTopMenuButton();
+  commands: [
+    {
+      id: OPEN_COMMAND,
+      label: "Geekatplay Templates",
+      icon: "icon-[lucide--clapperboard]",
+      function: () => openGeekatplayCatalogModal("All"),
+    },
+  ],
 
-    // Add canvas right-click shortcut for quick access
-    const proto = window.LGraphCanvas?.prototype;
-    if (proto && !proto.__geekatplayCatalogMenuPatched) {
-      proto.__geekatplayCatalogMenuPatched = true;
-      const origGetCanvasMenuOptions = proto.getCanvasMenuOptions;
-      proto.getCanvasMenuOptions = function () {
-        const options = origGetCanvasMenuOptions ? origGetCanvasMenuOptions.apply(this, arguments) : [];
-        options.push(null, {
-          content: "🎬 Geekatplay Templates…",
-          callback: () => openGeekatplayCatalogModal("All"),
-        });
-        return options;
-      };
-    }
+  menuCommands: [{ path: ["Geekatplay"], commands: [OPEN_COMMAND] }],
+
+  actionBarButtons: [
+    {
+      icon: "icon-[lucide--clapperboard] size-4",
+      label: "Templates",
+      tooltip: "Open the Geekatplay Video Editor Suite workflow catalog",
+      onClick: () => openGeekatplayCatalogModal("All"),
+    },
+  ],
+
+  getCanvasMenuItems() {
+    return [null, { content: "🎬 Geekatplay Templates…", callback: () => openGeekatplayCatalogModal("All") }];
+  },
+
+  getNodeMenuItems(node) {
+    if (!suiteNodeTypes.has(node.type)) return [];
+    return [{ content: "🎬 Open Geekatplay Templates…", callback: () => openGeekatplayCatalogModal("All") }, null];
   },
 
   async beforeRegisterNodeDef(nodeType, nodeData) {
-    // Add right-click menu shortcut on all Geekatplay/VideoSuite nodes
     if (String(nodeData?.category || "").startsWith("Geekatplay/VideoSuite")) {
-      const origExtra = nodeType.prototype.getExtraMenuOptions;
-      nodeType.prototype.getExtraMenuOptions = function (_, options) {
-        const res = origExtra?.apply(this, arguments);
-        options.unshift(
-          {
-            content: "🎬 Open Geekatplay Templates…",
-            callback: () => openGeekatplayCatalogModal("All"),
-          },
-          null
-        );
-        return res;
-      };
+      suiteNodeTypes.add(nodeData.name);
     }
-
     if (nodeData.name !== LAUNCHER_NODE_TYPE) return;
 
     const origCreated = nodeType.prototype.onNodeCreated;
@@ -797,7 +664,6 @@ app.registerExtension({
         serialize: false,
       });
       domWidget.serialize = false;
-      domWidget.options = { ...(domWidget.options || {}), serialize: false };
       domWidget.computeSize = (width) => [width, 118];
       this.setSize([Math.max(this.size?.[0] ?? 0, 340), Math.max(this.size?.[1] ?? 0, 195)]);
       return res;

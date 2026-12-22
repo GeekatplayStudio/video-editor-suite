@@ -25,6 +25,8 @@ import os
 import shutil
 import sys
 
+import torch
+
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_COMFY_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -35,7 +37,6 @@ class ModelSpec:
     folder: str
     filename: str
     repo_id: str
-    repo_path: str
     profiles: tuple[str, ...]
     gated: bool = False
     description: str = ""
@@ -47,7 +48,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="diffusion_models",
         filename="minimax_h3_fl2va_pruned_int8_convrot.safetensors",
         repo_id="Comfy-Org/MiniMax-H3",
-        repo_path="diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
         profiles=("h3-core", "h3-8gb", "h3-all", "all"),
         description="MiniMax H3 FL2VA (T2V/I2V/FLF) pruned int8_convrot DiT",
     ),
@@ -55,7 +55,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="diffusion_models",
         filename="minimax_h3_ref2va_pruned_int8_convrot.safetensors",
         repo_id="Comfy-Org/MiniMax-H3",
-        repo_path="diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
         profiles=("h3-all", "all"),
         description="MiniMax H3 Ref2VA (Character/Voice Lock R2V) pruned int8_convrot DiT",
     ),
@@ -63,7 +62,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="text_encoders",
         filename="qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
         repo_id="Comfy-Org/MiniMax-H3",
-        repo_path="text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
         profiles=("h3-core", "h3-all", "all"),
         description="Qwen3-VL 32B MiniMax H3 Text Encoder (INT8 ConvRot, 24GB)",
     ),
@@ -71,7 +69,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="text_encoders",
         filename="qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
         repo_id="Comfy-Org/MiniMax-H3",
-        repo_path="text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
         profiles=("h3-8gb", "h3-all", "all"),
         description="Qwen3-VL 32B MiniMax H3 Text Encoder (NVFP4 AWQ, 8GB Low-VRAM / CPU)",
     ),
@@ -79,7 +76,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="vae",
         filename="minimax_h3_video_vae_int8_convrot.safetensors",
         repo_id="Comfy-Org/MiniMax-H3",
-        repo_path="vae/minimax_h3_video_vae_int8_convrot.safetensors",
         profiles=("h3-core", "h3-8gb", "h3-all", "all"),
         description="MiniMax H3 Video VAE (INT8 ConvRot)",
     ),
@@ -87,7 +83,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="vae",
         filename="minimax_h3_audio_vae_fp32.safetensors",
         repo_id="Comfy-Org/MiniMax-H3",
-        repo_path="vae/minimax_h3_audio_vae_fp32.safetensors",
         profiles=("h3-core", "h3-8gb", "h3-all", "all"),
         description="MiniMax H3 Native Stereo Audio VAE (FP32)",
     ),
@@ -95,7 +90,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="loras",
         filename="minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
         repo_id="Comfy-Org/MiniMax-H3",
-        repo_path="loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
         profiles=("h3-core", "h3-8gb", "h3-all", "all"),
         description="MiniMax H3 8-Step Turbo Accelerator LoRA (BF16)",
     ),
@@ -104,7 +98,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="diffusion_models",
         filename="ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
         repo_id="Lightricks/LTX-2.5",
-        repo_path="diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
         profiles=("ltx25", "all"),
         gated=True,
         description="LTX-2.5 22B Distilled Transformer (INT8 ConvRot)",
@@ -113,7 +106,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="text_encoders",
         filename="gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
         repo_id="Lightricks/LTX-2.5",
-        repo_path="text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
         profiles=("ltx25", "all"),
         gated=True,
         description="Gemma-4 12B Text Encoder + Projection for LTX-2.5",
@@ -122,7 +114,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="vae",
         filename="ltx-2.5-video-vae-bf16.safetensors",
         repo_id="Lightricks/LTX-2.5",
-        repo_path="vae/ltx-2.5-video-vae-bf16.safetensors",
         profiles=("ltx25", "all"),
         gated=True,
         description="LTX-2.5 Video VAE (BF16)",
@@ -131,7 +122,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="vae",
         filename="ltx-2.5-audio-vae-bf16.safetensors",
         repo_id="Lightricks/LTX-2.5",
-        repo_path="vae/ltx-2.5-audio-vae-bf16.safetensors",
         profiles=("ltx25", "all"),
         gated=True,
         description="LTX-2.5 Stereo Audio VAE (BF16)",
@@ -140,7 +130,6 @@ MODEL_SPECS: list[ModelSpec] = [
         folder="latent_upscale_models",
         filename="ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
         repo_id="Lightricks/LTX-2.5",
-        repo_path="latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
         profiles=("ltx25", "all"),
         gated=True,
         description="LTX-2.5 2x Latent Spatial Upscaler (BF16)",
@@ -161,22 +150,16 @@ def print_banner():
 
 def check_runtime_environment():
     print("\n[ENV] Python:", sys.executable)
-    try:
-        import torch
-
-        cuda_ver = getattr(torch.version, "cuda", None)
-        gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU-only / CUDA unavailable"
-        print(f"[ENV] PyTorch: {torch.__version__} | CUDA: {cuda_ver} | GPU: {gpu_name}")
-    except Exception as exc:
-        print(f"[ENV] PyTorch check skipped: {exc}")
+    gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU-only / CUDA unavailable"
+    print(f"[ENV] PyTorch: {torch.__version__} | CUDA: {torch.version.cuda} | GPU: {gpu_name}")
 
     if importlib.util.find_spec("sageattention") is not None:
-        print("[ENV] SageAttention: INSTALLED (auto acceleration ready)")
+        print("[ENV] SageAttention: INSTALLED (start ComfyUI with --use-sage-attention to use it)")
     else:
         print(
-            "[ENV] SageAttention: NOT INSTALLED (optional speedup — nodes automatically fall back to PyTorch SDPA).\n"
-            "      To enable SageAttention without touching PyTorch/CUDA, install a wheel matching your exact\n"
-            "      PyTorch + CUDA version (e.g., pip install --no-deps sageattention)."
+            "[ENV] SageAttention: NOT INSTALLED (optional speedup for ComfyUI's --use-sage-attention).\n"
+            "      Install a wheel matching your exact PyTorch + CUDA version without touching PyTorch\n"
+            "      (e.g., pip install --no-deps sageattention)."
         )
 
     if importlib.util.find_spec("huggingface_hub") is not None:
@@ -212,39 +195,36 @@ def resolve_models_root(custom_root: str = "") -> str:
 
 
 def download_spec(spec: ModelSpec, models_root: str) -> bool:
-    dest_dir = os.path.join(models_root, spec.folder)
-    os.makedirs(dest_dir, exist_ok=True)
-    dest_path = os.path.join(dest_dir, spec.filename)
-    if os.path.isfile(dest_path) and os.path.getsize(dest_path) > 0:
-        print(f"  [OK]   {spec.folder}/{spec.filename}")
-        return True
-
     try:
         from huggingface_hub import hf_hub_download
-    except Exception:
+    except ImportError:
         print("  [ERR]  huggingface_hub is required for downloads. Install via: pip install huggingface_hub")
         return False
 
-    print(f"  [DOWN] {spec.repo_id} :: {spec.repo_path} -> {dest_path}")
+    repo_path = f"{spec.folder}/{spec.filename}"
+    print(f"  [DOWN] {spec.repo_id} :: {repo_path} -> {os.path.join(models_root, spec.folder)}")
     try:
-        cached = hf_hub_download(
-            repo_id=spec.repo_id,
-            filename=spec.repo_path,
-            local_dir=models_root,
-        )
-        # Ensure exact target path if repo_path differed from folder/filename
-        if os.path.abspath(cached) != os.path.abspath(dest_path) and os.path.isfile(cached):
-            shutil.copy2(cached, dest_path)
-        print(f"  [DONE] {spec.folder}/{spec.filename}")
-        return True
+        # The repo layout mirrors ComfyUI/models, so local_dir=models_root puts the file in its model folder.
+        hf_hub_download(repo_id=spec.repo_id, filename=repo_path, local_dir=models_root)
     except Exception as exc:
-        print(f"  [FAIL] {spec.folder}/{spec.filename}: {exc}")
+        print(f"  [FAIL] {repo_path}: {exc}")
         if spec.gated:
             print(
                 f"         Note: {spec.repo_id} is gated on Hugging Face. Accept the license on Hugging Face\n"
-                "         and sign in locally via `huggingface-cli login` (or set HF_TOKEN) before retrying."
+                "         and sign in locally via `hf auth login` (or set HF_TOKEN) before retrying."
             )
         return False
+    print(f"  [DONE] {repo_path}")
+    return True
+
+
+def remove_download_metadata(models_root: str):
+    """hf_hub_download(local_dir=...) keeps resume metadata in <local_dir>/.cache/huggingface; drop it when no longer needed."""
+    shutil.rmtree(os.path.join(models_root, ".cache", "huggingface"), ignore_errors=True)
+    try:
+        os.rmdir(os.path.join(models_root, ".cache"))
+    except OSError:
+        pass  # not empty or already gone
 
 
 def main():
@@ -263,12 +243,7 @@ def main():
     parser.add_argument(
         "--download",
         action="store_true",
-        help="Download missing files for the selected profile via huggingface_hub.",
-    )
-    parser.add_argument(
-        "--check-only",
-        action="store_true",
-        help="Only inspect installed files and environment; never download.",
+        help="Download missing files for the selected profile via huggingface_hub (without it, only checks).",
     )
     args = parser.parse_args()
 
@@ -295,7 +270,7 @@ def main():
         print("\n[READY] All models for this profile are already installed.")
         return 0
 
-    if args.check_only or not args.download:
+    if not args.download:
         print(
             f"\n[INFO] {len(missing)} file(s) missing for profile '{args.profile}'.\n"
             f"       Re-run with `--download --profile {args.profile}` (or `install_or_update.bat --download-h3`) to fetch them."
@@ -309,6 +284,7 @@ def main():
             ok = False
 
     if ok:
+        remove_download_metadata(models_root)
         print("\n[READY] All missing models downloaded successfully. Restart ComfyUI to refresh model lists.")
         return 0
     print("\n[WARN] One or more model downloads did not complete. Check the messages above.")

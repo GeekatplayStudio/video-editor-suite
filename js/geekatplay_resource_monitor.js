@@ -1,10 +1,10 @@
 /*
- * Geekatplay Studio · Live Resource Monitor (Top-Bar Pill, Floating HUD & Canvas Node Widget)
+ * Geekatplay Studio · Live Resource Monitor (action-bar toggle, floating HUD & canvas node widget)
  * Vladimir Chopine | https://www.geekatplay.com
  *
- * Polls GET /geekatplay/system_stats (~1s) and listens to ComfyUI WebSocket execution events
- * so you see real-time VRAM, System RAM, GPU Load %, CPU %, Temp/Power, Peak VRAM, active
- * node/step, and a 60-second sparkline live while videos render.
+ * Polls GET /geekatplay/system_stats once a second while the HUD or a monitor node is visible and
+ * listens to ComfyUI execution events, showing VRAM, system RAM, GPU load, CPU, temperature / power,
+ * peak VRAM, the active node / step, and a 60-second history.
  */
 
 import { app } from "../../scripts/app.js";
@@ -13,16 +13,17 @@ import { api } from "../../scripts/api.js";
 const EXTENSION_NAME = "Geekatplay.VideoSuite.ResourceMonitor";
 const NODE_TYPE = "GeekatplayResourceMonitor";
 const STYLE_ID = "geekatplay-resmon-styles";
-const PILL_ID = "geekatplay-resource-pill";
 const HUD_ID = "geekatplay-resource-hud";
 const STORAGE_HUD_OPEN = "geekatplay.resmon.hudOpen";
 const HISTORY_LEN = 60;
+const POLL_MS = 1000;
+const IDLE_CHECK_MS = 2000;
 
 const state = {
   stats: null,
+  offline: false,
   vramHistory: [],
   gpuHistory: [],
-  ramHistory: [],
   rendering: false,
   renderStartMs: null,
   lastDurationSec: null,
@@ -31,33 +32,13 @@ const state = {
   errorText: "",
 };
 
-const subscribers = new Set();
-let pollTimer = null;
+const views = new Set();
 
 function injectStyles() {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ID;
   style.textContent = `
-    #${PILL_ID} {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 10px;
-      border-radius: 7px;
-      border: 1px solid #2b3f4f;
-      background: #101822;
-      color: #d8e5f2;
-      font: 600 11px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-      cursor: pointer;
-      white-space: nowrap;
-      margin: 0 4px;
-      transition: border-color 0.14s ease, background 0.14s ease;
-    }
-    #${PILL_ID}:hover {
-      border-color: #dbb778;
-      background: #162231;
-    }
     .gap-rm-dot {
       width: 8px;
       height: 8px;
@@ -249,7 +230,6 @@ function pctColor(pct, baseColor) {
 }
 
 function formatElapsed(sec) {
-  if (sec == null || Number.isNaN(sec)) return "";
   const s = Math.max(0, sec);
   if (s < 60) return `${s.toFixed(1)}s`;
   const m = Math.floor(s / 60);
@@ -257,20 +237,18 @@ function formatElapsed(sec) {
   return `${m}:${rem}`;
 }
 
+// Execution ids of nodes inside subgraphs look like "12:5" (subgraph node 12, inner node 5).
 function resolveNodeTitle(nodeId) {
-  if (!nodeId) return "Idle";
-  try {
-    const idNum = Number(nodeId);
-    const node = app.graph?.getNodeById?.(Number.isNaN(idNum) ? nodeId : idNum);
-    if (node) return node.title || node.type || `Node #${nodeId}`;
-  } catch {
-    /* ignore */
+  let graph = app.rootGraph;
+  let node = null;
+  for (const part of String(nodeId).split(":")) {
+    node = graph?.getNodeById(Number(part));
+    graph = node?.subgraph;
   }
-  return `Node #${nodeId}`;
+  return node ? node.title || node.type : `Node #${nodeId}`;
 }
 
 function drawSparkline(canvas) {
-  if (!canvas) return;
   const dpr = window.devicePixelRatio || 1;
   const w = Math.max(80, canvas.clientWidth || 300);
   const h = Math.max(40, canvas.clientHeight || 54);
@@ -282,7 +260,6 @@ function drawSparkline(canvas) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  // Subtle horizontal grid lines (25%, 50%, 75%)
   ctx.strokeStyle = "rgba(255,255,255,0.06)";
   ctx.lineWidth = 1;
   for (const frac of [0.25, 0.5, 0.75]) {
@@ -308,20 +285,16 @@ function drawSparkline(canvas) {
     ctx.strokeStyle = stroke;
     ctx.lineWidth = 1.75;
     ctx.stroke();
-
-    if (fill) {
-      ctx.lineTo(offset + (series.length - 1) * step, h);
-      ctx.lineTo(offset, h);
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
+    ctx.lineTo(offset + (series.length - 1) * step, h);
+    ctx.lineTo(offset, h);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
   };
 
   drawSeries(state.gpuHistory, "#53c9a8", "rgba(83, 201, 168, 0.12)");
   drawSeries(state.vramHistory, "#dbb778", "rgba(219, 183, 120, 0.16)");
 
-  // Tiny legend
   ctx.font = "600 9px system-ui, sans-serif";
   ctx.fillStyle = "#dbb778";
   ctx.fillText("VRAM%", 6, 11);
@@ -329,7 +302,12 @@ function drawSparkline(canvas) {
   ctx.fillText("GPU%", 48, 11);
 }
 
-function createMonitorPanel(compact = false) {
+function setBar(bar, pct, baseColor) {
+  bar.style.width = `${Math.min(100, pct)}%`;
+  bar.style.backgroundColor = pctColor(pct, baseColor);
+}
+
+function createMonitorPanel(compact) {
   const root = document.createElement("div");
   root.className = "gap-rm-panel";
   if (compact) {
@@ -352,14 +330,14 @@ function createMonitorPanel(compact = false) {
     </div>
     <div class="gap-rm-metric">
       <div class="gap-rm-metric-top">
-        <span>ComfyUI VRAM <span style="color:#48c78e;font-weight:700" data-ref="budgetBadge"></span></span>
+        <span>ComfyUI VRAM <span style="color:#7e93a8" data-ref="activeSub"></span></span>
         <span class="gap-rm-metric-val" data-ref="comfyVramVal">--</span>
       </div>
       <div class="gap-rm-bar-bg"><div class="gap-rm-bar-fill" data-ref="comfyVramBar" style="width:0%"></div></div>
     </div>
     <div class="gap-rm-metric">
       <div class="gap-rm-metric-top">
-        <span>Total GPU VRAM <span style="color:#7e93a8" data-ref="vramSub"></span></span>
+        <span>Total GPU VRAM</span>
         <span class="gap-rm-metric-val" data-ref="vramVal">--</span>
       </div>
       <div class="gap-rm-bar-bg"><div class="gap-rm-bar-fill" data-ref="vramBar" style="width:0%"></div></div>
@@ -404,160 +382,131 @@ function createMonitorPanel(compact = false) {
 
   refs.freeBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
-    const prev = refs.freeBtn.textContent;
     refs.freeBtn.textContent = "Freeing…";
-    try {
-      await api.fetchApi("/free", {
+    await api
+      .fetchApi("/free", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ unload_models: true, free_memory: true }),
-      });
-    } catch (err) {
-      console.warn("[Geekatplay ResourceMonitor] /free error:", err);
-    } finally {
-      setTimeout(() => {
-        refs.freeBtn.textContent = prev;
-        pollOnce(true);
-      }, 450);
-    }
+      })
+      .catch((err) => console.warn("[Geekatplay ResourceMonitor] /free error:", err));
+    setTimeout(() => {
+      refs.freeBtn.textContent = "🧹 Free VRAM";
+      pollOnce(true);
+    }, 450);
   });
 
   const update = () => {
-    const s = state.stats;
-    if (!s) return;
-
-    refs.gpuName.textContent = s.gpu_name || "GPU";
-    const tp = [];
-    if (s.gpu_temp_c != null) tp.push(`${Math.round(s.gpu_temp_c)}°C`);
-    if (s.gpu_power_w != null) tp.push(`${Math.round(s.gpu_power_w)}W`);
-    refs.tempPower.textContent = tp.join(" · ") || "Telemetry Live";
-
     const activeLabel = state.rendering
       ? `${state.activeNodeLabel}${state.stepText ? ` · ${state.stepText}` : ""}`
       : state.errorText || (state.lastDurationSec != null ? `Done (${formatElapsed(state.lastDurationSec)})` : "Idle · Ready");
     refs.activeNode.textContent = activeLabel;
 
+    const s = state.stats;
+    if (state.offline || !s) {
+      refs.gpuName.textContent = state.offline ? "ComfyUI server offline" : "Detecting GPU…";
+      refs.tempPower.textContent = "--";
+      refs.timer.textContent = "";
+      return;
+    }
+
+    refs.gpuName.textContent = s.gpu_name;
+    const tp = [];
+    if (s.gpu_temp_c != null) tp.push(`${Math.round(s.gpu_temp_c)}°C`);
+    if (s.gpu_power_w != null) tp.push(`${Math.round(s.gpu_power_w)}W`);
+    refs.tempPower.textContent = tp.join(" · ");
+
     if (state.rendering && state.renderStartMs) {
       refs.timer.textContent = formatElapsed((Date.now() - state.renderStartMs) / 1000);
-    } else if (s.queue_pending > 0) {
-      refs.timer.textContent = `Queue: ${s.queue_pending}`;
+    } else if (s.queue_remaining > 0) {
+      refs.timer.textContent = `Queue: ${s.queue_remaining}`;
     } else {
       refs.timer.textContent = "";
     }
 
-    const budgetGb = Number(s.vram_budget_gb || 0);
-    const comfyVramGb = Number(s.comfy_vram_gb ?? s.torch_reserved_gb ?? 0);
-    const comfyPeakGb = Number(s.comfy_peak_gb ?? 0);
-    const comfyDenom = budgetGb > 0 ? budgetGb : Number(s.vram_total_gb || 1);
-    const comfyPct = Math.min(100, (comfyVramGb / Math.max(0.1, comfyDenom)) * 100);
-    refs.budgetBadge.textContent = budgetGb > 0 ? `[${budgetGb.toFixed(0)}GB CAP]` : "";
-    refs.comfyVramVal.textContent = budgetGb > 0
-      ? `${comfyVramGb.toFixed(2)} / ${budgetGb.toFixed(0)} GB (Peak ${comfyPeakGb.toFixed(2)}G)`
-      : `${comfyVramGb.toFixed(2)} GB (Peak ${comfyPeakGb.toFixed(2)}G)`;
-    refs.comfyVramBar.style.width = `${comfyPct}%`;
-    refs.comfyVramBar.style.backgroundColor = pctColor(comfyPct, "#48c78e");
+    const comfyPct = (s.comfy_vram_gb / Math.max(0.1, s.vram_total_gb)) * 100;
+    refs.comfyVramVal.textContent = `${s.comfy_vram_gb.toFixed(2)} GB (Peak ${s.comfy_peak_gb.toFixed(2)}G)`;
+    refs.activeSub.textContent = s.comfy_active_gb > 0 ? `(Active ${s.comfy_active_gb.toFixed(1)}G)` : "";
+    setBar(refs.comfyVramBar, comfyPct, "#48c78e");
 
-    const vramPct = Number(s.vram_pct || 0);
-    refs.vramVal.textContent = `${s.vram_used_gb.toFixed(1)} / ${s.vram_total_gb.toFixed(1)} GB (${vramPct.toFixed(0)}%)`;
-    refs.vramSub.textContent = s.torch_alloc_gb > 0 ? `(Active ${s.torch_alloc_gb.toFixed(1)}G)` : "";
-    refs.vramBar.style.width = `${Math.min(100, vramPct)}%`;
-    refs.vramBar.style.backgroundColor = pctColor(vramPct, "#dbb778");
+    refs.vramVal.textContent = `${s.vram_used_gb.toFixed(1)} / ${s.vram_total_gb.toFixed(1)} GB (${s.vram_pct.toFixed(0)}%)`;
+    setBar(refs.vramBar, s.vram_pct, "#dbb778");
 
-    const ramPct = Number(s.ram_pct || 0);
-    refs.ramVal.textContent = `${s.ram_used_gb.toFixed(1)} / ${s.ram_total_gb.toFixed(1)} GB (${ramPct.toFixed(0)}%)`;
-    refs.ramBar.style.width = `${Math.min(100, ramPct)}%`;
-    refs.ramBar.style.backgroundColor = pctColor(ramPct, "#5da9e9");
+    refs.ramVal.textContent = `${s.ram_used_gb.toFixed(1)} / ${s.ram_total_gb.toFixed(1)} GB (${s.ram_pct.toFixed(0)}%)`;
+    setBar(refs.ramBar, s.ram_pct, "#5da9e9");
 
-    const gpuPct = s.gpu_util_pct != null ? Number(s.gpu_util_pct) : 0;
-    refs.gpuVal.textContent = s.gpu_util_pct != null ? `${Math.round(gpuPct)}%` : "N/A";
-    refs.gpuBar.style.width = `${Math.min(100, gpuPct)}%`;
-    refs.gpuBar.style.backgroundColor = pctColor(gpuPct, "#53c9a8");
+    refs.gpuVal.textContent = s.gpu_util_pct != null ? `${Math.round(s.gpu_util_pct)}%` : "N/A";
+    setBar(refs.gpuBar, s.gpu_util_pct ?? 0, "#53c9a8");
 
-    const cpuPct = Number(s.cpu_pct || 0);
-    refs.cpuVal.textContent = `${Math.round(cpuPct)}%`;
-    refs.cpuBar.style.width = `${Math.min(100, cpuPct)}%`;
-    refs.cpuBar.style.backgroundColor = pctColor(cpuPct, "#8e7be8");
+    refs.cpuVal.textContent = `${Math.round(s.cpu_pct)}%`;
+    setBar(refs.cpuBar, s.cpu_pct, "#8e7be8");
 
-    refs.peakTxt.textContent = budgetGb > 0
-      ? `ComfyUI Peak: ${comfyPeakGb.toFixed(2)} / ${budgetGb.toFixed(0)} GB`
-      : `Peak Comfy: ${comfyPeakGb.toFixed(1)}G · GPU: ${Number(s.peak_vram_gb || 0).toFixed(1)}G`;
+    refs.peakTxt.textContent = `Peak Comfy: ${s.comfy_peak_gb.toFixed(1)}G · GPU: ${s.peak_vram_gb.toFixed(1)}G`;
     drawSparkline(refs.spark);
   };
 
-  return { root, update };
-}
-
-function updateTopPill() {
-  const pill = document.getElementById(PILL_ID);
-  if (!pill || !state.stats) return;
-  const s = state.stats;
-  const dot = pill.querySelector(".gap-rm-dot");
-  const txt = pill.querySelector("[data-ref='pillTxt']");
-  if (dot) {
-    dot.className = `gap-rm-dot${s.vram_pct >= 90 ? " hot" : state.rendering || (s.gpu_util_pct || 0) >= 60 ? " busy" : ""}`;
-  }
-  if (txt) {
-    const budgetGb = Number(s.vram_budget_gb || 0);
-    const comfyGb = Number(s.comfy_vram_gb ?? s.torch_reserved_gb ?? 0);
-    const vramLabel = budgetGb > 0
-      ? `Comfy ${comfyGb.toFixed(1)}/${budgetGb.toFixed(0)}G [${budgetGb.toFixed(0)}G CAP]`
-      : `Comfy ${comfyGb.toFixed(1)}G · GPU ${s.vram_used_gb.toFixed(1)}/${s.vram_total_gb.toFixed(0)}G`;
-    const gpuStr = s.gpu_util_pct != null ? ` · ${Math.round(s.gpu_util_pct)}%` : "";
-    const stepStr = state.rendering && state.stepText ? ` · ${state.stepText}` : "";
-    txt.textContent = `${vramLabel} · RAM ${Math.round(s.ram_used_gb)}/${Math.round(s.ram_total_gb)}G${gpuStr}${stepStr}`;
-  }
+  // DOM widgets are hidden (display: none) while their node is off-screen or collapsed.
+  const isVisible = () => root.isConnected && root.offsetParent !== null;
+  return { root, view: { update, isVisible } };
 }
 
 function notifyAll() {
-  updateTopPill();
-  for (const fn of subscribers) {
-    try {
-      fn();
-    } catch {
-      /* ignore detached views */
-    }
-  }
+  for (const view of views) view.update();
 }
 
-async function pollOnce(fresh = false) {
-  if (document.hidden && !fresh) return;
+function anyViewVisible() {
+  for (const view of views) if (view.isVisible()) return true;
+  return false;
+}
+
+async function pollOnce(fresh) {
   try {
     const resp = await api.fetchApi(`/geekatplay/system_stats${fresh ? "?fresh=1" : ""}`, { cache: "no-store" });
-    if (!resp.ok) return;
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
+    state.offline = false;
     state.stats = data;
-    state.vramHistory.push(Number(data.vram_pct || 0));
-    state.gpuHistory.push(Number(data.gpu_util_pct || 0));
-    state.ramHistory.push(Number(data.ram_pct || 0));
+    state.vramHistory.push(data.vram_pct);
+    state.gpuHistory.push(data.gpu_util_pct ?? 0);
     if (state.vramHistory.length > HISTORY_LEN) state.vramHistory.shift();
     if (state.gpuHistory.length > HISTORY_LEN) state.gpuHistory.shift();
-    if (state.ramHistory.length > HISTORY_LEN) state.ramHistory.shift();
-    if (!state.rendering && data.queue_running > 0) {
-      state.rendering = true;
-      state.renderStartMs = state.renderStartMs || Date.now();
+    // Execution events only reach the tab that queued the prompt; an empty queue means nothing runs.
+    if (data.queue_remaining === 0 && state.rendering) {
+      state.rendering = false;
+      state.stepText = "";
     }
-    notifyAll();
   } catch {
-    /* ignore transient network hiccups */
+    state.offline = true;
   }
+  notifyAll();
 }
 
-function startPolling() {
-  if (pollTimer) return;
-  pollOnce(true);
-  pollTimer = setInterval(() => pollOnce(false), 1000);
+// Chained timer: the next request is scheduled only after the previous one finished.
+async function pollLoop() {
+  const active = !document.hidden && anyViewVisible();
+  if (active) await pollOnce(false);
+  setTimeout(pollLoop, active ? POLL_MS : IDLE_CHECK_MS);
 }
 
 function makeDraggable(box, handle) {
-  let dragging = false;
   let startX = 0;
   let startY = 0;
   let origLeft = 0;
   let origTop = 0;
 
+  const onMove = (e) => {
+    const nx = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, origLeft + (e.clientX - startX)));
+    const ny = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, origTop + (e.clientY - startY)));
+    box.style.left = `${nx}px`;
+    box.style.top = `${ny}px`;
+  };
+  const onUp = () => {
+    window.removeEventListener("mousemove", onMove);
+    window.removeEventListener("mouseup", onUp);
+  };
+
   handle.addEventListener("mousedown", (e) => {
     if (e.target.closest("button")) return;
-    dragging = true;
     const rect = box.getBoundingClientRect();
     box.style.right = "auto";
     box.style.left = `${rect.left}px`;
@@ -566,50 +515,33 @@ function makeDraggable(box, handle) {
     startY = e.clientY;
     origLeft = rect.left;
     origTop = rect.top;
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
     e.preventDefault();
-  });
-
-  window.addEventListener("mousemove", (e) => {
-    if (!dragging) return;
-    const nx = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, origLeft + (e.clientX - startX)));
-    const ny = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, origTop + (e.clientY - startY)));
-    box.style.left = `${nx}px`;
-    box.style.top = `${ny}px`;
-  });
-
-  window.addEventListener("mouseup", () => {
-    dragging = false;
   });
 }
 
-let hudUnsub = null;
+let hudView = null;
 
-export function toggleResourceHUD(forceState) {
+function toggleResourceHUD(forceState) {
   injectStyles();
   const existing = document.getElementById(HUD_ID);
   const shouldOpen = forceState !== undefined ? Boolean(forceState) : !existing;
 
   if (!shouldOpen) {
-    if (existing) existing.remove();
-    if (hudUnsub) {
-      subscribers.delete(hudUnsub);
-      hudUnsub = null;
-    }
-    try {
-      localStorage.setItem(STORAGE_HUD_OPEN, "0");
-    } catch {}
+    existing?.remove();
+    views.delete(hudView);
+    hudView = null;
+    localStorage.setItem(STORAGE_HUD_OPEN, "0");
     return;
   }
-
   if (existing) return;
+
   const box = document.createElement("div");
   box.id = HUD_ID;
-
   const hdr = document.createElement("div");
   hdr.className = "gap-rm-hud-hdr";
-  hdr.innerHTML = `
-    <span class="gap-rm-hud-title"><span class="gap-rm-dot"></span> Geekatplay Live Monitor</span>
-  `;
+  hdr.innerHTML = `<span class="gap-rm-hud-title"><span class="gap-rm-dot"></span> Geekatplay Live Monitor</span>`;
   const closeBtn = document.createElement("button");
   closeBtn.className = "gap-rm-hud-close";
   closeBtn.textContent = "×";
@@ -622,52 +554,10 @@ export function toggleResourceHUD(forceState) {
   document.body.appendChild(box);
   makeDraggable(box, hdr);
 
-  hudUnsub = panel.update;
-  subscribers.add(hudUnsub);
-  panel.update();
-  try {
-    localStorage.setItem(STORAGE_HUD_OPEN, "1");
-  } catch {}
-}
-
-function attachTopPill() {
-  injectStyles();
-  if (document.getElementById(PILL_ID)) return;
-
-  const pill = document.createElement("button");
-  pill.id = PILL_ID;
-  pill.type = "button";
-  pill.title = "Toggle Geekatplay Live GPU / VRAM / RAM Resource Monitor HUD";
-  pill.innerHTML = `<span class="gap-rm-dot"></span><span data-ref="pillTxt">VRAM -- · RAM --</span>`;
-  pill.addEventListener("click", () => toggleResourceHUD());
-
-  const tryMount = () => {
-    if (document.getElementById(PILL_ID)) return true;
-    const templatesBtn = document.getElementById("geekatplay-templates-top-btn");
-    if (templatesBtn && templatesBtn.parentElement) {
-      templatesBtn.insertAdjacentElement("afterend", pill);
-      return true;
-    }
-    const menuGroup =
-      app.menu?.settingsGroup?.element ||
-      document.querySelector(".comfyui-menu-right") ||
-      document.querySelector(".actionbar-container") ||
-      document.querySelector(".comfyui-menu .flex") ||
-      document.querySelector(".comfy-menu");
-    if (menuGroup) {
-      menuGroup.prepend(pill);
-      return true;
-    }
-    return false;
-  };
-
-  if (!tryMount()) {
-    let tries = 0;
-    const t = setInterval(() => {
-      tries += 1;
-      if (tryMount() || tries >= 25) clearInterval(t);
-    }, 500);
-  }
+  hudView = panel.view;
+  views.add(hudView);
+  localStorage.setItem(STORAGE_HUD_OPEN, "1");
+  pollOnce(true);
 }
 
 function hookExecutionEvents() {
@@ -682,7 +572,7 @@ function hookExecutionEvents() {
   });
 
   api.addEventListener("executing", (event) => {
-    const nodeId = event?.detail;
+    const nodeId = event.detail;
     if (!nodeId) {
       if (state.rendering && state.renderStartMs) {
         state.lastDurationSec = (Date.now() - state.renderStartMs) / 1000;
@@ -699,8 +589,8 @@ function hookExecutionEvents() {
   });
 
   api.addEventListener("progress", (event) => {
-    const d = event?.detail;
-    if (d && typeof d.value === "number" && typeof d.max === "number" && d.max > 0) {
+    const d = event.detail;
+    if (d && d.max > 0) {
       state.stepText = `Step ${d.value}/${d.max}`;
       notifyAll();
     }
@@ -724,17 +614,20 @@ function hookExecutionEvents() {
 app.registerExtension({
   name: EXTENSION_NAME,
 
+  actionBarButtons: [
+    {
+      icon: "icon-[lucide--activity] size-4",
+      label: "Monitor",
+      tooltip: "Toggle the Geekatplay live GPU / VRAM / RAM monitor",
+      onClick: () => toggleResourceHUD(),
+    },
+  ],
+
   async setup() {
     injectStyles();
-    attachTopPill();
     hookExecutionEvents();
-    startPolling();
-
-    try {
-      if (localStorage.getItem(STORAGE_HUD_OPEN) === "1") {
-        toggleResourceHUD(true);
-      }
-    } catch {}
+    if (localStorage.getItem(STORAGE_HUD_OPEN) === "1") toggleResourceHUD(true);
+    pollLoop();
   },
 
   async beforeRegisterNodeDef(nodeType, nodeData) {
@@ -744,8 +637,6 @@ app.registerExtension({
     nodeType.prototype.onNodeCreated = function () {
       const res = origCreated?.apply(this, arguments);
       injectStyles();
-      startPolling();
-
       const panel = createMonitorPanel(true);
       const widget = this.addDOMWidget("resource_monitor_hud", "geekatplay_resource_monitor", panel.root, {
         getValue: () => undefined,
@@ -753,22 +644,18 @@ app.registerExtension({
         serialize: false,
       });
       widget.serialize = false;
-      widget.options = { ...(widget.options || {}), serialize: false };
       widget.computeSize = (width) => [Math.max(320, width), 282];
 
-      this.__gapResMonUpdate = panel.update;
-      subscribers.add(panel.update);
-      panel.update();
+      this.__gapResMonView = panel.view;
+      views.add(panel.view);
+      panel.view.update();
       this.setSize([Math.max(this.size?.[0] ?? 0, 360), Math.max(this.size?.[1] ?? 0, 395)]);
       return res;
     };
 
     const origRemoved = nodeType.prototype.onRemoved;
     nodeType.prototype.onRemoved = function () {
-      if (this.__gapResMonUpdate) {
-        subscribers.delete(this.__gapResMonUpdate);
-        this.__gapResMonUpdate = null;
-      }
+      views.delete(this.__gapResMonView);
       return origRemoved?.apply(this, arguments);
     };
   },

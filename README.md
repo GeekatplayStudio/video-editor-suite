@@ -33,7 +33,7 @@ Direct a multi-shot film inside one ComfyUI node: shots, `@imageN` references, f
 
 | 8 GB Low-VRAM MiniMax H3 Turbo | Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5) |
 | --- | --- |
-| ![8GB Low-VRAM MiniMax H3 Workflow](docs/assets/screenshot-8gb-lowvram.png) | ![Side-by-Side Model Showdown Workflow](docs/assets/screenshot-wow-showdown.png) |
+| ![8GB Low-VRAM MiniMax H3 Workflow](docs/assets/screenshot-8gb-lowvram.png) | ![Side-by-Side Model Showdown Workflow](docs/assets/screenshot-model-showdown.png) |
 
 ---
 
@@ -42,7 +42,7 @@ Direct a multi-shot film inside one ComfyUI node: shots, `@imageN` references, f
 - **Workflow Catalog Browser (`js/geekatplay_catalog.js`):** the **Templates** action-bar button, a menu entry, a canvas menu entry and the `GeekatplayCatalogLauncher` node, all backed by `GET /geekatplay/video_catalog`.
 - **Live Resource Monitor (`js/geekatplay_resource_monitor.js`, `GeekatplayResourceMonitor`):** shows ComfyUI VRAM, total GPU VRAM, system RAM, GPU load, CPU load, temperature and power (NVIDIA only), peak VRAM, a 60-second history, the running node and step, an elapsed timer and a **Free VRAM** button. It polls once a second while the HUD or a monitor node is visible.
 - **Low-VRAM helper (`GeekatplayLowVRAMOptimizer`):** caps width, height and frame count to a VRAM tier (`8GB Ultra-Low`, `12GB Balanced`, `16GB Comfort`, `24GB Workstation`), outputs matching `VAEDecodeTiled` tile sizes, and can empty the cache or unload models at that point of the graph. It does not limit how much VRAM ComfyUI uses. Memory is managed by ComfyUI itself; start it with `--lowvram` or `--reserve-vram` for that.
-- **34 workflows in `workflows/`:** workflows `01`-`12` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player; `GAPVideoExporter` writes the file to `output/Geekatplay/VideoEditorSuite` and previews it on its own node. Other workflows end in `SaveVideo`, `GAPVideoExporter` or `GAPTimelineResult`. Each workflow has a note with the models it needs. The LTX workflows use `GAPIntAffine` instead of an external math node pack.
+- **34 workflows in `workflows/`:** workflows `01`-`12` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player; `GAPVideoExporter` writes the file to `output/Geekatplay/VideoEditorSuite` and previews it on its own node. Other workflows end in `SaveVideo`, `GAPVideoExporter` or `GAPTimelineResult`. Each workflow has a note with the models it needs. The LTX workflows use `GAPIntAffine` or core math nodes instead of an external math node pack.
 - **Editorial finishing nodes (no AI models):** trim, reverse, loop, ping-pong, speed ramps, freeze holds, picture-in-picture, crossfades/wipes/slides, animated text, audio-bed mixing with ducking, and export to MP4, MOV, WebM, MKV or GIF.
 - **Node namespaces:** the timeline and editing nodes use the `GAP` prefix; the nodes added later use `Geekatplay/VideoSuite`. All node IDs are prefixed, so the pack should not collide with other packs.
 
@@ -110,8 +110,8 @@ Each one has a `GeekatplayResourceMonitor` node and a note listing its models. W
 | `00` | **[Master Workflow Catalog](workflows/00%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20Master%20Workflow%20Catalog.json)** | `0GB` | Starter hub: Catalog Launcher node, Live Resource Monitor, VRAM matrix and Local Director bridge |
 | `01` | **[MiniMax H3 T2V / I2V Fast (24GB)](workflows/01%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20T2V%20I2V%20Fast%20%2824GB%29.json)** | `24GB` | `pruned_int8_convrot` checkpoint, 8-step Turbo LoRA and native stereo audio; optional first frame for I2V |
 | `02` | **[MiniMax H3 R2V Character Lock (24GB)](workflows/02%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20R2V%20Character%20Lock%20%2824GB%29.json)** | `24GB` | Locks actor, wardrobe, scene style and voice with `<Picture 1>`, `<Picture 2>`, `<Audio 1>` |
-| `03` | **[MiniMax H3 Low-VRAM Turbo (8GB)](workflows/03%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Low-VRAM%20Turbo%20%288GB%29.json)** | `8GB` | NVFP4 text encoder on the CPU, 832x480 / 81-frame caps, tiled VAE decode and cache purges. Start ComfyUI with `--lowvram` |
-| `04` | **[MiniMax H3 Two-Pass Upscale](workflows/04%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Two-Pass%20Upscale.json)** | `16GB` | 864x480 draft, latent upscale to 1536x864 (about 1.8x) and a 6-step refine; Pass-1 audio goes straight to the export |
+| `03` | **[MiniMax H3 Low-VRAM Turbo (8GB)](workflows/03%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Low-VRAM%20Turbo%20%288GB%29.json)** | `8GB` | NVFP4 text encoder on the CPU, 832x480 / 73-frame caps, tiled VAE decode and cache purges. Start ComfyUI with `--lowvram` |
+| `04` | **[MiniMax H3 Two-Pass Upscale](workflows/04%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Two-Pass%20Upscale.json)** | `16GB` | 1024x576 draft, 1.5x latent upscale to 1536x864 and a 6-step refine; Pass-1 audio goes straight to the export |
 | `05` | **[LTX-2.5 Stereo Audio-to-Video 1440p](workflows/05%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20LTX-2.5%20Stereo%20Audio-to-Video%201440p.json)** | `24GB` | LTX-2.5 22B distilled driven by your stereo track: 1280x704, then 2x latent upscale to 2560x1408 |
 | `06` | **[MiniMax H3 Actor Recast & Motion Swap](workflows/06%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20MiniMax%20H3%20Actor%20Recast%20%26%20Motion%20Swap.json)** | `24GB` | Put a new actor (`<Picture 1>`) into a driving video (`<Video 1>` + `<Audio 1>`) |
 | `07` | **[AI Music Video (MiniMax Music 3 to LTX-2.5)](workflows/07%20-%20Geekatplay%20Video%20Editor%20Suite%20-%20AI%20Music%20Video%20%28MiniMax%20Music%203%20to%20LTX-2.5%29.json)** | `24GB` | Music 3 composes a stereo song, then LTX-2.5 renders a video synced to it |
@@ -162,9 +162,11 @@ Inputs and outputs are in the **[Node Reference](docs/node-reference.md)**.
 
 ## Editorial Preview GIFs
 
-| Transition Showcase | Clip Editor Export | Full Edit Chain + Music Bed |
-| --- | --- | --- |
-| ![Transition Showcase](docs/assets/transition-showcase.gif) | ![Clip Editor Export](docs/assets/clip-editor-export.gif) | ![Full Edit Chain](docs/assets/full-edit-chain.gif) |
+Real renders of the editing workflows on the example airship clip (CPU only, no AI models).
+
+| Transition Showcase | Clip Editor Export | Full Edit Chain + Music Bed | Overlay Showcase |
+| --- | --- | --- | --- |
+| ![Transition Showcase](docs/assets/transition-showcase.gif) | ![Clip Editor Export](docs/assets/clip-editor-export.gif) | ![Full Edit Chain](docs/assets/full-edit-chain.gif) | ![Overlay Showcase](docs/assets/overlay-showcase.gif) |
 
 ---
 

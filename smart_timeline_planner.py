@@ -80,6 +80,14 @@ def _coerce_int(value, fallback):
         return int(fallback)
 
 
+def _coerce_seed(value):
+    if value is None or value == "":
+        return None
+    if isinstance(value, int):
+        return value
+    return max(0, _coerce_int(value, 0))
+
+
 def _coerce_float(value, fallback):
     try:
         return float(value)
@@ -504,6 +512,7 @@ class GAPSmartTimelinePlanner:
                     "duration_frames": segment["length"],
                     "duration_seconds": segment["length"] / float(frame_rate),
                     "entrypoint": contract["entrypoint"] if contract else segment["execution_lane"],
+                    "recommended_workflows": contract["recommended_workflows"] if contract else [],
                     "prompt": segment["prompt"],
                 }
             )
@@ -570,7 +579,7 @@ class GAPSmartTimelinePlanner:
         default_guide_strength = _clamp(_coerce_float(defaults.get("guide_strength", 1.0), 1.0), 0.0, 1.0)
         default_prompt = str(defaults.get("prompt", "") or "").strip()
         default_negative_prompt = str(defaults.get("negative_prompt", "") or "").strip()
-        default_seed = defaults.get("seed")
+        default_seed = _coerce_seed(defaults.get("seed"))
 
         summary_lines = [
             f"Smart Timeline Planner | fps={effective_frame_rate} | defaults={default_width}x{default_height}",
@@ -620,7 +629,7 @@ class GAPSmartTimelinePlanner:
                 0.0,
                 1.0,
             )
-            seed = raw_segment.get("seed", default_seed)
+            seed = _coerce_seed(raw_segment.get("seed", default_seed))
             speech_audio = self._resolve_asset(
                 raw_segment,
                 "speech_audio",

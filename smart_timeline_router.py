@@ -81,16 +81,11 @@ class GAPSmartTimelineRouter:
             segment_id = str(queue_item.get("segment_id", f"segment_{slot:03d}"))
             execution_lane = str(queue_item.get("execution_lane", "unknown"))
             mode = str(queue_item.get("mode", "unknown"))
-            contract = queue_item.get("contract")
-            workflow_hint = ""
-            if isinstance(contract, dict):
-                recommended_workflows = contract.get("recommended_workflows")
-                if isinstance(recommended_workflows, list) and recommended_workflows:
-                    workflow_hint = str(recommended_workflows[0])
+            recommended_workflows = queue_item.get("recommended_workflows") or []
 
             line = f"- slot {slot} | id={segment_id} | lane={execution_lane} | mode={mode}"
-            if workflow_hint:
-                line += f" | workflow={workflow_hint}"
+            if recommended_workflows:
+                line += f" | workflow={recommended_workflows[0]}"
             summary_lines.append(line)
 
         return (

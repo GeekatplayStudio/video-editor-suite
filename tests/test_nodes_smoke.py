@@ -276,8 +276,8 @@ class NodeSmokeTest(unittest.TestCase):
             "defaults": {"width": 96, "height": 64, "duration_seconds": 0.5, "prompt": "global look"},
             "music_track": {"audio": "tone.wav", "gain": 0.5},
             "segments": [
-                {"id": "a", "mode": "t2v", "prompt": "street | rain"},
-                {"id": "b", "mode": "i2v", "image": "red.png", "guide_strength": 0.7},
+                {"id": "a", "mode": "t2v", "prompt": "street | rain", "seed": "random"},
+                {"id": "b", "mode": "i2v", "image": "red.png", "guide_strength": 0.7, "seed": "7"},
                 {"id": "c", "mode": "v2v", "prompt": "clip", "video": self.clip, "start": 30, "duration_frames": 10},
                 {"id": "d", "mode": "fflf", "prompt": "sweep", "first_frame": "red.png", "last_frame": "blue.png"},
             ],
@@ -286,11 +286,13 @@ class NodeSmokeTest(unittest.TestCase):
         self.assertEqual((director_data, segment_count, duration_frames), ("{}", 4, 52))
         routed = router.GAPSmartTimelineRouter().route_timeline("{}", plan)
         self.assertEqual(routed[5:8], (2, 1, 1))
+        self.assertIn("| workflow=", routed[8])
 
         pick = selector.GAPSmartTimelineContractSelector()
         self.assertEqual(pick.select_contract("[]", "array index", 9, 0, routed[1])[17], 0)
         image_contract = pick.select_contract("[]", "array index", 2, 0, routed[1])
-        self.assertEqual(image_contract[7:10] + image_contract[17:18], ("b", "i2v", "GAPDirector", 1))
+        self.assertEqual(image_contract[7:10] + image_contract[16:18], ("b", "i2v", "GAPDirector", 7, 1))
+        self.assertEqual(pick.select_contract("[]", "array index", 1, 0, routed[1])[16], 0)
         director_inputs = director_bridge.GAPSmartTimelineDirectorBridge().build_director_inputs("{}", "", image_contract[0])
         self.assertEqual((director_inputs[2], director_inputs[4], director_inputs[8], director_inputs[13]), (12, 24.0, "0.70", 1))
 

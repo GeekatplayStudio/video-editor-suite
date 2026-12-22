@@ -27,7 +27,7 @@ from typing import Any
 
 import numpy as np
 import psutil
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 import torch
 import torch.nn.functional as F
 
@@ -144,7 +144,7 @@ def _preferred_h3_checkpoint(preference: str) -> str:
 H3_VRAM_PRESETS = {
     "24GB Fast": {"width": 1344, "height": 768, "length": 124, "tiled_vae": False},
     "12-16GB Balanced": {"width": 1024, "height": 576, "length": 124, "tiled_vae": True},
-    "8GB Ultra-Low": {"width": 832, "height": 480, "length": 81, "tiled_vae": True},
+    "8GB Ultra-Low": {"width": 832, "height": 480, "length": 73, "tiled_vae": True},
 }
 
 H3_ACCELERATOR_MODES = {
@@ -156,7 +156,7 @@ H3_ACCELERATOR_MODES = {
 
 H3_DURATION_MAP = {
     "Preset Default": None,
-    "8GB Safe (~3.4s / 81f)": 81,
+    "8GB Safe (~3s / 73f)": 73,
     "5s (~124f)": 124,
     "8s (~192f)": 192,
     "10s (~243f)": 243,
@@ -279,7 +279,7 @@ class GeekatplayH3AcceleratorConfig:
 
 
 LOW_VRAM_CAPS = {
-    "8GB Ultra-Low": {"max_pixels": 832 * 480, "max_frames": 81, "vae_tile_size": 256, "vae_temporal_size": 32},
+    "8GB Ultra-Low": {"max_pixels": 832 * 480, "max_frames": 73, "vae_tile_size": 256, "vae_temporal_size": 32},
     "12GB Balanced": {"max_pixels": 1024 * 576, "max_frames": 124, "vae_tile_size": 384, "vae_temporal_size": 48},
     "16GB Comfort": {"max_pixels": 1280 * 704, "max_frames": 192, "vae_tile_size": 512, "vae_temporal_size": 64},
     "24GB Workstation": {"max_pixels": 1344 * 768, "max_frames": 362, "vae_tile_size": 768, "vae_temporal_size": 96},
@@ -304,7 +304,7 @@ class GeekatplayLowVRAMOptimizer:
                 ),
                 "requested_width": ("INT", {"default": 832, "min": 64, "max": 4096, "step": 32}),
                 "requested_height": ("INT", {"default": 480, "min": 64, "max": 4096, "step": 32}),
-                "requested_frames": ("INT", {"default": 81, "min": 5, "max": 362, "step": 1}),
+                "requested_frames": ("INT", {"default": 73, "min": 5, "max": 362, "step": 1}),
                 "purge_stage": (
                     [PURGE_NONE, PURGE_CACHE, PURGE_UNLOAD],
                     {
@@ -466,7 +466,7 @@ def _load_reference_image(image_ref: str, width: int, height: int) -> torch.Tens
             f"GeekatplayLocalDirectorBridge: reference image '{image_ref}' was not found in ComfyUI's input, output, or temp directory."
         )
     with Image.open(resolved) as img:
-        arr = np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
+        arr = np.asarray(ImageOps.exif_transpose(img).convert("RGB"), dtype=np.float32) / 255.0
     return torch.from_numpy(arr).unsqueeze(0)
 
 
@@ -797,7 +797,7 @@ def _load_banner_font(size: int):
 
 
 def _render_label_banner(width: int, height: int, text: str, accent_rgb: tuple[int, int, int]) -> torch.Tensor:
-    img = Image.new("RGB", (max(32, width), max(16, height)), (14, 19, 27))
+    img = Image.new("RGB", (width, height), (14, 19, 27))
     draw = ImageDraw.Draw(img)
     draw.rectangle([0, height - 3, width, height], fill=accent_rgb)
     font = _load_banner_font(max(12, int(height * 0.48)))

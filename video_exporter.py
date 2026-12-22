@@ -136,16 +136,18 @@ def _resolve_output_path(filename_prefix: str, width: int, height: int, extensio
     return output_path, relative_path.replace(os.sep, "/")
 
 
-def _add_video_stream(container, container_name: str, requested_codec: str, frame_rate: int, width: int, height: int, pixel_format: str, preset: str, crf: int, bitrate: str):
+def _add_video_stream(container, container_name: str, requested_codec: str, frame_rate: int, images: torch.Tensor, pixel_format: str, preset: str, crf: int, bitrate: str):
     candidates = _unique_codec_candidates(requested_codec, CONTAINER_VIDEO_CODECS[container_name])
     last_error = None
     for codec in candidates:
         try:
             stream = container.add_stream(codec, rate=frame_rate)
-            stream.width = width
-            stream.height = height
-            stream.pix_fmt = pixel_format
-            if pixel_format.startswith("yuv"):
+            # The pixel_format menu offers formats that not every codec can encode, such as rgb24 for libx264
+            supported = [fmt.name for fmt in stream.codec_context.codec.video_formats or ()]
+            stream_format = pixel_format if not supported or pixel_format in supported else supported[0]
+            stream.height, stream.width = _encoded_size(images, stream_format)
+            stream.pix_fmt = stream_format
+            if stream_format.startswith("yuv"):
                 stream.codec_context.colorspace = BT709
                 stream.codec_context.color_primaries = BT709
                 stream.codec_context.color_trc = BT709
@@ -287,15 +289,14 @@ class GAPVideoExporter:
     ):
         images = _normalize_images(images)
         if pixel_format == "auto":
-            pixel_format = "yuv422p10le" if video_codec == "prores_ks" and container in {"mov", "mkv"} else PIXEL_FORMAT_DEFAULTS[container]
-        height, width = _encoded_size(images, pixel_format)
+            pixel_format = PIXEL_FORMAT_DEFAULTS[container]
 
         frame_rate = max(1, int(frame_rate))
         duration_seconds = images.shape[0] / float(frame_rate)
         output_path, relative_path = _resolve_output_path(
             filename_prefix,
-            width,
-            height,
+            int(images.shape[2]),
+            int(images.shape[1]),
             CONTAINER_EXTENSIONS[container],
         )
 
@@ -309,8 +310,7 @@ class GAPVideoExporter:
                 container,
                 video_codec,
                 frame_rate,
-                width,
-                height,
+                images,
                 pixel_format,
                 preset,
                 int(crf),

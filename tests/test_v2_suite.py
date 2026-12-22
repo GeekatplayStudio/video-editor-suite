@@ -148,7 +148,7 @@ class VideoSuiteV2Test(unittest.TestCase):
         passthrough, sw, sh, sf, tile, temp, report = result["result"]
         self.assertEqual(passthrough, {"marker": 123})
         self.assertLessEqual(sw * sh, 832 * 480 + 32 * 32)
-        self.assertEqual(sf, 81)
+        self.assertEqual(sf, 73)
         self.assertEqual((tile, temp), (256, 32))
         self.assertIn("8GB Ultra-Low", report)
 

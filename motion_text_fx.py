@@ -79,30 +79,40 @@ class GAPMotionTextFX:
         return red, green, blue, alpha
 
     @staticmethod
-    def _load_font(font_size: int):
+    def _load_font(font_size: int, text: str):
         windir = os.environ.get("WINDIR", r"C:\Windows")
         font_candidates = [
             os.path.join(windir, "Fonts", "arial.ttf"),
             os.path.join(windir, "Fonts", "segoeui.ttf"),
             os.path.join(windir, "Fonts", "verdana.ttf"),
             os.path.join(windir, "Fonts", "tahoma.ttf"),
+            os.path.join(windir, "Fonts", "msyh.ttc"),
+            os.path.join(windir, "Fonts", "YuGothM.ttc"),
+            os.path.join(windir, "Fonts", "malgun.ttf"),
+            os.path.join(windir, "Fonts", "seguisym.ttf"),
             os.path.join(os.path.dirname(Image.__file__), "fonts", "DejaVuSans.ttf"),
             "arial.ttf",
             "DejaVuSans.ttf",
             "LiberationSans-Regular.ttf",
             "NotoSans-Regular.ttf",
+            "NotoSansCJK-Regular.ttc",
         ]
 
-        seen = set()
-        for font_name in font_candidates:
-            if font_name in seen:
-                continue
-            seen.add(font_name)
+        chars = {ch for ch in text if not ch.isspace()}
+        best_font, best_covered = None, -1
+        for font_name in dict.fromkeys(font_candidates):
             try:
-                return ImageFont.truetype(font_name, font_size)
-            except Exception:
+                font = ImageFont.truetype(font_name, font_size)
+            except OSError:
                 continue
-        return ImageFont.load_default()
+            # A missing glyph draws the same box as an unassigned code point, so keep the font that draws the most of the text
+            missing = bytes(font.getmask("\uffff"))
+            covered = sum(bytes(font.getmask(ch)) != missing for ch in chars)
+            if covered == len(chars):
+                return font
+            if covered > best_covered:
+                best_font, best_covered = font, covered
+        return best_font or ImageFont.load_default()
 
     @staticmethod
     def _text_position(position: str, frame_size: tuple[int, int], text_size: tuple[int, int], margin_x: int, margin_y: int) -> tuple[int, int]:
@@ -126,7 +136,7 @@ class GAPMotionTextFX:
         """Straight-alpha RGBA layer in [0, 1] holding the text box and text."""
         overlay = Image.new("RGBA", frame_size, (0, 0, 0, 0))
         draw = ImageDraw.Draw(overlay)
-        font = cls._load_font(font_size)
+        font = cls._load_font(font_size, text)
         text_bbox = draw.multiline_textbbox((0, 0), text, font=font, stroke_width=stroke_width, spacing=4)
         text_w = text_bbox[2] - text_bbox[0]
         text_h = text_bbox[3] - text_bbox[1]
@@ -251,8 +261,8 @@ class GAPMotionTextFX:
         images, waveform = self._apply_speed_ramp(images, waveform, frame_rate, sample_rate, ramp_start_frame, ramp_end_frame, ramp_start_speed, ramp_end_speed)
 
         text = str(overlay_text or "").strip()
-        if text:
-            start_frame = max(0, min(int(text_start_frame), images.shape[0] - 1))
+        start_frame = max(0, int(text_start_frame))
+        if text and start_frame < images.shape[0]:
             end_frame = images.shape[0] if int(text_end_frame) <= 0 else max(start_frame + 1, min(int(text_end_frame), images.shape[0]))
             overlay = self._render_text_overlay(
                 (images.shape[2], images.shape[1]),

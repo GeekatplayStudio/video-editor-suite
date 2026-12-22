@@ -51,8 +51,16 @@ function setExpanded(node, host, editor, expanded) {
 }
 
 // Switching or reloading a workflow keeps the old graph and its nodes alive without removing them.
+// A parked editor ignores run updates, so it reads its runs again when its graph comes back.
 function parkInactive() {
-    for (const editor of mounted.values()) if (!editor.onScreen()) editor.park();
+    for (const editor of mounted.values()) {
+        if (!editor.onScreen()) {
+            if (!editor.parked) editor.park();
+        } else if (editor.parked) {
+            editor.parked = false;
+            editor.loadRuns();
+        }
+    }
 }
 
 function mount(node, host, widget) {
@@ -67,13 +75,15 @@ function mount(node, host, widget) {
     editor.expanded = false;
     editor.onScreen = () => node.graph?.rootGraph === app.graph;
     editor.park = () => {
+        editor.parked = true;
         editor.suspend();
         setExpanded(node, host, editor, false);
     };
     editor.toggleExpanded = () => setExpanded(node, host, editor, !editor.expanded);
     host.replaceChildren(editor.root);
     mounted.set(node, editor);
-    new ResizeObserver(parkInactive).observe(host);
+    editor.hostObserver = new ResizeObserver(parkInactive);
+    editor.hostObserver.observe(host);
 }
 
 function filmSource(node) {
@@ -108,7 +118,7 @@ function filmPlayer(editor, run) {
         path.textContent = `Saved in output/${file.subfolder}/${file.filename}`;
     };
     show("film");
-    return [video, h("div.row", {}, select(clips, "film", show, { title: "Play the film or one shot", ariaLabel: "Video to play" }), h("div.spacer"), copy), path];
+    return [video, h("div.row", {}, select(clips.map(([id, label]) => [id, label]), "film", show, { title: "Play the film or one shot", ariaLabel: "Video to play" }), h("div.spacer"), copy), path];
 }
 
 // ComfyUI's undo also watches the window. It reads this event again on the next frame, so once the
@@ -150,11 +160,11 @@ app.registerExtension({
     setup() {
         document.head.append(h("link", { rel: "stylesheet", href: new URL("./timeline_editor.css", import.meta.url).href }));
         api.addEventListener("geekatplay.timeline.run", ({ detail }) => {
-            for (const editor of mounted.values()) editor.onRun(detail);
+            for (const editor of mounted.values()) if (editor.onScreen()) editor.onRun(detail);
         });
         // Runs continue on the server while the page is disconnected.
         api.addEventListener("reconnected", () => {
-            for (const editor of mounted.values()) editor.loadRuns();
+            for (const editor of mounted.values()) if (editor.onScreen()) editor.loadRuns();
         });
     },
 
@@ -196,6 +206,7 @@ app.registerExtension({
             const editor = mounted.get(this);
             mounted.delete(this);
             updateFilms();
+            editor?.hostObserver.disconnect();
             editor?.overlay?.remove();
             editor?.dispose();
             onRemoved?.apply(this, arguments);

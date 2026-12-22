@@ -13,7 +13,8 @@
   ],
   "tags": [
     {"text": "@image1 meets @image10, not \\@image1 or me@image1.com", "tags": [1, 10]},
-    {"text": "(@image2) @image3's hat @image4x @@image5", "tags": [2, 3]}
+    {"text": "(@image2) @image3's hat @image4x @@image5", "tags": [2, 3]},
+    {"text": "猫在@image1里跑, café@image2", "tags": [1, 2]}
   ],
   "modes": [
     {"roles": [], "mode": "t2v"},

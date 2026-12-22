@@ -53,6 +53,11 @@ export function openProject(text) {
     project.shots = project.shots.map((shot, index) => ({ ...newShot(index + 1), ...shot, references: renumber(shot.references ?? []) }));
     project.transitions = project.transitions.map((transition) => ({ treatment: "cut", frames: 12, prompt: "", seed: null, ...transition }));
     project.music_tracks = project.music_tracks.map((track) => ({ start_frame: 0, trim_in: 0, trim_out: null, gain_db: 0, fade_in: 0, fade_out: 0, mute: false, loop: false, ...track }));
+    // Frame counts are whole numbers, truncated as Python's int() does.
+    for (const shot of project.shots) shot.editorial_frames = Math.trunc(shot.editorial_frames);
+    for (const transition of project.transitions) transition.frames = Math.trunc(transition.frames);
+    for (const track of project.music_tracks) track.start_frame = Math.trunc(track.start_frame);
+    project.markers = [...new Set(project.markers.map(Math.trunc))].sort((a, b) => a - b);
     return project;
 }
 

@@ -5,7 +5,7 @@ import {
     moveShot, musicRegion, newId, newProject, openProject, orphanedTransitions, projectFps, resolveMode, rollCut, seconds, setDuration, shotStatus, snapFrame, timecode, transitionBetween,
 } from "./timeline_editor_core.js";
 import { Transport } from "./timeline_editor_audio.js";
-import { ImageViewer, MODEL_SECTIONS, ModelPicker, ShotDialog, TransitionDialog, hasSavedDraft } from "./timeline_editor_dialogs.js";
+import { ImageViewer, MODEL_SECTIONS, ModelPicker, ShotDialog, TransitionDialog, draftKey } from "./timeline_editor_dialogs.js";
 import { button, field, followPointer, h, isolate, select } from "./timeline_editor_dom.js";
 
 const PREFIX = "/geekatplay/timeline";
@@ -34,7 +34,7 @@ export class TimelineEditor {
         this.tab = "details";
         this.runs = [];
         this.dialogs = new Set();
-        this.transport = new Transport((asset) => [this.viewUrl(asset), this.mediaUrl("/audio", asset)], (message) => this.notify(message, "error"));
+        this.transport = new Transport((asset) => [this.viewUrl(asset), this.api.apiURL(PREFIX + this.mediaPath("/audio", asset))], (message) => this.notify(message, "error"));
         this.build();
         this.load(text);
         this.loadProfiles();
@@ -59,9 +59,9 @@ export class TimelineEditor {
         return this.api.apiURL(`/view?${new URLSearchParams({ filename: name, subfolder, type })}`);
     }
 
-    mediaUrl(path, asset) {
+    mediaPath(path, asset) {
         const { name, subfolder, type } = asset.file;
-        return this.api.apiURL(`${PREFIX}${path}?${new URLSearchParams({ filename: name, subfolder, type })}`);
+        return `${path}?${new URLSearchParams({ filename: name, subfolder, type })}`;
     }
 
     outputUrl(file) {
@@ -89,6 +89,7 @@ export class TimelineEditor {
 
     async loadProfiles() {
         const result = await this.request("/profiles");
+        if (this.disposed) return;
         if (result.error) return this.notify(result.error, "error");
         this.profiles = result.profiles;
         this.enhancers = result.enhancers;
@@ -121,8 +122,7 @@ export class TimelineEditor {
         this.selection = { kind: "shot", id: findById(this.project.shots, view.selected_shot_id)?.id ?? this.project.shots[0]?.id ?? null };
         this.zoom = view.zoom > 0 ? view.zoom : null;
         this.report = null;
-        this.run = null;
-        this.runs = [];
+        this.forget();
         this.refresh();
         this.setPlayhead(Number.isFinite(view.playhead_frame) ? view.playhead_frame : 0);
         if (!text?.trim()) this.save();
@@ -135,8 +135,20 @@ export class TimelineEditor {
         this.saveText(JSON.stringify(this.project));
     }
 
+    // State that belongs to the project shown, not to the next one.
+    forget() {
+        this.run = null;
+        this.runs = [];
+        this.changedFrom = null;
+        this.batchReport = null;
+        this.cancelling = false;
+        this.preview = null;
+        this.musicPreview = null;
+        this.insertion = null;
+    }
+
     // One undoable change. The callback edits a copy, so a failed edit leaves nothing half done.
-    commit(change) {
+    commit(change, keepPlaying = false) {
         if (this.locked) return this.notify(this.locked, "error");
         const before = JSON.stringify(this.project), next = JSON.parse(before);
         const result = change(next);
@@ -144,12 +156,12 @@ export class TimelineEditor {
         if (JSON.stringify(next) === before) return result;
         next.revision = this.project.revision + 1;
         this.history.push(before);
-        this.adopt(next);
+        this.adopt(next, keepPlaying);
         return result;
     }
 
-    adopt(project) {
-        this.stop();
+    adopt(project, keepPlaying = false) {
+        if (!keepPlaying) this.stop();
         this.project = project;
         this.refresh();
         this.setPlayhead(Math.min(this.playhead, this.timeline.total_frames));
@@ -164,6 +176,7 @@ export class TimelineEditor {
         if (!text) return;
         const project = JSON.parse(text), switched = project.project_id !== this.project.project_id;
         project.revision = this.project.revision + 1;
+        if (switched) this.forget();
         this.adopt(project);
         if (switched) this.loadRuns();
     }
@@ -171,8 +184,7 @@ export class TimelineEditor {
     replaceProject(project) {
         this.locked = null;
         this.history.push(JSON.stringify(this.project));
-        this.run = null;
-        this.runs = [];
+        this.forget();
         this.selection = { kind: "shot", id: project.shots[0]?.id ?? null };
         this.zoom = null;
         this.adopt(openProject(JSON.stringify(project)));
@@ -180,6 +192,7 @@ export class TimelineEditor {
     }
 
     refresh() {
+        this.drafts = null;
         this.timeline = compileTimeline(this.project);
         this.spans = new Map(this.timeline.shots.map((span) => [span.shot_id, span]));
         const { kind, id } = this.selection;
@@ -255,6 +268,9 @@ export class TimelineEditor {
         this.root = h("div.editor", {}, this.header, this.tracks, this.transportBar, this.notice, h("div.lower", {}, this.monitor, this.inspector));
         isolate(this.root);
         this.root.addEventListener("keydown", (event) => this.onKey(event));
+        // Fields commit on change; until then the typed text lives only in the field.
+        this.root.addEventListener("input", (event) => { this.pending = event.target; });
+        this.root.addEventListener("change", () => { this.pending = null; });
         this.ruler.addEventListener("pointerdown", (event) => this.scrubFrom(event));
         this.scroller.addEventListener("scroll", () => this.drawCanvases());
         this.scroller.addEventListener("wheel", (event) => this.onWheel(event), { passive: false });
@@ -267,40 +283,54 @@ export class TimelineEditor {
         });
     }
 
-    render() {
+    // A run update redraws only what shows runs, so fields being edited stay as they are.
+    render(full = true) {
+        this.fullRender ||= full;
         if (this.drawing || this.disposed) return;
         this.drawing = requestAnimationFrame(() => {
             this.drawing = null;
-            const focused = this.root.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+            const active = this.root.contains(document.activeElement) ? document.activeElement : null, key = active?.dataset.key;
             this.zoom ??= this.fitZoom();
-            this.renderHeader();
-            this.renderInspector();
-            this.renderTransport();
+            if (this.fullRender) {
+                this.renderHeader();
+                this.renderInspector();
+                this.renderTransport();
+            } else {
+                this.headerRest.querySelector('[data-key="generate"]').replaceWith(this.generateButton());
+                if (this.tab === "results" || this.tab === "details" && this.shownRun !== this.runKey()) this.renderInspector();
+            }
+            this.fullRender = false;
             this.renderTracks();
             this.syncPlayhead();
-            if (focused) this.root.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+            const next = key && this.root.querySelector(`[data-key="${CSS.escape(key)}"]`);
+            // A field with uncommitted text keeps its own element, so the text and caret survive.
+            if (next && next !== active && active === this.pending) next.replaceWith(active);
+            (active === this.pending ? active : next)?.focus({ preventScroll: true });
         });
     }
 
     renderHeader() {
-        const { project, run } = this, running = run?.status === "running";
-        const number = (key, label, value, change, props = {}) => field(label, h("input.input.number", { type: "number", value, dataset: { key }, onchange: (event) => { if (event.target.value !== "") this.commit((next) => change(next, Math.round(Number(event.target.value)))); this.render(); }, ...props }));
+        const { project } = this;
         this.renderModels();
         this.headerRest.replaceChildren(
             button("Model files…", () => new ModelPicker(this), { dataset: { key: "models" }, title: "Search the models and see which files each one needs" }),
             field("Project", h("input.input", { value: project.name, dataset: { key: "name" }, onchange: (event) => this.commit((next) => { next.name = event.target.value.trim() || "Untitled"; }) })),
-            number("width", "Width", project.output.width, (next, value) => { next.output.width = Math.max(64, Math.floor(value / 2) * 2); }, { step: 2 }),
-            number("height", "Height", project.output.height, (next, value) => { next.output.height = Math.max(64, Math.floor(value / 2) * 2); }, { step: 2 }),
-            number("fps", "FPS", this.fps, (next, value) => this.changeFps(next, value), { min: 1, max: 240, title: "Keeps every shot's length in seconds, rounded to whole frames" }),
-            number("seed", "Seed", project.seed, (next, value) => { next.seed = Math.max(0, value); }, { min: 0 }),
+            this.input("width", "Width", project.output.width, (next, value) => { next.output.width = Math.max(64, Math.floor(value / 2) * 2); }, { step: 2 }),
+            this.input("height", "Height", project.output.height, (next, value) => { next.output.height = Math.max(64, Math.floor(value / 2) * 2); }, { step: 2 }),
+            this.input("fps", "FPS", this.fps, (next, value) => this.changeFps(next, value), { min: 1, max: 240, title: "Keeps every shot's length in seconds, rounded to whole frames" }),
+            this.input("seed", "Seed", project.seed, (next, value) => { next.seed = Math.max(0, Math.round(value)); }, { min: 0 }),
             h("div.spacer"),
             button("↶", () => this.undo(), { title: "Undo (Ctrl+Z)", ariaLabel: "Undo", disabled: !this.history.past.length, dataset: { key: "undo" } }),
             button("↷", () => this.redo(), { title: "Redo (Ctrl+Shift+Z)", ariaLabel: "Redo", disabled: !this.history.future.length, dataset: { key: "redo" } }),
             button("Import", () => this.importProject(), { title: "Open a project archive (.zip), a project or an older Smart Timeline plan (.json)" }),
             button("Export", () => this.exportProject(), { title: "Save the project with copies of its images and music" }),
             button(this.expanded ? "Close Editor" : "Expand Editor", () => this.toggleExpanded?.(), { dataset: { key: "expand" } }),
-            running ? button(this.cancelling ? "Cancelling…" : "Cancel", () => this.cancelRun(), { disabled: !!this.cancelling, dataset: { key: "generate" } })
-                : button("Generate", () => this.generate(), { className: "gtl-button gtl-primary", disabled: !!this.starting, dataset: { key: "generate" }, title: "Render every shot, save each one, then build the film" }));
+            this.generateButton());
+    }
+
+    generateButton() {
+        return this.run?.status === "running" ? button(this.cancelling ? "Cancelling…" : "Cancel", () => this.cancelRun(), { disabled: !!this.cancelling, dataset: { key: "generate" } })
+            : button("Generate", () => this.generate(), { className: "gtl-button gtl-primary", disabled: !!this.starting, dataset: { key: "generate" }, title: "Render every shot, save each one, then build the film" });
     }
 
     renderModels() {
@@ -317,12 +347,12 @@ export class TimelineEditor {
     }
 
     changeFps(project, fps) {
-        const before = projectFps(project), next = Math.max(1, Math.min(240, fps)), convert = (frames) => Math.round(frames * next / before);
+        const before = projectFps(project), next = Math.max(1, Math.min(240, Math.round(fps))), convert = (frames) => Math.round(frames * next / before);
         project.fps.numerator = next;
         for (const shot of project.shots) shot.editorial_frames = Math.max(1, convert(shot.editorial_frames));
-        for (const transition of project.transitions) transition.frames = Math.max(1, convert(transition.frames));
+        for (const transition of project.transitions) if (transition.frames) transition.frames = Math.max(1, convert(transition.frames));
         for (const track of project.music_tracks) track.start_frame = convert(track.start_frame);
-        project.markers = project.markers.map(convert);
+        project.markers = [...new Set(project.markers.map(convert))];
     }
 
     renderTransport() {
@@ -366,6 +396,7 @@ export class TimelineEditor {
             ...music.map((track) => h("button.label.music-row", { type: "button", onclick: () => this.select("music", track.id), title: findAsset(project, track.asset_id).label, dataset: { key: `music-label-${track.id}` } }, h("span.clip", {}, `♪ ${findAsset(project, track.asset_id).label}`), track.mute ? h("span.muted", {}, "muted") : h("span.muted", {}, `${track.gain_db} dB`))),
             h("div.label.add-music-row", {}, button("+ Music", () => this.pickMusic(), { title: "Add a music file", dataset: { key: "add-music" } })));
 
+        this.drafts ??= new Set(project.shots.filter((shot) => localStorage.getItem(draftKey(project, shot.id)) !== null).map((shot) => shot.id));
         const blocks = [], prompts = [], cells = [];
         for (const span of spans) {
             const shot = findById(shown.project.shots, span.shot_id);
@@ -419,7 +450,7 @@ export class TimelineEditor {
         const text = activePrompt(shot), broken = hasRemovedTag(text);
         return h("div.card", { style: { left, width } },
             h(`button.card-text${broken ? ".broken" : ""}`, { type: "button", title: "Open the shot editor", onclick: () => this.openShot(shot.id), dataset: { key: `prompt-${shot.id}` } },
-                h("span.card-lines", {}, hasSavedDraft(this.project, shot.id) ? h("em", {}, "Unapplied draft. ") : null, text.trim() || "Click to write a prompt")),
+                h("span.card-lines", {}, this.drafts.has(shot.id) ? h("em", {}, "Unapplied draft. ") : null, text.trim() || "Click to write a prompt")),
             h("div.strip", {}, shot.references.length > 2 ? h("span.muted", {}, String(shot.references.length)) : null, this.references(shot).map((item, index) => h("button.strip-item", { type: "button", title: `${item.label}. Click to enlarge.`, onclick: () => this.view(shot, index), dataset: { key: `ref-${shot.references[index].binding_id}` } },
                 h("img", { src: item.url, alt: item.label, draggable: false, loading: "lazy" }), h("span", {}, shot.references[index].tag.replace("@image", "@"))))));
     }
@@ -456,7 +487,7 @@ export class TimelineEditor {
         const id = track.asset_id;
         if (!this.peaks.has(id)) {
             this.peaks.set(id, null);
-            this.request(this.mediaUrl("/peaks", findAsset(this.project, id)).split(PREFIX)[1]).then((result) => {
+            this.request(this.mediaPath("/peaks", findAsset(this.project, id))).then((result) => {
                 this.peaks.set(id, result);
                 this.render();
             });
@@ -662,7 +693,13 @@ export class TimelineEditor {
     async play() {
         const from = this.playhead >= this.timeline.total_frames ? 0 : Math.floor(this.playhead);
         this.playButton.textContent = "… Loading";
-        const started = await this.transport.play(this.score, from);
+        let started;
+        try {
+            started = await this.transport.play(this.score, from);
+        } catch (error) {
+            this.stop();
+            return this.notify(`Sound could not start: ${error.message}`, "error");
+        }
         if (!started || this.disposed) return;
         this.playButton.textContent = "❚❚ Pause";
         const follow = () => {
@@ -698,7 +735,7 @@ export class TimelineEditor {
 
     seek(frame) {
         this.setPlayhead(frame);
-        if (this.scrubAudio) this.transport.scrub(this.score, frame);
+        if (this.scrubAudio) this.transport.scrub(this.score, frame).catch((error) => this.notify(`Sound could not start: ${error.message}`, "error"));
     }
 
     scrubFrom(event) {
@@ -776,24 +813,12 @@ export class TimelineEditor {
         this.monitorLabel.textContent = `${shot.name} · storyboard${clip?.state === "stale" ? ", the rendered clip is out of date" : ", not rendered yet"}`;
     }
 
+    // Markers can be placed while listening, so this edit must not stop the music.
     toggleMarker() {
         const frame = Math.floor(this.playhead);
-        this.commitWhilePlaying((project) => {
+        this.commit((project) => {
             project.markers = project.markers.includes(frame) ? project.markers.filter((marker) => marker !== frame) : [...project.markers, frame].sort((a, b) => a - b);
-        });
-    }
-
-    // Markers can be placed while listening, so this edit must not stop the music.
-    commitWhilePlaying(change) {
-        const { stop } = this;
-        this.stop = () => {};
-        const frame = this.playhead;
-        try {
-            this.commit(change);
-        } finally {
-            this.stop = stop;
-        }
-        this.playhead = frame;
+        }, true);
     }
 
     // ---- shots ----
@@ -812,6 +837,7 @@ export class TimelineEditor {
     removeShot(id) {
         const index = this.project.shots.findIndex((shot) => shot.id === id);
         this.commit((project) => deleteShot(project, id));
+        localStorage.removeItem(draftKey(this.project, id));
         this.select("shot", (this.project.shots[index] ?? this.project.shots.at(-1))?.id ?? null);
     }
 
@@ -862,10 +888,11 @@ export class TimelineEditor {
     }
 
     async addMusic(files, event) {
-        const start = event && this.scroller.contains(event.target) ? Math.max(0, Math.round(this.frameAt(event))) : 0;
+        const start = event && this.scroller.contains(event.target) ? Math.max(0, Math.round(this.frameAt(event))) : 0, projectId = this.project.project_id;
         for (const file of files) {
             this.notify(`Uploading ${file.name}…`);
             const result = await this.measured(await this.upload(file, "audio"));
+            if (this.disposed || this.project.project_id !== projectId) return;
             if (result.error) return this.notify(result.error, "error");
             const track = { id: newId("music"), asset_id: result.asset.asset_id, start_frame: start, trim_in: 0, trim_out: null, gain_db: 0, fade_in: 0, fade_out: 0, mute: false, loop: false };
             this.commit((project) => {
@@ -878,8 +905,11 @@ export class TimelineEditor {
     }
 
     async replaceMusic(trackId, file) {
+        const projectId = this.project.project_id;
         const result = await this.measured(await this.upload(file, "audio"));
+        if (this.disposed || this.project.project_id !== projectId) return;
         if (result.error) return this.notify(result.error, "error");
+        if (!findById(this.project.music_tracks, trackId)) return this.notify("The music track was removed while its new file was uploading.", "error");
         this.commit((project) => {
             const track = findById(project.music_tracks, trackId);
             project.assets.push(result.asset);
@@ -892,7 +922,7 @@ export class TimelineEditor {
     // Read the real waveform before accepting a file, so unreadable audio never enters the project.
     async measured(result) {
         if (result.error) return result;
-        const peaks = await this.request(this.mediaUrl("/peaks", result.asset).split(PREFIX)[1]);
+        const peaks = await this.request(this.mediaPath("/peaks", result.asset));
         if (peaks.error) return peaks;
         result.asset.duration = peaks.duration;
         this.peaks.set(result.asset.asset_id, peaks);
@@ -909,17 +939,25 @@ export class TimelineEditor {
     renderInspector() {
         const issues = this.report?.issues ?? [], errors = issues.filter((issue) => issue.level === "error").length;
         const tab = (key, label) => button(label, () => { this.tab = key; this.render(); }, { role: "tab", ariaSelected: String(this.tab === key), dataset: { key: `tab-${key}` } });
-        const content = { details: () => this.detailsPanel(), project: () => this.projectPanel(), checks: () => this.checksPanel(), results: () => this.resultsPanel() }[this.tab]();
-        const scroll = this.inspector.querySelector(".gtl-panel")?.scrollTop ?? 0;
-        // Leave a playing result alone; progress updates would restart it.
-        if (this.tab === "results" && this.shownTab === "results" && Array.from(this.inspector.querySelectorAll("video")).some((video) => !video.paused)) {
-            this.inspector.querySelector(".gtl-run-status")?.replaceWith(this.runStatus());
+        const tabs = h("div.tabs", { role: "tablist" }, tab("details", "Details"), tab("project", "Project"), tab("checks", errors ? `Checks (${errors})` : issues.length ? "Checks •" : "Checks"), tab("results", "Results"));
+        const shown = this.inspector.querySelector(".gtl-panel"), runKey = this.runKey();
+        // Progress alone redraws only the status block, so result videos keep their place and a playing one is never restarted.
+        if (this.tab === "results" && this.shownTab === "results" && (this.shownRun === runKey || Array.from(shown.querySelectorAll("video")).some((video) => !video.paused))) {
+            shown.querySelector(".gtl-run-status")?.replaceWith(this.runStatus());
+            this.inspector.firstChild.replaceWith(tabs);
             return;
         }
         this.shownTab = this.tab;
-        const panel = h("div.panel", { role: "tabpanel" }, content);
-        this.inspector.replaceChildren(h("div.tabs", { role: "tablist" }, tab("details", "Details"), tab("project", "Project"), tab("checks", errors ? `Checks (${errors})` : issues.length ? "Checks •" : "Checks"), tab("results", "Results")), panel);
-        panel.scrollTop = scroll;
+        this.shownRun = runKey;
+        const panel = h("div.panel", { role: "tabpanel" }, { details: () => this.detailsPanel(), project: () => this.projectPanel(), checks: () => this.checksPanel(), results: () => this.resultsPanel() }[this.tab]());
+        this.inspector.replaceChildren(tabs, panel);
+        panel.scrollTop = shown?.scrollTop ?? 0;
+    }
+
+    // Everything the Results list shows apart from the progress of the clip being rendered.
+    runKey() {
+        const { run } = this;
+        return JSON.stringify([this.runs.map((item) => [item.run_id, item.status]), run?.run_id, run?.final, Object.values(run?.items ?? {}).map(({ status, file, error }) => [status, file, error])]);
     }
 
     input(key, label, value, change, props = {}) {
@@ -1097,7 +1135,7 @@ export class TimelineEditor {
         if (run.status !== "running") this.cancelling = false;
         if (finished(before) !== finished(run) || before?.status !== run.status) this.check();
         this.onRuns();
-        this.render();
+        this.render(false);
     }
 
     runStatus() {

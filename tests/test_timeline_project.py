@@ -47,9 +47,21 @@ class TimelineTest(unittest.TestCase):
         for source in ("{", "[]", {"project_id": "../x"}, {"project_id": "p", "schema_version": 2}, {"project_id": "p", "shots": [{"id": "a", "editorial_frames": 0}]},
                        {"project_id": "p", "shots": [{"id": "a", "editorial_frames": float("nan")}]}, {"project_id": "p", "fps": {"numerator": 24000, "denominator": 1001}},
                        {"project_id": "p", "shots": [{"id": "a", "editorial_frames": 1}, {"id": "a", "editorial_frames": 1}]},
-                       {"project_id": "p", "shots": [{"id": "a", "editorial_frames": 1, "references": [{"asset_id": "missing"}]}]}):
+                       {"project_id": "p", "shots": [{"id": "a", "editorial_frames": 1, "references": [{"asset_id": "missing"}]}]},
+                       {"project_id": "p", "fps": {"denominator": 0}}, {"project_id": "p", "fps": {"denominator": 1.5}},
+                       {"project_id": "p", "model": {"components": [1]}}, {"project_id": "p", "model": {"settings": "abc"}},
+                       {"project_id": "p", "music_tracks": [{"id": "m", "asset_id": ["a"]}]}):
             with self.subTest(source=source), self.assertRaises(project.ProjectError):
                 project.normalize_project(source)
+
+    def test_rejects_two_transitions_for_one_cut(self):
+        with self.assertRaises(project.ProjectError):
+            document({"shots": [["a", 24], ["b", 24]], "transitions": [["a", "b", "crossfade", 6], ["a", "b", "cut", 0]]})
+
+    def test_rejects_malformed_planner_documents(self):
+        for plan in ({"segments": [{"duration_frames": "abc"}]}, {"segments": [], "audio_tracks": ["song.mp3"]}, {"segments": [], "audio_tracks": [{"audio": "song.mp3", "length": "abc"}]}):
+            with self.subTest(plan=plan), self.assertRaises(project.ProjectError):
+                project.project_from_plan(plan)
 
     def test_removed_and_unknown_mentions_are_reported(self):
         shot = document()["shots"][0]

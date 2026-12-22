@@ -3,6 +3,7 @@
 import hashlib
 import math
 import os
+import uuid
 import wave
 from fractions import Fraction
 
@@ -27,14 +28,16 @@ def frame_sample(frame, fps):
 
 
 class VideoWriter:
-    """Writes H.264/AAC MP4 one frame at a time; the file only appears under its real name once complete."""
+    """Writes H.264/AAC MP4 one frame at a time; the file only appears under its real name once complete and verified."""
 
     def __init__(self, path, width, height, fps, crf, audio=None):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         self.path = path
         self.partial = f"{path}.partial"
+        self.width, self.height, self.fps = width, height, fps
         self.audio = audio
         self.frames = 0
+        self.info = None
         self.container = av.open(self.partial, "w", format="mp4", options={"movflags": "+faststart"})
         self.stream = self.container.add_stream("libx264", rate=fps, options={"crf": str(crf), "preset": "medium"})
         self.stream.width, self.stream.height, self.stream.pix_fmt = width, height, "yuv420p"
@@ -57,15 +60,21 @@ class VideoWriter:
         return self
 
     def __exit__(self, error, *_):
-        if error is None:
-            self.container.mux(self.stream.encode(None))
-            if self.audio is not None:
-                self._write_audio()
-        self.container.close()
-        if error is None:
-            os.replace(self.partial, self.path)
-        else:
-            os.remove(self.partial)
+        try:
+            try:
+                if error is None:
+                    self.container.mux(self.stream.encode(None))
+                    if self.audio is not None:
+                        self._write_audio()
+            finally:
+                self.container.close()
+            if error is None:
+                self.info = check_video(self.partial, self.width, self.height, self.fps, self.frames, None if self.audio is None else self.frames / self.fps)
+                os.replace(self.partial, self.path)
+        finally:
+            # The container only creates its file when the first packet is written.
+            if os.path.exists(self.partial):
+                os.remove(self.partial)
 
     def _write_audio(self):
         samples = np.clip(self.audio, -1.0, 1.0).astype(np.float32)
@@ -145,12 +154,17 @@ def check_video(path, width, height, fps, frames, audio_seconds=None):
     return info
 
 
-def has_audio(path):
+def audio_seconds(path):
+    """Decoded length of the first audio stream, or None when the file has no playable audio."""
     try:
         with av.open(path) as container:
-            return bool(container.streams.audio) and next(container.decode(audio=0), None) is not None
+            if not container.streams.audio:
+                return None
+            stream = container.streams.audio[0]
+            samples = sum(frame.samples for frame in container.decode(stream))
+            return samples / stream.rate if samples else None
     except av.error.FFmpegError:
-        return False
+        return None
 
 
 def decode_audio(path, start=0.0, end=None):
@@ -179,13 +193,21 @@ def decode_audio(path, start=0.0, end=None):
 def write_wav(path, samples):
     """32-bit PCM master of a generated soundtrack."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    partial = f"{path}.partial"
-    with wave.open(partial, "wb") as handle:
-        handle.setnchannels(2)
-        handle.setsampwidth(4)
-        handle.setframerate(SAMPLE_RATE)
-        handle.writeframes((np.clip(samples, -1.0, 1.0).T.astype(np.float64) * (2 ** 31 - 1)).astype("<i4").tobytes())
-    os.replace(partial, path)
+    # Unique, so concurrent writers of the same file never share one partial file.
+    partial = f"{path}.{uuid.uuid4().hex[:8]}.partial"
+    try:
+        with wave.open(partial, "wb") as handle:
+            handle.setnchannels(2)
+            handle.setsampwidth(4)
+            handle.setframerate(SAMPLE_RATE)
+            # One second at a time: float64 is needed for exact int32 scaling, but not for the whole file at once.
+            for start in range(0, samples.shape[1], SAMPLE_RATE):
+                chunk = np.clip(samples[:, start:start + SAMPLE_RATE], -1.0, 1.0).T.astype(np.float64)
+                handle.writeframes((chunk * (2 ** 31 - 1)).astype("<i4").tobytes())
+        os.replace(partial, path)
+    except BaseException:
+        os.remove(partial)
+        raise
 
 
 def waveform_peaks(path, per_second=100):

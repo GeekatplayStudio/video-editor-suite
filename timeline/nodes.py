@@ -141,6 +141,7 @@ class GAPTimelineSaveShot(io.ComfyNode):
             ],
             outputs=[],
             is_output_node=True,
+            not_idempotent=True,
             is_dev_only=True,
         )
 
@@ -168,7 +169,6 @@ class GAPTimelineSaveShot(io.ComfyNode):
                     previous = index
                 writer.write(frame)
                 progress.update(1)
-        media.check_video(os.path.join(folder, master), width, height, fps, len(indexes))
 
         sound = None
         if audio is not None:

@@ -38,7 +38,7 @@ class DraftDialog extends EditorDialog {
     }
 
     get draftKey() {
-        return `geekatplay.timeline.draft.${this.editor.project.project_id}.${this.itemId}`;
+        return draftKey(this.editor.project, this.itemId);
     }
 
     get dirty() {
@@ -63,8 +63,16 @@ class DraftDialog extends EditorDialog {
 
     saveDraft() {
         clearTimeout(this.saveTimer);
-        if (this.dirty) localStorage.setItem(this.draftKey, JSON.stringify({ draft: this.draft, assets: this.newAssets ?? [] }));
+        // Keep every image the draft shows: an undo can drop one from the project before the draft is reopened.
+        if (this.dirty) localStorage.setItem(this.draftKey, JSON.stringify({ draft: this.draft, assets: (this.draft.references ?? []).map((reference) => this.asset(reference.asset_id)) }));
         else localStorage.removeItem(this.draftKey);
+        this.editor.drafts = null;
+    }
+
+    dropDraft() {
+        clearTimeout(this.saveTimer);
+        localStorage.removeItem(this.draftKey);
+        this.editor.drafts = null;
     }
 
     restoreDraft() {
@@ -77,8 +85,7 @@ class DraftDialog extends EditorDialog {
     }
 
     discard() {
-        localStorage.removeItem(this.draftKey);
-        clearTimeout(this.saveTimer);
+        this.dropDraft();
         this.close();
     }
 
@@ -104,7 +111,7 @@ class DraftDialog extends EditorDialog {
         this.footer.querySelector(".gtl-question")?.remove();
         this.actions.hidden = true;
         const question = h("div.row.question", { role: "alertdialog", ariaLabel: "Unapplied changes" }, h("span", {}, "This draft has changes that are not applied."),
-            button("Save Draft", () => { this.saveDraft(); next(); }), button("Discard", () => { localStorage.removeItem(this.draftKey); clearTimeout(this.saveTimer); next(); }), button("Continue Editing", back, { className: "gtl-button gtl-primary" }));
+            button("Save Draft", () => { this.saveDraft(); next(); }), button("Discard", () => { this.dropDraft(); next(); }), button("Continue Editing", back, { className: "gtl-button gtl-primary" }));
         this.footer.append(question);
         question.lastChild.focus();
     }
@@ -116,7 +123,7 @@ class DraftDialog extends EditorDialog {
     }
 }
 
-export const hasSavedDraft = (project, itemId) => localStorage.getItem(`geekatplay.timeline.draft.${project.project_id}.${itemId}`) !== null;
+export const draftKey = (project, itemId) => `geekatplay.timeline.draft.${project.project_id}.${itemId}`;
 
 export class ShotDialog extends DraftDialog {
     constructor(editor, shotId) {
@@ -141,7 +148,7 @@ export class ShotDialog extends DraftDialog {
         const restored = this.restoreDraft();
         this.message.replaceChildren();
         if (restored) {
-            this.message.append("Restored your unapplied draft. ", button("Use the applied version", () => { localStorage.removeItem(this.draftKey); this.load(shotId); }));
+            this.message.append("Restored your unapplied draft. ", button("Use the applied version", () => { this.dropDraft(); this.load(shotId); }));
         }
         this.build();
         this.preview();

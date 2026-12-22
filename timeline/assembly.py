@@ -21,7 +21,6 @@ def cut_segment(master, path, frames, width, height, fps, soundtrack):
                 writer.write(image)
     finally:
         reader.close()
-    media.check_video(path, width, height, fps, frames, None if soundtrack is None else frames / fps)
 
 
 def _blend(before, after, progress, treatment):
@@ -75,7 +74,7 @@ def assemble(path, timeline, masters, bridges, width, height, fps, soundtrack, o
     finally:
         for open_reader in readers.values():
             open_reader.close()
-    return media.check_video(path, width, height, fps, total, None if soundtrack is None else total / fps)
+    return writer.info
 
 
 def soundtrack(project, timeline, music, generated):

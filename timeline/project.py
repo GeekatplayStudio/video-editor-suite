@@ -17,13 +17,18 @@ EDITORIAL_EFFECTS = ("crossfade", "wipe_left", "wipe_right", "slide_left", "slid
 TREATMENTS = ("cut", "bridge") + EDITORIAL_EFFECTS
 
 ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}")
-TAG_PATTERN = re.compile(r"(?<![\w@\\])@image(\d+)(?!\w)")
-REMOVED_PATTERN = re.compile(r"(?<![\w@\\])@removed\([^)]*\)")
+# ASCII, like the JavaScript patterns in timeline_editor_core.js.
+TAG_PATTERN = re.compile(r"(?<![\w@\\])@image(\d+)(?!\w)", re.ASCII)
+REMOVED_PATTERN = re.compile(r"(?<![\w@\\])@removed\([^)]*\)", re.ASCII)
 QUOTE_PATTERN = re.compile(r"\"([^\"]+)\"|“([^”]+)”")
 
 
 class ProjectError(ValueError):
     """The project document cannot be used as it is."""
+
+
+class NotFound(ProjectError):
+    """A run, clip or media file the request names does not exist."""
 
 
 def new_id(prefix):
@@ -60,6 +65,14 @@ def _records(value, label):
     return value
 
 
+def _object(value, label):
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ProjectError(f"{label} must be an object.")
+    return value
+
+
 def _unique(records, key, label):
     ids = [record[key] for record in records]
     if len(set(ids)) != len(ids):
@@ -92,7 +105,7 @@ def _normalize_shot(raw, index, assets):
     references = []
     for number, reference in enumerate(_records(raw.get("references"), f"{name}: references"), 1):
         asset_id = reference.get("asset_id")
-        if asset_id not in assets:
+        if not isinstance(asset_id, str) or asset_id not in assets:
             raise ProjectError(f"{name}: @image{number} points to an asset that is not in the project.")
         role = reference.get("role")
         references.append({
@@ -136,7 +149,7 @@ def _normalize_transition(raw):
 
 
 def _normalize_music(raw, assets):
-    if raw.get("asset_id") not in assets:
+    if not isinstance(raw.get("asset_id"), str) or raw["asset_id"] not in assets:
         raise ProjectError("A music track points to an asset that is not in the project.")
     trim_in = float(_number(raw.get("trim_in"), "Music trim", 0, default=0))
     trim_out = raw.get("trim_out")
@@ -172,7 +185,7 @@ def normalize_project(source):
 
     fps = source.get("fps") if isinstance(source.get("fps"), dict) else {}
     numerator = int(_number(fps.get("numerator"), "Frame rate", 1, 240, default=24))
-    if int(_number(fps.get("denominator"), "Frame rate", 1, default=1)) != 1:
+    if _number(fps.get("denominator"), "Frame rate", default=1) != 1:
         raise ProjectError("Only whole-number frame rates are supported.")
 
     assets = [_normalize_asset(raw) for raw in _records(source.get("assets"), "assets")]
@@ -182,6 +195,9 @@ def normalize_project(source):
     _unique(shots, "id", "shot")
     transitions = [_normalize_transition(raw) for raw in _records(source.get("transitions"), "transitions")]
     _unique(shots + transitions, "id", "shot or transition")
+    pairs = [(transition["from_shot"], transition["to_shot"]) for transition in transitions]
+    if len(set(pairs)) != len(pairs):
+        raise ProjectError("Two transitions join the same pair of shots. Keep one of them.")
     music = [_normalize_music(raw, known) for raw in _records(source.get("music_tracks"), "music_tracks")]
     _unique(music, "id", "music track")
 
@@ -203,8 +219,8 @@ def normalize_project(source):
         "model": {
             "profile_id": _text(model.get("profile_id")),
             "profile_version": int(_number(model.get("profile_version"), "Profile version", 0, default=1)),
-            "components": {str(k): v for k, v in (model.get("components") or {}).items() if isinstance(v, str) and v},
-            "settings": dict(model.get("settings") or {}),
+            "components": {str(k): v for k, v in _object(model.get("components"), "Model components").items() if isinstance(v, str) and v},
+            "settings": dict(_object(model.get("settings"), "Model settings")),
         },
         "seed": int(_number(source.get("seed"), "Seed", 0, 2 ** 53 - 1, default=42)),
         "negative_prompt": _text(source.get("negative_prompt")),
@@ -251,7 +267,7 @@ def prompt_tags(text):
 def replace_tags(text, replace):
     """Rewrite complete @imageN tokens; an escaped \\@image1 stays literal text."""
     text = TAG_PATTERN.sub(lambda match: replace(int(match.group(1))), text)
-    return re.sub(r"\\(@image\d+)", r"\1", text)
+    return re.sub(r"\\(@image\d+)", r"\1", text, flags=re.ASCII)
 
 
 def quoted_phrases(text):
@@ -333,6 +349,7 @@ def project_from_plan(source):
         frames = segment.get("duration_frames", segment.get("length"))
         if frames is None:
             frames = round(_number(segment.get("duration_seconds", defaults.get("duration_seconds")), "Segment duration", default=2.0) * fps)
+        frames = _number(frames, f"Segment {index + 1} duration")
         references = []
         for keys, role in ((("first_frame", "image", "imageFile"), "first_frame"), (("last_frame",), "last_frame")):
             name = next((segment[key] for key in keys if isinstance(segment.get(key), str) and segment[key].strip()), None)
@@ -345,13 +362,14 @@ def project_from_plan(source):
         shots.append({"id": new_id("shot"), "name": _text(segment.get("label")) or f"Shot {index + 1}", "editorial_frames": max(1, int(frames)), "prompt_original": _text(segment.get("prompt")), "references": references})
 
     tracks = []
-    for raw in plan.get("audio_tracks") or plan.get("audioSegments") or []:
+    for raw in _records(plan.get("audio_tracks") or plan.get("audioSegments"), "audio_tracks"):
         name = next((raw[key] for key in ("asset", "audio", "audioFile", "file") if isinstance(raw.get(key), str) and raw[key].strip()), None)
         if not name or name.startswith(("data:", "/view?")):
             notes.append("An audio track without a file was not imported.")
             continue
         trim = _number(raw.get("trim_start", raw.get("trimStart")), "Audio trim", 0, default=0) / fps
         length = raw.get("length", raw.get("duration_frames"))
+        length = None if length is None else _number(length, "Audio length", 0)
         gain = _number(raw.get("gain"), "Audio gain", 0, default=1.0)
         tracks.append({"id": new_id("music"), "asset_id": asset(name, "audio"), "start_frame": int(_number(raw.get("start", raw.get("start_frame")), "Audio start", 0, default=0)), "trim_in": trim, "trim_out": None if length is None else trim + length / fps,
                        "gain_db": max(-60.0, min(24.0, 20 * math.log10(gain))) if gain else 0, "mute": not gain})

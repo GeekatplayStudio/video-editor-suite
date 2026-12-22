@@ -13,6 +13,7 @@ import os
 import platform
 import re
 import shutil
+import threading
 import time
 import uuid
 
@@ -25,11 +26,12 @@ from server import PromptServer
 
 from . import assembly, enhance, media, plan as planning, profiles
 from .adapters import ADAPTERS
-from .project import ProjectError, checked_id, normalize_project
+from .project import NotFound, ProjectError, checked_id, normalize_project
 
 
 EVENT = "geekatplay.timeline.run"
 ACTIVE = {}  # project id -> Run
+ACTIVE_LOCK = threading.Lock()  # runs start from the prompt worker and from the server loop
 PHASES = (("Loader", "loading model"), ("Save", "saving"), ("Decode", "decoding"), ("Sampl", "sampling"), ("TextGenerate", "writing prompt"), ("Encode", "reading prompt"), ("MiniMaxH3", "reading prompt"))
 
 
@@ -81,19 +83,20 @@ def load_manifest(project_id, run_id):
         return active.manifest
     path = os.path.join(run_dir(project_id, run_id), "run.manifest.json")
     if not os.path.isfile(path):
-        raise ProjectError("That run was not found.")
+        raise NotFound("That run was not found.")
     manifest = read_json(path)
     if manifest["status"] == "running":
         manifest["status"] = "interrupted"
     return manifest
 
 
-def list_runs(project_id):
+def list_runs(project_id, limit=None):
+    """Newest first."""
     folder = project_dir(project_id)
     if not os.path.isdir(folder):
         return []
     names = sorted((name for name in os.listdir(folder) if os.path.isfile(os.path.join(folder, name, "run.manifest.json"))), reverse=True)
-    return [load_manifest(project_id, name) for name in names]
+    return [load_manifest(project_id, name) for name in names[:limit]]
 
 
 def latest_complete(project_id):
@@ -140,9 +143,10 @@ class Run:
         self.cancelled = True
         prompt_id = self.prompt_id
         if prompt_id is not None:
+            # Delete first: a queued prompt can only move on to running, where the interrupt still finds it.
             queue = PromptServer.instance.prompt_queue
-            if not queue.interrupt_if_running(prompt_id):
-                queue.delete_queue_item(lambda item: item[1] == prompt_id)
+            if not queue.delete_queue_item(lambda item: item[1] == prompt_id):
+                queue.interrupt_if_running(prompt_id)
 
 
 def start(source):
@@ -150,11 +154,7 @@ def start(source):
     project = normalize_project(source)
     if project["project_id"] in ACTIVE:
         raise ProjectError("This project is already rendering. Cancel that run or wait for it to finish.")
-    plan, issues = planning.build_plan(project)
-    errors = [entry["message"] for entry in issues if entry["level"] == "error"]
-    if errors:
-        raise ProjectError("\n".join(errors))
-
+    plan, issues = _checked_plan(project)
     run_id = f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
     manifest = {
         "manifest_version": 1, "project_id": project["project_id"], "project_name": project["name"], "revision": project["revision"], "run_id": run_id,
@@ -176,14 +176,19 @@ def resume(project_id, run_id):
     if manifest["status"] == "complete":
         raise ProjectError("That run is already complete.")
     project = normalize_project(read_json(os.path.join(run_dir(project_id, run_id), "project.snapshot.json")))
-    plan, issues = planning.build_plan(project)
-    errors = [entry["message"] for entry in issues if entry["level"] == "error"]
-    if errors:
-        raise ProjectError("\n".join(errors))
+    plan, _ = _checked_plan(project)
     manifest.update(status="running", error=None, progress=None)
     run = Run(project, manifest)
     _launch(run, plan)
     return run.manifest
+
+
+def _checked_plan(project):
+    plan, issues = planning.build_plan(project)
+    errors = [entry["message"] for entry in issues if entry["level"] == "error"]
+    if errors:
+        raise ProjectError("\n".join(errors))
+    return plan, issues
 
 
 def cancel(project_id, run_id):
@@ -195,7 +200,10 @@ def cancel(project_id, run_id):
 
 def _launch(run, plan):
     _adopt_plan(run, plan)
-    ACTIVE[run.project["project_id"]] = run
+    with ACTIVE_LOCK:
+        if run.project["project_id"] in ACTIVE:
+            raise ProjectError("This project is already rendering. Cancel that run or wait for it to finish.")
+        ACTIVE[run.project["project_id"]] = run
     run.save()
     # Graph runs arrive on the prompt worker and button runs on the server loop; both schedule the same way.
     asyncio.run_coroutine_threadsafe(_drive(run), PromptServer.instance.loop)
@@ -258,26 +266,25 @@ async def _enhance_prompts(run):
             changed = True
     if changed:
         write_json(run.path("project.snapshot.json"), run.project)
-        plan, _ = planning.build_plan(run.project)
+        plan, _ = await asyncio.to_thread(planning.build_plan, run.project)
         _adopt_plan(run, plan)
         run.save()
 
 
 async def _render_shots(run):
-    previous, failures, failed = None, 0, []
+    previous, failures = None, 0
     for item in run.plan["shots"]:
         run.check_cancelled()
         record = run.manifest["items"][item["id"]]
         if item["chained"] and previous is None:
             record.update(status="queued", error="Waiting for the previous shot's last frame.")
-            failed.append(item["name"])
             continue
         try:
-            await _render(run, item, record, _shot_inputs(run.project, item, previous), lambda graph, request: _connect_shot_images(run, graph, request, item, previous))
+            inputs = await asyncio.to_thread(_shot_inputs, run.project, item, previous)
+            await _render(run, item, record, inputs, lambda graph, request: _connect_shot_images(run, graph, request, item, previous))
             await asyncio.to_thread(_cut, run, item, record)
         except StepFailed as error:
             record.update(status="failed", error=str(error))
-            failed.append(item["name"])
             failures += 1
             previous = None
             run.save()
@@ -289,9 +296,10 @@ async def _render_shots(run):
         record["status"] = "complete"
         previous = record
         run.save()
-    if failed:
+    unfinished = [item["name"] for item in run.plan["shots"] if run.manifest["items"][item["id"]]["status"] != "complete"]
+    if unfinished:
         first = next((record["error"] for record in run.manifest["items"].values() if record["status"] == "failed"), None)
-        raise StepFailed(f"Not finished: {', '.join(failed)}. {first or ''}".strip())
+        raise StepFailed(f"Not finished: {', '.join(unfinished)}. {first or ''}".strip())
 
 
 async def _render_bridge(run, item):
@@ -442,13 +450,20 @@ def _cut(run, item, record):
     assembly.cut_segment(run.path(record["master"]), run.path("segments", name), item["frames"], output["width"], output["height"], run.plan["fps"], sound)
     # A resumed or reordered run must not leave a clip behind under its old number.
     for other in os.listdir(run.path("segments")):
-        if other != name and other[3:] == name[3:]:
+        if other != name and other.partition("_")[2] == f"{item['id']}.mp4":
             os.remove(run.path("segments", other))
     record["file"] = descriptor(run.path("segments", name))
 
 
 def _music(run):
-    return [(track, planning.asset_path(_asset(run.project, track["asset_id"]))) for track in run.project["music_tracks"]]
+    tracks = []
+    for track in run.project["music_tracks"]:
+        asset = _asset(run.project, track["asset_id"])
+        path = planning.asset_path(asset)
+        if path is None and not track["mute"]:
+            raise StepFailed(f"The music file {asset['label']} was moved or deleted after the run started. Put it back, then resume.")
+        tracks.append((track, path))
+    return tracks
 
 
 async def _finish(run):
@@ -482,7 +497,7 @@ async def _finish(run):
             held = assembly.held_frames(transition, spans, {shot: items[shot]["master_frames"] for shot in shots})
             if any(held.values()):
                 manifest["warnings"].append(f"The {transition['treatment'].replace('_', ' ')} at frame {transition['cut']} repeats {held['outgoing']} outgoing and {held['incoming']} incoming frames, because the clips have no footage past the cut.")
-    manifest["final"] = {"file": descriptor(path), "path": path, "sha256": await asyncio.to_thread(media.file_sha256, path), **info}
+    manifest["final"] = {"file": descriptor(path), "sha256": await asyncio.to_thread(media.file_sha256, path), **info}
     with open(run.path("summary.txt"), "w", encoding="utf-8") as handle:
         handle.write(summary(manifest))
 

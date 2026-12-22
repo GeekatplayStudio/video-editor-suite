@@ -111,4 +111,9 @@ test("opening documents", () => {
     assert.equal(core.openProject('{"project_id":"p","shots":[]}').shots.length, 0);
     assert.throws(() => core.openProject('{"schema_version":9}'), /schema version 9/);
     assert.throws(() => core.openProject("{"));
+    const fractional = core.openProject('{"shots":[{"id":"a","editorial_frames":47.9}],"transitions":[{"id":"t","from_shot":"a","to_shot":"b","frames":8.6}],"music_tracks":[{"id":"m","asset_id":"x","start_frame":2.5}],"markers":[3.7,3.2,1]}');
+    assert.equal(fractional.shots[0].editorial_frames, 47);
+    assert.equal(fractional.transitions[0].frames, 8);
+    assert.equal(fractional.music_tracks[0].start_frame, 2);
+    assert.deepEqual(fractional.markers, [1, 3]);
 });

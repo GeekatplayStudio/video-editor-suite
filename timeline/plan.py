@@ -49,8 +49,8 @@ def asset_sha256(asset):
 
 
 @functools.lru_cache(maxsize=512)
-def _plays(path, size, modified):
-    return media.has_audio(path)
+def _audio_seconds(path, size, modified):
+    return media.audio_seconds(path)
 
 
 def _model_prompt(text, shot, profile, mode):
@@ -114,11 +114,15 @@ def build_plan(project):
             continue
         asset = assets[track["asset_id"]]
         path = asset_path(asset)
-        stat = path and os.stat(path)
         if path is None:
             issue("error", "missing_music", f"The music file {asset['label']} was not found. Relink, mute or remove the track.", "music", track["id"])
-        elif not _plays(path, stat.st_size, stat.st_mtime_ns):
+            continue
+        stat = os.stat(path)
+        seconds = _audio_seconds(path, stat.st_size, stat.st_mtime_ns)
+        if seconds is None:
             issue("error", "unreadable_music", f"{asset['label']} could not be read as audio. Replace, mute or remove the track.", "music", track["id"])
+        elif track["trim_in"] >= seconds:
+            issue("error", "trim_past_end", f"{asset['label']} is {seconds:.3f} s long, but its track starts {track['trim_in']:.3f} s into it. Move the trim in, mute or remove the track.", "music", track["id"])
 
     plan = {"fps": fps, "timeline": timeline, "shots": [], "bridges": [], "changes": []}
     profile = profiles.PROFILES_BY_ID.get(project["model"]["profile_id"])

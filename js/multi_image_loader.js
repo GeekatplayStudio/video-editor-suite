@@ -416,7 +416,8 @@ app.registerExtension({
                 `;
 
                 const img = document.createElement("img");
-                img.src = `/api/view?filename=${encodeURIComponent(path)}&type=input`;
+                const slash = path.lastIndexOf("/");
+                img.src = api.apiURL(`/view?${new URLSearchParams({ filename: path.slice(slash + 1), subfolder: path.slice(0, Math.max(slash, 0)), type: "input" })}`);
                 // Allow pointer-events so context menu interacts directly with the image
                 img.style.cssText = "max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: auto; display: block;";
                 img.draggable = false; // Prevent native browser ghost dragging on the image itself

@@ -993,7 +993,6 @@ class SmartTimelinePlannerEditor {
         this._gapMenuDismisser = null;
         this._settingsMenu = null;
         this._settingsDismisser = null;
-        this._renderLoop = null;
         this.musicSourceDuration = 0;
         this.musicTrimDragging = null;
         this.musicDragOffset = 0;
@@ -1002,11 +1001,13 @@ class SmartTimelinePlannerEditor {
         this.createDOM();
         this.updateUIFromSelection();
         this.commitChanges(true);
-        this._renderLoop = requestAnimationFrame(() => this.checkResize());
+        // The viewport size is watched here; graph zoom changes the scale, which onDrawForeground picks up
+        this._resizeObserver = new ResizeObserver(() => this.checkResize());
+        this._resizeObserver.observe(this.viewport);
     }
 
     destroy() {
-        cancelAnimationFrame(this._renderLoop);
+        this._resizeObserver.disconnect();
         this.dismissGapMenu();
         this.dismissSettingsMenu();
         if (this._boundMouseMove) window.removeEventListener("mousemove", this._boundMouseMove);
@@ -1820,8 +1821,6 @@ class SmartTimelinePlannerEditor {
             this.canvas.style.width = `${newCanvasWidth}px`;
             this.resizeCanvas(newCanvasWidth);
         }
-
-        this._renderLoop = requestAnimationFrame(() => this.checkResize());
     }
 
     getRenderScale() {
@@ -3250,6 +3249,7 @@ app.registerExtension({
         nodeType.prototype.onDrawForeground = function (ctx) {
             const result = onDrawForeground ? onDrawForeground.apply(this, arguments) : undefined;
             this._smartTimelinePlannerEditor?.updateLayoutMetrics();
+            this._smartTimelinePlannerEditor?.checkResize();
             return result;
         };
 

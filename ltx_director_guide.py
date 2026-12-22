@@ -1,5 +1,4 @@
-from comfy_extras.nodes_lt import LTXVAddGuide
-import torch
+from comfy_extras.nodes_lt import LTXVAddGuide, get_noise_mask, video_vae_downscale_factors
 import comfy.utils
 from comfy_api.latest import io
 from .ltx_director import GuideData
@@ -34,20 +33,9 @@ class GAPDirectorGuide(LTXVAddGuide):
 
     @classmethod
     def execute(cls, positive, negative, vae, latent, guide_data, scale_by=1.0, upscale_method="bicubic") -> io.NodeOutput:
-        scale_factors = vae.downscale_index_formula
-
-        # Clone latents to avoid mutating upstream nodes
-        latent_image = latent["samples"].clone()
-
-        if "noise_mask" in latent:
-            noise_mask = latent["noise_mask"].clone()
-        else:
-            batch, _, latent_frames, latent_height, latent_width = latent_image.shape
-            noise_mask = torch.ones(
-                (batch, 1, latent_frames, 1, 1),
-                dtype=torch.float32,
-                device=latent_image.device,
-            )
+        scale_factors = video_vae_downscale_factors(vae)
+        latent_image = latent["samples"]
+        noise_mask = get_noise_mask(latent)
 
         # Apply scale factor if not 1.0
         if scale_by != 1.0:
@@ -66,7 +54,7 @@ class GAPDirectorGuide(LTXVAddGuide):
                 mask_resized_4d = comfy.utils.common_upscale(mask_4d, width, height, upscale_method, "disabled")
                 noise_mask = mask_resized_4d.reshape(B, F, 1, height, width).permute(0, 2, 1, 3, 4)
 
-        _, _, latent_length, latent_height, latent_width = latent_image.shape
+        _, _, _, latent_height, latent_width = latent_image.shape
 
         images = guide_data.get("images", [])
         insert_frames = guide_data.get("insert_frames", [])
@@ -77,7 +65,9 @@ class GAPDirectorGuide(LTXVAddGuide):
             strength = strengths[idx] if idx < len(strengths) else 1.0
 
             image_1, t = cls.encode(vae, latent_width, latent_height, img_tensor, scale_factors)
-            frame_idx, latent_idx = cls.get_latent_index(positive, latent_length, len(image_1), f_idx, scale_factors)
+            # Each appended guide grows the latent, and get_latent_index subtracts the guides already added
+            latent_length = latent_image.shape[2]
+            frame_idx, latent_idx = cls.get_latent_index(positive, latent_length, len(image_1), f_idx, scale_factors, latent_shape=latent_image.shape)
 
             assert latent_idx + t.shape[2] <= latent_length, (
                 f"Guide image {idx + 1}: conditioning frames exceed the length of the latent sequence."

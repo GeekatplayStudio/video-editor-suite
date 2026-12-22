@@ -24,6 +24,7 @@ from .prompt_relay import (
     build_segments,
     create_mask_fn,
     distribute_segment_lengths,
+    split_local_prompts,
 )
 
 from .patches import detect_model_type, apply_patches
@@ -93,9 +94,6 @@ def _load_image_tensor(seg: dict) -> torch.Tensor:
 def _resize_image(tensor: torch.Tensor, target_w: int, target_h: int, method: str, divisible_by: int) -> torch.Tensor:
     """Resize a [1, H, W, 3] float32 tensor to target dimensions using the given method,
     then snap the final dimensions to be divisible by `divisible_by`."""
-    from PIL import Image as _PilImage
-    import torchvision.transforms.functional as TF
-
     def snap(val, div):
         return max(div, (val // div) * div)
 
@@ -103,11 +101,11 @@ def _resize_image(tensor: torch.Tensor, target_w: int, target_h: int, method: st
     th = snap(target_h, divisible_by)
 
     img_np = (tensor[0].cpu().numpy() * 255.0).clip(0, 255).astype(np.uint8)
-    pil = _PilImage.fromarray(img_np)
+    pil = Image.fromarray(img_np)
     src_w, src_h = pil.size
 
     if method == "stretch to fit":
-        resized = pil.resize((tw, th), _PilImage.LANCZOS)
+        resized = pil.resize((tw, th), Image.LANCZOS)
 
     elif method == "maintain aspect ratio":
         ratio = min(tw / src_w, th / src_h)
@@ -115,27 +113,27 @@ def _resize_image(tensor: torch.Tensor, target_w: int, target_h: int, method: st
         new_h = int(src_h * ratio)
         new_w = snap(new_w, divisible_by)
         new_h = snap(new_h, divisible_by)
-        resized = pil.resize((new_w, new_h), _PilImage.LANCZOS)
+        resized = pil.resize((new_w, new_h), Image.LANCZOS)
 
     elif method == "pad":
         ratio = min(tw / src_w, th / src_h)
         new_w = snap(int(src_w * ratio), divisible_by)
         new_h = snap(int(src_h * ratio), divisible_by)
-        inner = pil.resize((new_w, new_h), _PilImage.LANCZOS)
-        resized = _PilImage.new("RGB", (tw, th), (0, 0, 0))
+        inner = pil.resize((new_w, new_h), Image.LANCZOS)
+        resized = Image.new("RGB", (tw, th), (0, 0, 0))
         resized.paste(inner, ((tw - new_w) // 2, (th - new_h) // 2))
 
     elif method == "crop":
         ratio = max(tw / src_w, th / src_h)
         new_w = max(tw, round(src_w * ratio))
         new_h = max(th, round(src_h * ratio))
-        inner = pil.resize((new_w, new_h), _PilImage.LANCZOS)
+        inner = pil.resize((new_w, new_h), Image.LANCZOS)
         left = (new_w - tw) // 2
         top = (new_h - th) // 2
         resized = inner.crop((left, top, left + tw, top + th))
 
     else:
-        resized = pil.resize((tw, th), _PilImage.LANCZOS)
+        resized = pil.resize((tw, th), Image.LANCZOS)
 
     arr = np.array(resized, dtype=np.float32) / 255.0
     return torch.from_numpy(arr).unsqueeze(0)
@@ -224,7 +222,7 @@ def _build_combined_audio(timeline_data_str: str, duration_frames: int, frame_ra
             try:
                 audio_bytes = base64.b64decode(b64)
                 buffer = _io.BytesIO(audio_bytes)
-            except:
+            except ValueError:
                 pass
                 
         if not buffer:
@@ -392,16 +390,17 @@ def _encode_relay(model, clip, latent, global_prompt, local_prompts, segment_len
     )
 
     q_token_idx = build_segments(token_ranges, effective_lengths, epsilon, None)
-    mask_fn = create_mask_fn(q_token_idx, tokens_per_frame, latent_frames)
+    penalty_cache = {}
+    mask_fn = create_mask_fn(q_token_idx, tokens_per_frame, latent_frames, penalty_cache)
 
     patched = model.clone()
-    apply_patches(patched, arch, mask_fn)
+    apply_patches(patched, arch, mask_fn, penalty_cache)
 
     return patched, conditioning
 
 
 def _normalize_local_prompts(global_prompt: str, local_prompts: str) -> list[str]:
-    raw_locals = [p.strip() for p in local_prompts.split("|")]
+    raw_locals = split_local_prompts(local_prompts)
     if not raw_locals or (len(raw_locals) == 1 and not raw_locals[0]):
         raise ValueError("At least one local prompt is required.")
 
@@ -615,7 +614,7 @@ class GAPDirector(io.ComfyNode):
                 io.Model.Output(display_name="model"),
                 io.Conditioning.Output(display_name="positive"),
                 io.Latent.Output(display_name="video_latent", tooltip="Auto-generated LTXV empty latent (only populated when no latent is connected)."),
-                io.Latent.Output(display_name="audio_latent", tooltip="Auto-generated audio latent (uses custom audio if enabled)."),
+                io.Latent.Output(display_name="audio_latent", tooltip="Auto-generated audio latent (uses custom audio if enabled). Empty unless audio_vae is connected."),
                 GuideData.Output(display_name="guide_data"),
                 io.Float.Output(display_name="frame_rate", tooltip="The frame rate used for the timeline."),
                 io.Audio.Output(display_name="combined_audio", tooltip="Combined timeline audio layout."),
@@ -746,32 +745,36 @@ class GAPDirector(io.ComfyNode):
             raise RuntimeError(f"[PromptRelay] Could not build the timeline image guides: {e}") from e
 
         # --- Auto-generate LTXV latent if none was provided ---
-        ltxv_length = duration_frames + 1
         if optional_latent is None:
             latent_w = max(32, (derived_w // 32) * 32)
             latent_h = max(32, (derived_h // 32) * 32)
-            # LTXV temporal: ((length - 1) // 8) + 1 latent frames; invert to get pixel frames -> length
-            latent_t = ((ltxv_length - 1) // 8) + 1
+            # LTXV temporal: ((length - 1) // 8) + 1 latent frames for length = duration_frames + 1
+            latent_t = duration_frames // 8 + 1
             samples = torch.zeros(
                 [1, 128, latent_t, latent_h // 32, latent_w // 32],
                 device=comfy.model_management.intermediate_device(),
             )
             latent = {"samples": samples}
-            log.info(
-                "[PromptRelay] Auto-generated LTXV latent: %dx%d, %d pixel frames (%d latent frames)",
-                latent_w, latent_h, ltxv_length, latent_t,
-            )
         else:
             latent = optional_latent
 
-        audio_query_tokens = _estimate_audio_query_tokens(audio_vae, ltxv_length, float(frame_rate))
+        # Audio must cover exactly the pixel frames the video latent decodes to
+        _, _, temporal_stride = detect_model_type(model)
+        pixel_frames = (latent["samples"].shape[2] - 1) * temporal_stride + 1
+        if optional_latent is None:
+            log.info(
+                "[PromptRelay] Auto-generated LTXV latent: %dx%d, %d pixel frames (%d latent frames)",
+                latent_w, latent_h, pixel_frames, latent_t,
+            )
+
+        audio_query_tokens = _estimate_audio_query_tokens(audio_vae, pixel_frames, float(frame_rate))
 
         patched, conditioning = _encode_relay(
             model, clip, latent, global_prompt, local_prompts, segment_lengths, epsilon, audio_query_tokens,
         )
 
         # --- Build Audio Output ---
-        audio_out = _build_combined_audio(timeline_data, ltxv_length, float(frame_rate))
+        audio_out = _build_combined_audio(timeline_data, pixel_frames, float(frame_rate))
 
         # --- Audio Latent Generation ---
         audio_latent = {}
@@ -783,7 +786,7 @@ class GAPDirector(io.ComfyNode):
                 inner = getattr(audio_vae, "first_stage_model", audio_vae)
                 z_channels = audio_vae.latent_channels
                 audio_freq = inner.latent_frequency_bins
-                num_audio_latents = inner.num_of_latents_from_frames(ltxv_length, float(frame_rate))
+                num_audio_latents = inner.num_of_latents_from_frames(pixel_frames, float(frame_rate))
                 audio_latents = torch.zeros(
                     (1, z_channels, num_audio_latents, audio_freq),
                     device=comfy.model_management.intermediate_device(),
@@ -846,11 +849,3 @@ class GAPDirector(io.ComfyNode):
 
         return io.NodeOutput(patched, conditioning, latent, audio_latent, guide_data, float(frame_rate), audio_out)
 
-
-NODE_CLASS_MAPPINGS = {
-    "GAPDirector": GAPDirector,
-}
-
-NODE_DISPLAY_NAME_MAPPINGS = {
-    "GAPDirector": "Geekatplay Timeline Director",
-}

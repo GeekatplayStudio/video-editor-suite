@@ -247,7 +247,8 @@ app.registerExtension({
                     this._lastState.fps = fps;
                     this._lastState.addTime = additionalTime;
 
-                    const regex = /"([^"]*)"|'([^']*)'|“([^”]*)”|‘([^’]*)’/g;
+                    // Same pattern as the Python node: apostrophes inside words are not quotes
+                    const regex = /"([^"]*)"|(?<!\p{L})'(.*?)'(?!\p{L})|“([^”]*)”|‘(.*?)’(?!\p{L})/gsu;
                     let match;
                     let quotedText = "";
                     while ((match = regex.exec(text)) !== null) {

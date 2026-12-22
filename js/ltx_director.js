@@ -703,12 +703,13 @@ class TimelineEditor {
       this.updateWidgetVisibility(); // Initial trigger
     }
 
-    // Polling is much more reliable in Comfy than ResizeObserver due to scale transforms
-    this._renderLoop = requestAnimationFrame(() => this.checkResize());
+    // The viewport size is watched here; graph zoom changes the scale, which onDrawForeground picks up
+    this._resizeObserver = new ResizeObserver(() => this.checkResize());
+    this._resizeObserver.observe(this.viewport);
   }
 
   destroy() {
-    cancelAnimationFrame(this._renderLoop);
+    this._resizeObserver.disconnect();
     this.pauseAudio();
     window.removeEventListener("keydown", this.handleKeyDown, true);
     window.removeEventListener("paste", this.handlePaste, true);
@@ -814,6 +815,10 @@ class TimelineEditor {
     this.wrapper.addEventListener("mouseleave", () => { this._isHovering = false; });
 
     this.handleKeyDown = (e) => {
+      if (!this.isInActiveGraph()) {
+        this._isHovering = false;
+        return;
+      }
       const activeTag = document.activeElement ? document.activeElement.tagName : "";
       if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
 
@@ -832,7 +837,7 @@ class TimelineEditor {
     window.addEventListener("keydown", this.handleKeyDown, true);
 
     this.handlePaste = (e) => {
-      if (this._isHovering) {
+      if (this._isHovering && this.isInActiveGraph()) {
         const activeTag = document.activeElement ? document.activeElement.tagName : "";
         if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
 
@@ -1010,6 +1015,7 @@ class TimelineEditor {
 
         this.canvas.style.width = newWidth + "px";
         this.viewport.scrollLeft = scrollRatio * newWidth - mouseX;
+        this.checkResize();
       }
     }, { passive: false, capture: true });
 
@@ -1365,13 +1371,12 @@ class TimelineEditor {
     this.container.appendChild(this.wrapper);
   }
 
-  checkResize() {
-    // Switching workflow tabs keeps this node alive in the background
-    if (this.node.graph?.rootGraph !== app.graph) {
-      this._isHovering = false;
-      if (this.isPlaying) this.pauseAudio();
-    }
+  // Switching workflow tabs keeps this node alive in the background
+  isInActiveGraph() {
+    return this.node.graph?.rootGraph === app.graph;
+  }
 
+  checkResize() {
     const viewportWidth = this.viewport.clientWidth;
     const currentScale = this.getRenderScale();
 
@@ -1384,7 +1389,6 @@ class TimelineEditor {
       this.canvas.style.width = newCanvasWidth + "px";
       this.resizeCanvas(newCanvasWidth);
     }
-    this._renderLoop = requestAnimationFrame(() => this.checkResize());
   }
 
   getRenderScale() {
@@ -2834,7 +2838,8 @@ class TimelineEditor {
     if (this.timelineDataWidget) this.timelineDataWidget.value = jsonStr;
 
     if (this.localPromptsWidget) {
-      this.localPromptsWidget.value = contiguousPrompts.join(" | ");
+      // "|" separates the segments, so a pipe inside one prompt would split it in two
+      this.localPromptsWidget.value = contiguousPrompts.map(p => p.replaceAll("|", "/")).join(" | ");
     }
     if (this.segmentLengthsWidget) {
       this.segmentLengthsWidget.value = contiguousLengths.join(",");
@@ -3763,6 +3768,10 @@ class TimelineEditor {
 
     const loop = () => {
       if (!this.isPlaying || this._currentPlayId !== playId) return;
+      if (!this.isInActiveGraph()) {
+        this.pauseAudio();
+        return;
+      }
 
       const elapsedSec = this.audioContext.currentTime - this.playbackStartTime;
       const elapsedFrames = elapsedSec * frameRate;
@@ -3884,6 +3893,13 @@ app.registerExtension({
             console.error("[PromptRelay] timeline editor init failed:", err);
           }
         }, 0);
+      };
+
+      const onDrawForeground = nodeType.prototype.onDrawForeground;
+      nodeType.prototype.onDrawForeground = function () {
+        const result = onDrawForeground?.apply(this, arguments);
+        this._timelineEditor?.checkResize();
+        return result;
       };
 
       const onRemoved = nodeType.prototype.onRemoved;

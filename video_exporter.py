@@ -7,6 +7,8 @@ import numpy as np
 import torch
 from av.video.reformatter import ColorRange, Colorspace
 
+from .media_utils import pad_or_trim_waveform
+
 
 CONTAINER_EXTENSIONS = {
     "mp4": "mp4",
@@ -81,7 +83,14 @@ def _normalize_images(images: torch.Tensor) -> torch.Tensor:
         images = images.unsqueeze(0)
     if images.ndim != 4:
         raise ValueError(f"Expected IMAGE tensor with 3 or 4 dims, got shape {tuple(images.shape)}")
-    return torch.nan_to_num(images[..., :3].detach().float().cpu(), nan=0.0, posinf=1.0, neginf=0.0).clamp(0.0, 1.0)
+    return images[..., :3]
+
+
+def _frame_to_rgb24(image: torch.Tensor, height: int, width: int) -> np.ndarray:
+    # Converted one frame at a time so a long clip is never copied as a whole
+    frame = torch.nan_to_num(image.detach().float(), nan=0.0, posinf=1.0, neginf=0.0).clamp(0.0, 1.0)
+    frame = (frame * 255.0).round().to(torch.uint8).cpu().numpy()
+    return np.pad(frame, ((0, height - frame.shape[0]), (0, width - frame.shape[1]), (0, 0)))
 
 
 def _normalize_audio(audio: dict | None) -> tuple[torch.Tensor, int] | tuple[None, None]:
@@ -103,19 +112,12 @@ def _normalize_audio(audio: dict | None) -> tuple[torch.Tensor, int] | tuple[Non
     return waveform.contiguous(), int(audio.get("sample_rate", 44100))
 
 
-def _ensure_even_dimensions(images: torch.Tensor, pixel_format: str) -> torch.Tensor:
-    if pixel_format not in {"yuv420p", "yuva420p", "yuv422p10le"}:
-        return images
-
-    frame_count, height, width, channels = images.shape
-    target_height = height + (height % 2)
-    target_width = width + (width % 2)
-    if target_height == height and target_width == width:
-        return images
-
-    padded = torch.zeros((frame_count, target_height, target_width, channels), dtype=images.dtype)
-    padded[:, :height, :width, :] = images
-    return padded
+def _encoded_size(images: torch.Tensor, pixel_format: str) -> tuple[int, int]:
+    height, width = int(images.shape[1]), int(images.shape[2])
+    if pixel_format in {"yuv420p", "yuva420p", "yuv422p10le"}:
+        # Chroma subsampling needs even dimensions; the frames are padded with black
+        return height + (height % 2), width + (width % 2)
+    return height, width
 
 
 def _resolve_output_path(filename_prefix: str, width: int, height: int, extension: str) -> tuple[str, str]:
@@ -194,7 +196,7 @@ def _add_audio_stream(container, container_name: str, requested_codec: str, samp
 def _encode_video_frames(container, stream, images: torch.Tensor, frame_rate: int) -> None:
     time_base = Fraction(1, frame_rate)
     for frame_index, image in enumerate(images):
-        video_frame = av.VideoFrame.from_ndarray((image.numpy() * 255.0).round().astype(np.uint8), format="rgb24")
+        video_frame = av.VideoFrame.from_ndarray(_frame_to_rgb24(image, stream.height, stream.width), format="rgb24")
         if stream.pix_fmt.startswith("yuv"):
             video_frame = video_frame.reformat(format=stream.pix_fmt, dst_colorspace=Colorspace.ITU709, dst_color_range=ColorRange.MPEG)
             video_frame.colorspace = BT709
@@ -286,26 +288,20 @@ class GAPVideoExporter:
         images = _normalize_images(images)
         if pixel_format == "auto":
             pixel_format = "yuv422p10le" if video_codec == "prores_ks" and container in {"mov", "mkv"} else PIXEL_FORMAT_DEFAULTS[container]
-        images = _ensure_even_dimensions(images, pixel_format)
+        height, width = _encoded_size(images, pixel_format)
 
         frame_rate = max(1, int(frame_rate))
         duration_seconds = images.shape[0] / float(frame_rate)
         output_path, relative_path = _resolve_output_path(
             filename_prefix,
-            int(images.shape[2]),
-            int(images.shape[1]),
+            width,
+            height,
             CONTAINER_EXTENSIONS[container],
         )
 
         waveform, sample_rate = _normalize_audio(audio)
         if waveform is not None and match_video_length:
-            target_samples = max(1, int(round(duration_seconds * sample_rate)))
-            if waveform.shape[-1] < target_samples:
-                padded = torch.zeros((waveform.shape[0], target_samples), dtype=waveform.dtype)
-                padded[:, :waveform.shape[-1]] = waveform
-                waveform = padded
-            elif waveform.shape[-1] > target_samples:
-                waveform = waveform[:, :target_samples]
+            waveform = pad_or_trim_waveform(waveform, max(1, int(round(duration_seconds * sample_rate))))
 
         with av.open(output_path, mode="w") as output_container:
             video_stream, _selected_video_codec = _add_video_stream(
@@ -313,8 +309,8 @@ class GAPVideoExporter:
                 container,
                 video_codec,
                 frame_rate,
-                int(images.shape[2]),
-                int(images.shape[1]),
+                width,
+                height,
                 pixel_format,
                 preset,
                 int(crf),

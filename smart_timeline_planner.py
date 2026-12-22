@@ -2,6 +2,7 @@ import json
 import os
 
 from .media_utils import resolve_media_path
+from .prompt_relay import join_local_prompts
 
 
 SAMPLE_TIMELINE = json.dumps(
@@ -379,7 +380,7 @@ class GAPSmartTimelinePlanner:
             "negative_prompt": segment["negative_prompt"],
             "seed": segment["seed"],
             "timeline_data": {"segments": [director_segment], "audioSegments": shot_audio_tracks},
-            "local_prompts": segment["prompt"],
+            "local_prompts": join_local_prompts([segment["prompt"]]),
             "segment_lengths": str(segment["length"]),
             "guide_strength": f"{segment['guide_strength']:.2f}" if segment["director_type"] == "image" else "",
             "speech_audio": segment.get("speech_audio", ""),
@@ -813,7 +814,7 @@ class GAPSmartTimelinePlanner:
                 "segments": director_segments,
                 "audioSegments": [self._audio_payload(track) for track in normalized_audio_tracks],
             }
-            local_prompts = " | ".join(segment["prompt"] for segment in normalized_segments)
+            local_prompts = join_local_prompts(segment["prompt"] for segment in normalized_segments)
             segment_lengths = contiguous_segment_lengths(normalized_segments, total_duration_frames)
             guide_strengths = ",".join(
                 f"{segment['guide_strength']:.2f}"

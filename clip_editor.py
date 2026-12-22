@@ -19,8 +19,8 @@ class GAPClipEditor:
                 "ping_pong": ("BOOLEAN", {"default": False}),
                 "frame_blend": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 1.0, "step": 0.05}),
                 "audio_gain": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 4.0, "step": 0.05}),
-                "fade_in_frames": ("INT", {"default": 0, "min": 0, "max": 10000, "step": 1}),
-                "fade_out_frames": ("INT", {"default": 0, "min": 0, "max": 10000, "step": 1}),
+                "fade_in_frames": ("INT", {"default": 0, "min": 0, "max": 10000, "step": 1, "tooltip": "Audio fade-in length in frames. The video is not faded."}),
+                "fade_out_frames": ("INT", {"default": 0, "min": 0, "max": 10000, "step": 1, "tooltip": "Audio fade-out length in frames. The video is not faded."}),
             },
             "optional": {
                 "audio": ("AUDIO",),
@@ -84,7 +84,7 @@ class GAPClipEditor:
             waveform = waveform.unsqueeze(0)
         if waveform.ndim != 3:
             raise ValueError(f"Expected AUDIO waveform with 2 or 3 dims, got shape {tuple(waveform.shape)}")
-        return waveform.clone(), int(audio.get("sample_rate", 44100))
+        return waveform, int(audio.get("sample_rate", 44100))
 
     @staticmethod
     def _ping_pong_audio(waveform: torch.Tensor) -> torch.Tensor:
@@ -137,7 +137,7 @@ class GAPClipEditor:
         fade_out_frames,
         audio=None,
     ):
-        images = self._ensure_image_batch(images).clone()
+        images = self._ensure_image_batch(images)
         images, start_frame, end_frame = self._trim_images(images, trim_start_frame, trim_end_frame)
 
         if reverse:

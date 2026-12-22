@@ -54,8 +54,11 @@ class GAPSmartTimelineFirstLastGuidePrep:
         return int(value)
 
     @classmethod
-    def IS_CHANGED(cls, first_frame_path, last_frame_path, **kwargs):
-        return [media_fingerprint(first_frame_path), media_fingerprint(last_frame_path)]
+    def IS_CHANGED(cls, first_frame_path, last_frame_path, first_frame_path_input=None, last_frame_path_input=None, **kwargs):
+        return [
+            media_fingerprint(cls._active_string(first_frame_path, first_frame_path_input)),
+            media_fingerprint(cls._active_string(last_frame_path, last_frame_path_input)),
+        ]
 
     @staticmethod
     def _target_size(custom_width: int, custom_height: int, source_width: int, source_height: int) -> tuple[int, int]:

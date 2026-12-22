@@ -2,9 +2,9 @@ import json
 
 import torch
 import torch.nn.functional as F
+from comfy_extras.nodes_audio import load as load_audio_file
 
-from .load_audio_ui import load_audio_file
-from .media_utils import pad_or_trim_waveform, resolve_media_path
+from .media_utils import frame_samples, frame_to_sample, match_channels, normalize_audio, pad_or_trim_waveform, resolve_media_path, silence, stretch_waveform
 
 
 MAX_SMART_TIMELINE_SEGMENTS = 12
@@ -15,22 +15,6 @@ def _looks_like_data_uri(value):
     if not isinstance(value, str):
         return False
     return value.startswith("data:") or value.startswith("/view?")
-
-
-def _frame_to_sample_index(frame_index: int, frame_rate: int, sample_rate: int) -> int:
-    return max(0, int(round(max(0, frame_index) / float(frame_rate) * sample_rate)))
-
-
-def _frame_samples(frame_count: int, frame_rate: int, sample_rate: int) -> int:
-    return max(1, int(round(max(0, frame_count) / float(frame_rate) * sample_rate)))
-
-
-def _fit_waveform_samples(waveform: torch.Tensor, target_samples: int) -> torch.Tensor:
-    target_samples = max(1, int(target_samples))
-    if waveform.shape[-1] == target_samples:
-        return waveform
-    resized = F.interpolate(waveform.unsqueeze(0), size=target_samples, mode="linear", align_corners=False)
-    return resized[0]
 
 
 class GAPSmartTimelineAssembler:
@@ -95,40 +79,6 @@ class GAPSmartTimelineAssembler:
         return resized.permute(0, 2, 3, 1).contiguous()
 
     @staticmethod
-    def _normalize_audio(audio: dict | None, target_rate: int, target_device: torch.device) -> torch.Tensor | None:
-        if not audio or "waveform" not in audio:
-            return None
-
-        waveform = audio["waveform"]
-        if waveform.ndim == 2:
-            waveform = waveform.unsqueeze(0)
-        if waveform.ndim != 3:
-            raise ValueError(f"Expected AUDIO waveform with 2 or 3 dims, got shape {tuple(waveform.shape)}")
-
-        waveform = torch.nan_to_num(waveform[0].detach().float(), nan=0.0, posinf=0.0, neginf=0.0)
-        if waveform.shape[0] > 2:
-            waveform = waveform[:2]
-
-        sample_rate = int(audio.get("sample_rate", target_rate))
-        if sample_rate != target_rate and waveform.shape[-1] > 0:
-            target_samples = max(1, int(round(waveform.shape[-1] * target_rate / float(sample_rate))))
-            waveform = _fit_waveform_samples(waveform, target_samples)
-
-        return waveform.to(device=target_device).contiguous()
-
-    @staticmethod
-    def _match_channels(waveform: torch.Tensor, channels: int) -> torch.Tensor:
-        if waveform.shape[0] == channels:
-            return waveform
-        if waveform.shape[0] == 1 and channels == 2:
-            return waveform.repeat(2, 1)
-        return waveform[:channels]
-
-    @staticmethod
-    def _silence(channels: int, samples: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
-        return torch.zeros((channels, max(1, int(samples))), dtype=dtype, device=device)
-
-    @staticmethod
     def _repeat_last_frame(frame: torch.Tensor, count: int) -> torch.Tensor:
         if count <= 0:
             return frame[:0].clone()
@@ -155,9 +105,9 @@ class GAPSmartTimelineAssembler:
     @classmethod
     def _fit_audio_segment(cls, waveform: torch.Tensor | None, target_samples: int, fit_mode: str, channels: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
         if waveform is None:
-            return cls._silence(channels, target_samples, device, dtype)
+            return silence(channels, target_samples, device, dtype)
 
-        waveform = cls._match_channels(waveform.to(device=device, dtype=dtype), channels)
+        waveform = match_channels(waveform.to(device=device, dtype=dtype), channels)
         current_samples = int(waveform.shape[-1])
         if current_samples == target_samples:
             return waveform.contiguous()
@@ -173,7 +123,7 @@ class GAPSmartTimelineAssembler:
             tiled = waveform.repeat(1, repeats)
             return tiled[:, :target_samples].contiguous()
 
-        padded = cls._silence(channels, target_samples, device, dtype)
+        padded = silence(channels, target_samples, device, dtype)
         padded[:, :current_samples] = waveform
         return padded.contiguous()
 
@@ -208,7 +158,7 @@ class GAPSmartTimelineAssembler:
 
         if sample_rate != TARGET_AUDIO_RATE and waveform.shape[-1] > 0:
             target_samples = max(1, int(round(waveform.shape[-1] * TARGET_AUDIO_RATE / float(sample_rate))))
-            waveform = _fit_waveform_samples(waveform, target_samples)
+            waveform = stretch_waveform(waveform, target_samples)
 
         return torch.nan_to_num(waveform.detach().float(), nan=0.0, posinf=0.0, neginf=0.0).to(device=target_device, dtype=target_dtype).contiguous()
 
@@ -259,8 +209,8 @@ class GAPSmartTimelineAssembler:
                 continue
 
             if music_wave.shape[0] > waveform.shape[0]:
-                waveform = cls._match_channels(waveform, 2)
-            music_wave = cls._match_channels(music_wave, int(waveform.shape[0]))
+                waveform = match_channels(waveform, 2)
+            music_wave = match_channels(music_wave, int(waveform.shape[0]))
             plan_start = max(0, int(track.get("start", 0) or 0))
             start_frame = cls._output_frame(plan_start, placements)
             end_frame = cls._output_frame(plan_start + max(1, int(track.get("length", 1) or 1)), placements)
@@ -269,9 +219,9 @@ class GAPSmartTimelineAssembler:
             remaining_ranges = cls._subtract_intervals(start_frame, end_frame, skip_intervals)
 
             for range_start, range_end in remaining_ranges:
-                dst_start = _frame_to_sample_index(range_start, effective_frame_rate, TARGET_AUDIO_RATE)
-                dst_end = min(int(waveform.shape[-1]), _frame_to_sample_index(range_end, effective_frame_rate, TARGET_AUDIO_RATE))
-                src_start = _frame_to_sample_index(trim_start_frames + (range_start - start_frame), effective_frame_rate, TARGET_AUDIO_RATE)
+                dst_start = frame_to_sample(range_start, effective_frame_rate, TARGET_AUDIO_RATE)
+                dst_end = min(int(waveform.shape[-1]), frame_to_sample(range_end, effective_frame_rate, TARGET_AUDIO_RATE))
+                src_start = frame_to_sample(trim_start_frames + (range_start - start_frame), effective_frame_rate, TARGET_AUDIO_RATE)
                 src_end = src_start + max(0, dst_end - dst_start)
                 if dst_end <= dst_start or src_start >= music_wave.shape[-1]:
                     continue
@@ -333,9 +283,9 @@ class GAPSmartTimelineAssembler:
         for index in range(1, len(segments) + 1):
             audio_value = kwargs.get(self._segment_input_name(index, "audio"))
             if audio_value is not None:
-                waveform = self._normalize_audio(audio_value, TARGET_AUDIO_RATE, base_device)
+                waveform = normalize_audio(audio_value, TARGET_AUDIO_RATE)
                 if waveform is not None:
-                    prepared_audio[index] = waveform
+                    prepared_audio[index] = waveform.to(device=base_device)
                     channel_count = max(channel_count, int(waveform.shape[0]))
 
         frame_blocks = []
@@ -366,7 +316,7 @@ class GAPSmartTimelineAssembler:
                 else:
                     gap_images = torch.zeros((gap_frames, target_height, target_width, 3), dtype=base_dtype, device=base_device)
                 frame_blocks.append(gap_images)
-                audio_blocks.append(self._silence(channel_count, _frame_samples(gap_frames, effective_frame_rate, TARGET_AUDIO_RATE), base_device, base_dtype))
+                audio_blocks.append(silence(channel_count, frame_samples(gap_frames, effective_frame_rate, TARGET_AUDIO_RATE), base_device, base_dtype))
                 placements.append((current_frame, gap_frames, current_frame))
                 current_frame += gap_frames
                 summary_lines.append(f"- inserted {gap_frames} gap frames before slot {slot} using policy '{gap_policy}'")
@@ -378,7 +328,7 @@ class GAPSmartTimelineAssembler:
             images = self._resize_images(images.to(device=base_device, dtype=base_dtype), target_height, target_width)
             original_frames = int(images.shape[0])
             images = self._extend_images(images, planned_length, segment_fit)
-            target_samples = _frame_samples(planned_length, effective_frame_rate, TARGET_AUDIO_RATE)
+            target_samples = frame_samples(planned_length, effective_frame_rate, TARGET_AUDIO_RATE)
             audio_wave = self._fit_audio_segment(prepared_audio.get(slot), target_samples, segment_fit, channel_count, base_device, base_dtype)
 
             frame_blocks.append(images)
@@ -404,7 +354,7 @@ class GAPSmartTimelineAssembler:
             else:
                 tail_images = torch.zeros((tail_gap, target_height, target_width, 3), dtype=base_dtype, device=base_device)
             frame_blocks.append(tail_images)
-            audio_blocks.append(self._silence(channel_count, _frame_samples(tail_gap, effective_frame_rate, TARGET_AUDIO_RATE), base_device, base_dtype))
+            audio_blocks.append(silence(channel_count, frame_samples(tail_gap, effective_frame_rate, TARGET_AUDIO_RATE), base_device, base_dtype))
             placements.append((current_frame, tail_gap, current_frame))
             current_frame += tail_gap
             summary_lines.append(f"- appended trailing gap of {tail_gap} frames to match plan duration")
@@ -413,8 +363,8 @@ class GAPSmartTimelineAssembler:
             raise ValueError("Smart Timeline Assembler: nothing was assembled from the provided segments.")
 
         images_out = torch.cat(frame_blocks, dim=0).contiguous()
-        waveform = torch.cat(audio_blocks, dim=1).contiguous() if audio_blocks else self._silence(channel_count, 1, base_device, base_dtype)
-        target_total_samples = _frame_samples(images_out.shape[0], effective_frame_rate, TARGET_AUDIO_RATE)
+        waveform = torch.cat(audio_blocks, dim=1).contiguous() if audio_blocks else silence(channel_count, 1, base_device, base_dtype)
+        target_total_samples = frame_samples(images_out.shape[0], effective_frame_rate, TARGET_AUDIO_RATE)
         waveform = pad_or_trim_waveform(waveform, target_total_samples)
         waveform, overlay_summary = self._overlay_planner_music(waveform, plan, effective_frame_rate, placements, skip_intervals)
         summary_lines.extend(overlay_summary)

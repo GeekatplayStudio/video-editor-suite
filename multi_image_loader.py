@@ -1,3 +1,5 @@
+import logging
+
 import torch
 import torch.nn.functional as F
 import numpy as np
@@ -162,15 +164,13 @@ class GAPMultiImageLoader:
 
         # Combine all successfully loaded images into a single batched tensor for multi_output
         if len(results) > 0:
-            # Safety Check: Advanced resize methods might output differently sized tensors (e.g., 'keep proportion')
-            first_shape = results[0].shape
-            all_same_shape = all(r.shape == first_shape for r in results)
-            
-            if all_same_shape:
-                multi_output = torch.cat(results, dim=0)
-            else:
-                print("GAPMultiImageLoader Warning: Images have different dimensions due to resize settings. Cannot batch into multi_output. Outputting zero tensor for the batch, but individual output nodes will still work fine.")
-                multi_output = torch.zeros((1, 64, 64, 3))
+            # 'keep proportion' can give each image its own size, but a batch needs one size.
+            # Center-crop the rest to the first image, as the LTX guide encoder would.
+            _, height, width, _ = results[0].shape
+            batch = [r if r.shape[1:3] == (height, width) else comfy.utils.common_upscale(r.movedim(-1, 1), width, height, "bilinear", "center").movedim(1, -1) for r in results]
+            if any(b is not r for b, r in zip(batch, results)):
+                logging.warning("GAPMultiImageLoader: images differ in size; multi_output fits them to the first image (%dx%d). Use crop, pad or stretch to control this.", width, height)
+            multi_output = torch.cat(batch, dim=0)
         else:
             # Fallback empty tensor if no valid paths
             multi_output = torch.zeros((1, 64, 64, 3))

@@ -1,19 +1,7 @@
 import torch
 import torch.nn.functional as F
 
-from .media_utils import pad_or_trim_waveform
-
-
-def _frame_samples(frame_count: int, frame_rate: int, sample_rate: int) -> int:
-    return max(1, int(round(max(0, frame_count) / float(frame_rate) * sample_rate)))
-
-
-def _fit_waveform_samples(waveform: torch.Tensor, target_samples: int) -> torch.Tensor:
-    target_samples = max(1, int(target_samples))
-    if waveform.shape[-1] == target_samples:
-        return waveform
-    resized = F.interpolate(waveform.unsqueeze(0), size=target_samples, mode="linear", align_corners=False)
-    return resized[0]
+from .media_utils import frame_samples, match_channels, normalize_audio, pad_or_trim_waveform, silence
 
 
 class GAPTransitionComposer:
@@ -131,40 +119,6 @@ class GAPTransitionComposer:
             )
         return torch.cat(frames, dim=0)
 
-    @staticmethod
-    def _normalize_audio(audio: dict | None, target_rate: int) -> torch.Tensor | None:
-        if not audio or "waveform" not in audio:
-            return None
-
-        waveform = audio["waveform"]
-        if waveform.ndim == 2:
-            waveform = waveform.unsqueeze(0)
-        if waveform.ndim != 3:
-            raise ValueError(f"Expected AUDIO waveform with 2 or 3 dims, got shape {tuple(waveform.shape)}")
-
-        waveform = torch.nan_to_num(waveform[0].detach().float(), nan=0.0, posinf=0.0, neginf=0.0)
-        if waveform.shape[0] > 2:
-            waveform = waveform[:2]
-
-        sample_rate = int(audio.get("sample_rate", target_rate))
-        if sample_rate != target_rate and waveform.shape[-1] > 0:
-            target_samples = max(1, int(round(waveform.shape[-1] * target_rate / float(sample_rate))))
-            waveform = _fit_waveform_samples(waveform, target_samples)
-
-        return waveform.contiguous()
-
-    @staticmethod
-    def _match_channels(waveform: torch.Tensor, channels: int) -> torch.Tensor:
-        if waveform.shape[0] == channels:
-            return waveform
-        if waveform.shape[0] == 1 and channels == 2:
-            return waveform.repeat(2, 1)
-        return waveform[:channels]
-
-    @staticmethod
-    def _silence(channels: int, samples: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
-        return torch.zeros((channels, max(1, int(samples))), dtype=dtype, device=device)
-
     @classmethod
     def compose_transition(
         cls,
@@ -209,27 +163,27 @@ class GAPTransitionComposer:
         images = torch.cat(blocks, dim=0).contiguous()
 
         target_rate = 44100
-        primary_wave = cls._normalize_audio(primary_audio, target_rate)
-        secondary_wave = cls._normalize_audio(secondary_audio, target_rate)
+        primary_wave = normalize_audio(primary_audio, target_rate)
+        secondary_wave = normalize_audio(secondary_audio, target_rate)
         target_channels = max(primary_wave.shape[0] if primary_wave is not None else 0, secondary_wave.shape[0] if secondary_wave is not None else 0, 1)
 
-        primary_samples = _frame_samples(primary_images.shape[0], frame_rate, target_rate)
-        secondary_samples = _frame_samples(secondary_images.shape[0], frame_rate, target_rate)
-        lead_samples = _frame_samples(lead_primary.shape[0], frame_rate, target_rate)
-        transition_samples = _frame_samples(transition_block.shape[0], frame_rate, target_rate) if transition_block.shape[0] > 0 else 0
-        hold_before_samples = _frame_samples(int(hold_before_transition), frame_rate, target_rate)
-        hold_after_samples = _frame_samples(hold_after_frames, frame_rate, target_rate)
+        primary_samples = frame_samples(primary_images.shape[0], frame_rate, target_rate)
+        secondary_samples = frame_samples(secondary_images.shape[0], frame_rate, target_rate)
+        lead_samples = frame_samples(lead_primary.shape[0], frame_rate, target_rate)
+        transition_samples = frame_samples(transition_block.shape[0], frame_rate, target_rate) if transition_block.shape[0] > 0 else 0
+        hold_before_samples = frame_samples(int(hold_before_transition), frame_rate, target_rate)
+        hold_after_samples = frame_samples(hold_after_frames, frame_rate, target_rate)
 
         if primary_wave is None:
-            primary_wave = cls._silence(target_channels, primary_samples, images.device, images.dtype)
+            primary_wave = silence(target_channels, primary_samples, images.device, images.dtype)
         else:
-            primary_wave = cls._match_channels(primary_wave, target_channels)
+            primary_wave = match_channels(primary_wave, target_channels)
             primary_wave = pad_or_trim_waveform(primary_wave, primary_samples)
 
         if secondary_wave is None:
-            secondary_wave = cls._silence(target_channels, secondary_samples, images.device, images.dtype)
+            secondary_wave = silence(target_channels, secondary_samples, images.device, images.dtype)
         else:
-            secondary_wave = cls._match_channels(secondary_wave, target_channels)
+            secondary_wave = match_channels(secondary_wave, target_channels)
             secondary_wave = pad_or_trim_waveform(secondary_wave, secondary_samples)
 
         if transition_block.shape[0] > 0:
@@ -247,20 +201,20 @@ class GAPTransitionComposer:
 
             audio_blocks = [
                 primary_lead_audio,
-                cls._silence(target_channels, hold_before_samples, primary_wave.device, primary_wave.dtype),
+                silence(target_channels, hold_before_samples, primary_wave.device, primary_wave.dtype),
                 transition_audio,
-                cls._silence(target_channels, hold_after_samples, primary_wave.device, primary_wave.dtype),
+                silence(target_channels, hold_after_samples, primary_wave.device, primary_wave.dtype),
                 secondary_wave[:, transition_samples:],
             ]
         else:
             audio_blocks = [
                 primary_wave,
-                cls._silence(target_channels, hold_before_samples + hold_after_samples, primary_wave.device, primary_wave.dtype),
+                silence(target_channels, hold_before_samples + hold_after_samples, primary_wave.device, primary_wave.dtype),
                 secondary_wave,
             ]
 
         waveform = torch.cat(audio_blocks, dim=1).contiguous()
-        target_total_samples = _frame_samples(images.shape[0], frame_rate, target_rate)
+        target_total_samples = frame_samples(images.shape[0], frame_rate, target_rate)
         waveform = pad_or_trim_waveform(waveform, target_total_samples)
         audio_output = {"waveform": waveform.unsqueeze(0), "sample_rate": target_rate}
         duration_seconds = float(images.shape[0] / float(frame_rate))

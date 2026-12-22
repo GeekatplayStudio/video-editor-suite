@@ -1,19 +1,7 @@
 import torch
 import torch.nn.functional as F
 
-from .media_utils import pad_or_trim_waveform
-
-
-def _frame_samples(frame_count: int, frame_rate: int, sample_rate: int) -> int:
-    return max(1, int(round(max(0, frame_count) / float(frame_rate) * sample_rate)))
-
-
-def _fit_waveform_samples(waveform: torch.Tensor, target_samples: int) -> torch.Tensor:
-    target_samples = max(1, int(target_samples))
-    if waveform.shape[-1] == target_samples:
-        return waveform
-    resized = F.interpolate(waveform.unsqueeze(0), size=target_samples, mode="linear", align_corners=False)
-    return resized[0]
+from .media_utils import frame_samples, frame_to_sample, loop_waveform, match_channels, normalize_audio, pad_or_trim_waveform, silence
 
 
 class GAPLayerComposer:
@@ -69,40 +57,6 @@ class GAPLayerComposer:
         nchw = images.permute(0, 3, 1, 2)
         resized = F.interpolate(nchw, size=(target_h, target_w), mode="bilinear", align_corners=False)
         return resized.permute(0, 2, 3, 1).contiguous()
-
-    @staticmethod
-    def _normalize_audio(audio: dict | None, target_rate: int) -> torch.Tensor | None:
-        if not audio or "waveform" not in audio:
-            return None
-
-        waveform = audio["waveform"]
-        if waveform.ndim == 2:
-            waveform = waveform.unsqueeze(0)
-        if waveform.ndim != 3:
-            raise ValueError(f"Expected AUDIO waveform with 2 or 3 dims, got shape {tuple(waveform.shape)}")
-
-        waveform = torch.nan_to_num(waveform[0].detach().float(), nan=0.0, posinf=0.0, neginf=0.0)
-        if waveform.shape[0] > 2:
-            waveform = waveform[:2]
-
-        sample_rate = int(audio.get("sample_rate", target_rate))
-        if sample_rate != target_rate and waveform.shape[-1] > 0:
-            target_samples = max(1, int(round(waveform.shape[-1] * target_rate / float(sample_rate))))
-            waveform = _fit_waveform_samples(waveform, target_samples)
-
-        return waveform.contiguous()
-
-    @staticmethod
-    def _match_channels(waveform: torch.Tensor, channels: int) -> torch.Tensor:
-        if waveform.shape[0] == channels:
-            return waveform
-        if waveform.shape[0] == 1 and channels == 2:
-            return waveform.repeat(2, 1)
-        return waveform[:channels]
-
-    @staticmethod
-    def _silence(channels: int, samples: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
-        return torch.zeros((channels, max(1, int(samples))), dtype=dtype, device=device)
 
     @staticmethod
     def _position(position: str, frame_size: tuple[int, int], overlay_size: tuple[int, int], margin_x: int, margin_y: int) -> tuple[int, int]:
@@ -168,14 +122,14 @@ class GAPLayerComposer:
         return composited
 
     @staticmethod
-    def _envelope(length: int, fade_in_frames: int, fade_out_frames: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+    def _envelope(length: int, fade_in: int, fade_out: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
         length = max(0, int(length))
         if length <= 0:
             return torch.zeros((0,), dtype=dtype, device=device)
 
         envelope = torch.ones(length, dtype=dtype, device=device)
-        fade_in = min(length, max(0, int(fade_in_frames)))
-        fade_out = min(length, max(0, int(fade_out_frames)))
+        fade_in = min(length, max(0, int(fade_in)))
+        fade_out = min(length, max(0, int(fade_out)))
 
         if fade_in > 1:
             envelope[:fade_in] = torch.linspace(0.0, 1.0, fade_in, dtype=dtype, device=device)
@@ -195,14 +149,6 @@ class GAPLayerComposer:
         if playback_mode == "hold last":
             return torch.clamp(torch.arange(active_length, dtype=torch.long), max=overlay_length - 1)
         return torch.arange(active_length, dtype=torch.long)
-
-    @staticmethod
-    def _repeat_audio(waveform: torch.Tensor, target_samples: int) -> torch.Tensor:
-        if waveform.shape[-1] >= target_samples:
-            return waveform[:, :target_samples]
-        repeats = max(1, (target_samples + waveform.shape[-1] - 1) // waveform.shape[-1])
-        tiled = waveform.repeat(1, repeats)
-        return tiled[:, :target_samples]
 
     def compose_layers(
         self,
@@ -273,43 +219,49 @@ class GAPLayerComposer:
                 )
 
         target_rate = 44100
-        base_wave = self._normalize_audio(base_audio, target_rate)
-        overlay_wave = self._normalize_audio(overlay_audio, target_rate)
+        base_wave = normalize_audio(base_audio, target_rate)
+        overlay_wave = normalize_audio(overlay_audio, target_rate)
 
-        base_samples = _frame_samples(base_count, frame_rate, target_rate)
-        output_samples = _frame_samples(output_count, frame_rate, target_rate)
-        overlay_clip_samples = _frame_samples(overlay_count, frame_rate, target_rate)
+        base_samples = frame_samples(base_count, frame_rate, target_rate)
+        output_samples = frame_samples(output_count, frame_rate, target_rate)
+        overlay_clip_samples = frame_samples(overlay_count, frame_rate, target_rate)
 
         channel_count = max(
             base_wave.shape[0] if base_wave is not None else 0,
             overlay_wave.shape[0] if overlay_wave is not None else 0,
             1,
         )
-        mix = self._silence(channel_count, output_samples, images.device, images.dtype)
+        mix = silence(channel_count, output_samples, images.device, images.dtype)
 
         if base_wave is None:
-            base_wave = self._silence(channel_count, base_samples, images.device, images.dtype)
+            base_wave = silence(channel_count, base_samples, images.device, images.dtype)
         else:
-            base_wave = self._match_channels(base_wave, channel_count)
+            base_wave = match_channels(base_wave, channel_count)
             base_wave = pad_or_trim_waveform(base_wave, base_samples)
         mix[:, :base_samples] = base_wave[:, :base_samples] * float(base_audio_gain)
 
         if active_length > 0:
-            start_sample = min(output_samples, _frame_samples(overlay_start_frame, frame_rate, target_rate))
-            active_samples = max(0, min(output_samples - start_sample, _frame_samples(active_length, frame_rate, target_rate)))
+            start_sample = min(output_samples, frame_to_sample(overlay_start_frame, frame_rate, target_rate))
+            active_samples = max(0, min(output_samples - start_sample, frame_samples(active_length, frame_rate, target_rate)))
             if active_samples > 0:
-                audio_envelope = self._envelope(active_samples, fade_in_frames, fade_out_frames, mix.device, mix.dtype)
+                audio_envelope = self._envelope(
+                    active_samples,
+                    frame_to_sample(fade_in_frames, frame_rate, target_rate),
+                    frame_to_sample(fade_out_frames, frame_rate, target_rate),
+                    mix.device,
+                    mix.dtype,
+                )
                 duck = 1.0 - max(0.0, min(1.0, float(audio_ducking))) * audio_envelope.view(1, -1)
                 mix[:, start_sample:start_sample + active_samples] *= duck
 
                 if overlay_wave is not None and float(overlay_audio_gain) > 0.0:
-                    overlay_wave = self._match_channels(overlay_wave, channel_count)
+                    overlay_wave = match_channels(overlay_wave, channel_count)
                     overlay_wave = pad_or_trim_waveform(overlay_wave, overlay_clip_samples)
 
                     if playback_mode == "loop":
-                        overlay_buffer = self._repeat_audio(overlay_wave, active_samples)
+                        overlay_buffer = loop_waveform(overlay_wave, active_samples)
                     else:
-                        overlay_buffer = self._silence(channel_count, active_samples, mix.device, mix.dtype)
+                        overlay_buffer = silence(channel_count, active_samples, mix.device, mix.dtype)
                         copy_samples = min(active_samples, overlay_wave.shape[-1])
                         overlay_buffer[:, :copy_samples] = overlay_wave[:, :copy_samples]
 

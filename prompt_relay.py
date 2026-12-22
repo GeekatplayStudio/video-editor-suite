@@ -129,9 +129,11 @@ def build_temporal_cost_scaled(q_token_idx, Lq, Lk, device, dtype, latent_frames
     return offset
 
 
-def create_mask_fn(q_token_idx, fallback_tokens_per_frame, latent_frames):
-    """Closure: mask_fn(q, k, transformer_options) -> additive mask or None."""
-    cache = {}
+def create_mask_fn(q_token_idx, fallback_tokens_per_frame, latent_frames, cache):
+    """Closure: mask_fn(q, k, transformer_options) -> additive mask or None.
+
+    Penalty matrices are kept in `cache`, which the caller empties when a sampling run ends.
+    """
     max_token_idx = max(int(seg["local_token_idx"].max().item()) for seg in q_token_idx) + 1
 
     def mask_fn(q, k, transformer_options):
@@ -172,6 +174,15 @@ def create_mask_fn(q_token_idx, fallback_tokens_per_frame, latent_frames):
         return cache[key].to(q.dtype)
 
     return mask_fn
+
+
+def split_local_prompts(local_prompts: str) -> list[str]:
+    return [prompt.strip() for prompt in local_prompts.split("|")]
+
+
+def join_local_prompts(prompts) -> str:
+    # "|" separates the segments, so a pipe inside one prompt would split it in two
+    return " | ".join(str(prompt).replace("|", "/") for prompt in prompts)
 
 
 def build_segments(token_ranges, segment_lengths, epsilon=1e-3, relay_options=None):

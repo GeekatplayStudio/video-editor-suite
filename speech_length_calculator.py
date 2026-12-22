@@ -1,6 +1,10 @@
 import re
 import math
 
+# Single quotes only count when they are not apostrophes inside a word, like "She's" or "it’s"
+QUOTED_SPEECH = re.compile(r'"([^"]*)"|(?<![^\W\d_])\'(.*?)\'(?![^\W\d_])|“([^”]*)”|‘(.*?)’(?![^\W\d_])', re.S)
+
+
 class GAPSpeechLengthCalculator:
     @classmethod
     def INPUT_TYPES(s):
@@ -26,8 +30,7 @@ class GAPSpeechLengthCalculator:
         # Prioritize the connected text_input if provided, otherwise fallback to the text widget
         active_text = text_input if (text_input is not None and isinstance(text_input, str) and text_input.strip() != "") else text
         
-        # Regex to find words inside double quotes, single quotes, or smart quotes
-        matches = re.findall(r'"([^"]*)"|\'([^\']*)\'|“([^”]*)”|‘([^’]*)’', active_text)
+        matches = QUOTED_SPEECH.findall(active_text)
         
         # Extract matches, handling all possible captured groups from the regex
         quoted_text = " ".join([next((g for g in m if g), "") for m in matches])

@@ -1,6 +1,6 @@
-import torch
 import comfy.utils
 from comfy_api.latest import io
+from comfy_extras.nodes_lt import LTXVAddGuide, get_noise_mask, video_vae_downscale_factors
 
 class GAPKeyframer(io.ComfyNode):
     @classmethod
@@ -50,22 +50,14 @@ class GAPKeyframer(io.ComfyNode):
     def execute(cls, vae, latent, multi_input, num_images, **kwargs) -> io.NodeOutput:
 
         samples = latent["samples"].clone()
-        scale_factors = vae.downscale_index_formula
+        scale_factors = video_vae_downscale_factors(vae)
         _, height_scale_factor, width_scale_factor = scale_factors
 
-        batch, _, latent_frames, latent_height, latent_width = samples.shape
+        _, _, latent_frames, latent_height, latent_width = samples.shape
         width = latent_width * width_scale_factor
         height = latent_height * height_scale_factor
 
-        # Get existing noise mask if present, otherwise create new one
-        if "noise_mask" in latent:
-            conditioning_latent_frames_mask = latent["noise_mask"].clone()
-        else:
-            conditioning_latent_frames_mask = torch.ones(
-                (batch, 1, latent_frames, 1, 1),
-                dtype=torch.float32,
-                device=samples.device,
-            )
+        conditioning_latent_frames_mask = get_noise_mask(latent)
 
         batch_size = multi_input.shape[0] if multi_input is not None else 0
 
@@ -91,19 +83,9 @@ class GAPKeyframer(io.ComfyNode):
             encode_pixels = pixels[:, :, :, :3]
             t = vae.encode(encode_pixels)
 
-            # Convert pixel frame insert_frame to latent insert_frame
-            time_scale_factor = scale_factors[0]
-
-            # Handle negative indexing in pixel space
-            pixel_frame_count = (latent_frames - 1) * time_scale_factor + 1
-            if insert_frame < 0:
-                insert_frame = pixel_frame_count + insert_frame
-
-            # Convert to latent insert_frame
-            latent_idx = insert_frame // time_scale_factor
-
-            # Clamp to valid range
-            latent_idx = max(0, min(latent_idx, latent_frames - 1))
+            # Same pixel-to-latent mapping as LTXVAddGuide, including negative indices from the end
+            _, latent_idx = LTXVAddGuide.get_latent_index([], latent_frames, 1, insert_frame, scale_factors)
+            latent_idx = min(latent_idx, latent_frames - 1)
 
             # Calculate end insert_frame, ensuring we don't exceed latent_frames
             end_index = min(latent_idx + t.shape[2], latent_frames)

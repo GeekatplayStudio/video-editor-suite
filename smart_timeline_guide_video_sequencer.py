@@ -1,7 +1,6 @@
 import json
 
-import torch
-from comfy_extras.nodes_lt import LTXVAddGuide
+from comfy_extras.nodes_lt import LTXVAddGuide, get_noise_mask, video_vae_downscale_factors
 
 
 class GAPSmartTimelineGuideVideoSequencer:
@@ -113,18 +112,9 @@ class GAPSmartTimelineGuideVideoSequencer:
         guide_strength,
         target_duration_frames_input=None,
     ):
-        scale_factors = vae.downscale_index_formula
-        latent_image = latent["samples"].clone()
-
-        if "noise_mask" in latent:
-            noise_mask = latent["noise_mask"].clone()
-        else:
-            batch, _, latent_frames, _, _ = latent_image.shape
-            noise_mask = torch.ones(
-                (batch, 1, latent_frames, 1, 1),
-                dtype=torch.float32,
-                device=latent_image.device,
-            )
+        scale_factors = video_vae_downscale_factors(vae)
+        latent_image = latent["samples"]
+        noise_mask = get_noise_mask(latent)
 
         frame_count = int(guide_frames.shape[0]) if guide_frames is not None else 0
         if frame_count <= 0:
@@ -134,7 +124,7 @@ class GAPSmartTimelineGuideVideoSequencer:
         selected_indices = self._select_frame_indices(frame_count, max_guides, sampling_mode)
         insert_positions = self._spread_positions(selected_indices, frame_count, active_target_duration)
 
-        _, _, latent_length, latent_height, latent_width = latent_image.shape
+        _, _, _, latent_height, latent_width = latent_image.shape
         applied_source_indices = []
         applied_insert_positions = []
         seen_positions = set()
@@ -145,12 +135,15 @@ class GAPSmartTimelineGuideVideoSequencer:
 
             image = guide_frames[source_index : source_index + 1]
             image_1, encoded = LTXVAddGuide.encode(vae, latent_width, latent_height, image, scale_factors)
+            # Each appended guide grows the latent, and get_latent_index subtracts the guides already added
+            latent_length = latent_image.shape[2]
             frame_idx, latent_idx = LTXVAddGuide.get_latent_index(
                 positive,
                 latent_length,
                 len(image_1),
                 insert_frame,
                 scale_factors,
+                latent_shape=latent_image.shape,
             )
 
             if latent_idx + encoded.shape[2] > latent_length:

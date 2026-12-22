@@ -2,6 +2,8 @@ import types
 import torch
 import comfy.ldm.modules.attention
 import comfy.patcher_extension
+from comfy.ldm.lightricks.model import apply_rotary_emb
+from comfy.ldm.wan.model import WanI2VCrossAttention
 
 
 def _masked_attention(q, k, v, heads, mask, transformer_options={}, **kwargs):
@@ -81,8 +83,6 @@ def _wan_i2v_forward(self, mask_fn, x, context, context_img_len, transformer_opt
 
 
 def _ltx_forward(self, mask_fn, x, context=None, mask=None, pe=None, k_pe=None, transformer_options={}):
-    from comfy.ldm.lightricks.model import apply_rotary_emb
-
     is_self_attn = context is None
     context = x if is_self_attn else context
 
@@ -171,11 +171,23 @@ def _check_unpatched(model_clone, key):
         )
 
 
-def apply_patches(model_clone, arch, mask_fn):
+def _clear_after_sampling(penalty_cache):
+    def wrapper(executor, *args, **kwargs):
+        try:
+            return executor(*args, **kwargs)
+        finally:
+            penalty_cache.clear()
+    return wrapper
+
+
+def apply_patches(model_clone, arch, mask_fn, penalty_cache):
     diffusion_model = model_clone.get_model_object("diffusion_model")
+    # The patched model outlives the prompt in the node cache, so free its penalty matrices after every sampling run
+    model_clone.add_wrapper_with_key(
+        comfy.patcher_extension.WrappersMP.OUTER_SAMPLE, "geekatplay_prompt_relay", _clear_after_sampling(penalty_cache),
+    )
 
     if arch == "wan":
-        from comfy.ldm.wan.model import WanI2VCrossAttention
         for idx, block in enumerate(diffusion_model.blocks):
             key = f"diffusion_model.blocks.{idx}.cross_attn.forward"
             _check_unpatched(model_clone, key)

@@ -1,6 +1,4 @@
-from comfy_extras.nodes_lt import get_noise_mask, LTXVAddGuide
-import torch
-import comfy.utils
+from comfy_extras.nodes_lt import get_noise_mask, LTXVAddGuide, video_vae_downscale_factors
 from comfy_api.latest import io
 
 class GAPSequencer(LTXVAddGuide):
@@ -66,23 +64,11 @@ class GAPSequencer(LTXVAddGuide):
 
     @classmethod
     def execute(cls, positive, negative, vae, latent, multi_input, num_images, **kwargs) -> io.NodeOutput:
-        scale_factors = vae.downscale_index_formula
-        
-        # Clone latents to avoid overwriting previous nodes' operations
-        latent_image = latent["samples"].clone()
-        
-        # Helper logic to fetch or generate a noise mask
-        if "noise_mask" in latent:
-            noise_mask = latent["noise_mask"].clone()
-        else:
-            batch, _, latent_frames, latent_height, latent_width = latent_image.shape
-            noise_mask = torch.ones(
-                (batch, 1, latent_frames, 1, 1),
-                dtype=torch.float32,
-                device=latent_image.device,
-            )
+        scale_factors = video_vae_downscale_factors(vae)
+        latent_image = latent["samples"]
+        noise_mask = get_noise_mask(latent)
 
-        _, _, latent_length, latent_height, latent_width = latent_image.shape
+        _, _, _, latent_height, latent_width = latent_image.shape
         batch_size = multi_input.shape[0] if multi_input is not None else 0
 
         # Retrieve selected insertion settings
@@ -116,7 +102,9 @@ class GAPSequencer(LTXVAddGuide):
             # Execution logic mirrored from LTXVAddGuideMulti
             image_1, t = cls.encode(vae, latent_width, latent_height, img, scale_factors)
 
-            frame_idx, latent_idx = cls.get_latent_index(positive, latent_length, len(image_1), f_idx, scale_factors)
+            # Each appended guide grows the latent, and get_latent_index subtracts the guides already added
+            latent_length = latent_image.shape[2]
+            frame_idx, latent_idx = cls.get_latent_index(positive, latent_length, len(image_1), f_idx, scale_factors, latent_shape=latent_image.shape)
             assert latent_idx + t.shape[2] <= latent_length, "Conditioning frames exceed the length of the latent sequence."
 
             positive, negative, latent_image, noise_mask = cls.append_keyframe(

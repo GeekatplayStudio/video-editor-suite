@@ -47,8 +47,8 @@ class GAPSmartTimelineGuideVideoPrep:
         return float(value)
 
     @classmethod
-    def IS_CHANGED(cls, guide_video_path, **kwargs):
-        return media_fingerprint(guide_video_path)
+    def IS_CHANGED(cls, guide_video_path, guide_video_path_input=None, **kwargs):
+        return media_fingerprint(cls._active_string(guide_video_path, guide_video_path_input))
 
     def prepare_guide_video(
         self,

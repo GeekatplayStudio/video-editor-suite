@@ -3,6 +3,7 @@ import logging
 import os
 
 from .ltx_director import GAPDirector
+from .prompt_relay import join_local_prompts, split_local_prompts
 from .smart_timeline_planner import contiguous_segment_lengths
 
 
@@ -253,7 +254,6 @@ class GAPSmartTimelineDirectorRender:
             "frame_rate": float(timeline_plan_payload.get("frame_rate", 0.0) or 0.0),
             "global_prompt": str(defaults.get("prompt", "") or ""),
             "negative_prompt": str(defaults.get("negative_prompt", "") or "").strip(),
-            "local_prompts": " | ".join(str(segment.get("prompt", "") or "").strip() for segment in director_segments if str(segment.get("prompt", "") or "").strip()),
             "segment_lengths": contiguous_segment_lengths(director_segments, duration_frames),
             "guide_strength": ",".join(image_guide_strengths),
             "custom_width": max(0, int(defaults.get("width", 0) or 0)),
@@ -271,30 +271,12 @@ class GAPSmartTimelineDirectorRender:
             latest_end = max(latest_end, start + length)
         return latest_end
 
-    @staticmethod
-    def _derive_local_prompts(segments):
-        prompts = []
-        for segment in segments:
-            if not isinstance(segment, dict):
-                continue
-            prompt = str(segment.get("prompt", "") or "").strip()
-            if prompt:
-                prompts.append(prompt)
-        return " | ".join(prompts)
-
-    @staticmethod
-    def _split_local_prompts(local_prompts):
-        text = str(local_prompts or "")
-        if not text:
-            return []
-        return [part.strip() for part in text.split("|")]
-
     @classmethod
     def _resolve_local_prompts(cls, segments, global_prompt, local_prompts):
         if not isinstance(segments, list) or not segments:
             return str(local_prompts or "").strip()
 
-        provided_prompts = cls._split_local_prompts(local_prompts)
+        provided_prompts = split_local_prompts(local_prompts) if local_prompts else []
         global_fallback = str(global_prompt or "").strip()
         image_only = all(
             str(segment.get("type", segment.get("director_type", "text")) or "").strip().lower() == "image"
@@ -332,7 +314,7 @@ class GAPSmartTimelineDirectorRender:
                 index,
             )
 
-        return " | ".join(resolved_prompts)
+        return join_local_prompts(resolved_prompts)
 
     @classmethod
     def _derive_segment_lengths(cls, segments):
@@ -415,7 +397,8 @@ class GAPSmartTimelineDirectorRender:
         if using_full_plan:
             global_prompt = str(plan_render["global_prompt"] or "")
             negative_prompt = str(plan_render["negative_prompt"] or "").strip()
-            local_prompts = self._resolve_local_prompts(segments, global_prompt, plan_render["local_prompts"])
+            # Plan segments carry their own prompts; blank ones fall back to the global prompt
+            local_prompts = self._resolve_local_prompts(segments, global_prompt, "")
             segment_lengths = str(plan_render["segment_lengths"] or "").strip() or self._derive_segment_lengths(segments)
             guide_strength = str(plan_render["guide_strength"] or "")
             custom_width = max(0, int(plan_render["custom_width"] or 0))

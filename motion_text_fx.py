@@ -3,18 +3,9 @@ import re
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from PIL import Image, ImageDraw, ImageFont
 
-from .media_utils import pad_or_trim_waveform
-
-
-def _fit_audio_samples(waveform: torch.Tensor, target_samples: int) -> torch.Tensor:
-    target_samples = max(1, int(target_samples))
-    if waveform.shape[-1] == target_samples:
-        return waveform
-    resized = F.interpolate(waveform.unsqueeze(0), size=target_samples, mode="linear", align_corners=False)
-    return resized[0]
+from .media_utils import frame_samples, normalize_audio, pad_or_trim_waveform, stretch_waveform
 
 
 class GAPMotionTextFX:
@@ -63,27 +54,11 @@ class GAPMotionTextFX:
 
     @staticmethod
     def _normalize_audio(audio: dict | None, frame_count: int, frame_rate: int, target_rate: int = 44100) -> tuple[torch.Tensor, int]:
-        target_samples = max(1, int(round(frame_count / float(frame_rate) * target_rate)))
-        if not audio or "waveform" not in audio:
+        target_samples = frame_samples(frame_count, frame_rate, target_rate)
+        waveform = normalize_audio(audio, target_rate)
+        if waveform is None:
             return torch.zeros((1, target_samples), dtype=torch.float32), target_rate
-
-        waveform = audio["waveform"]
-        if waveform.ndim == 2:
-            waveform = waveform.unsqueeze(0)
-        if waveform.ndim != 3:
-            raise ValueError(f"Expected AUDIO waveform with 2 or 3 dims, got shape {tuple(waveform.shape)}")
-
-        waveform = torch.nan_to_num(waveform[0].detach().float(), nan=0.0, posinf=0.0, neginf=0.0)
-        if waveform.shape[0] > 2:
-            waveform = waveform[:2]
-
-        sample_rate = int(audio.get("sample_rate", target_rate))
-        if sample_rate != target_rate and waveform.shape[-1] > 0:
-            resampled_samples = max(1, int(round(waveform.shape[-1] * target_rate / float(sample_rate))))
-            waveform = _fit_audio_samples(waveform, resampled_samples)
-
-        waveform = pad_or_trim_waveform(waveform, target_samples)
-        return waveform.contiguous(), target_rate
+        return pad_or_trim_waveform(waveform, target_samples).contiguous(), target_rate
 
     @staticmethod
     def _parse_color(color: str, alpha_override: int | None = None) -> tuple[int, int, int, int]:
@@ -147,19 +122,15 @@ class GAPMotionTextFX:
         return max(0, x), max(0, y)
 
     @classmethod
-    def _overlay_text(cls, frame: torch.Tensor, text: str, font_size: int, position: str, margin_x: int, margin_y: int, text_color: str, box_color: str, box_opacity: float, stroke_color: str, stroke_width: int) -> torch.Tensor:
-        if not str(text or "").strip():
-            return frame
-
-        image = (frame.detach().cpu().numpy() * 255.0).round().astype(np.uint8)
-        base = Image.fromarray(image).convert("RGBA")
-        overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    def _render_text_overlay(cls, frame_size: tuple[int, int], text: str, font_size: int, position: str, margin_x: int, margin_y: int, text_color: str, box_color: str, box_opacity: float, stroke_color: str, stroke_width: int) -> np.ndarray:
+        """Straight-alpha RGBA layer in [0, 1] holding the text box and text."""
+        overlay = Image.new("RGBA", frame_size, (0, 0, 0, 0))
         draw = ImageDraw.Draw(overlay)
         font = cls._load_font(font_size)
         text_bbox = draw.multiline_textbbox((0, 0), text, font=font, stroke_width=stroke_width, spacing=4)
         text_w = text_bbox[2] - text_bbox[0]
         text_h = text_bbox[3] - text_bbox[1]
-        pos_x, pos_y = cls._text_position(position, base.size, (text_w, text_h), margin_x, margin_y)
+        pos_x, pos_y = cls._text_position(position, frame_size, (text_w, text_h), margin_x, margin_y)
         pad = max(8, font_size // 4)
 
         if box_opacity > 0.0:
@@ -179,10 +150,7 @@ class GAPMotionTextFX:
             stroke_fill=cls._parse_color(stroke_color),
             spacing=4,
         )
-
-        composited = Image.alpha_composite(base, overlay).convert("RGB")
-        array = np.asarray(composited, dtype=np.float32) / 255.0
-        return torch.from_numpy(array).to(frame.device, frame.dtype)
+        return np.asarray(overlay, dtype=np.float32) / 255.0
 
     @staticmethod
     def _insert_freeze(images: torch.Tensor, waveform: torch.Tensor, freeze_frame_index: int, freeze_duration_frames: int, frame_rate: int, sample_rate: int) -> tuple[torch.Tensor, torch.Tensor]:
@@ -249,7 +217,7 @@ class GAPMotionTextFX:
         end_sample = max(start_sample + 1, int(round(ramp_end_frame / float(frame_rate) * sample_rate)))
         end_sample = min(end_sample, waveform.shape[-1])
         retimed_audio_samples = max(1, int(round(retimed_segment.shape[0] / float(frame_rate) * sample_rate)))
-        retimed_audio = _fit_audio_samples(waveform[:, start_sample:end_sample], retimed_audio_samples)
+        retimed_audio = stretch_waveform(waveform[:, start_sample:end_sample], retimed_audio_samples)
         waveform = torch.cat((waveform[:, :start_sample], retimed_audio, waveform[:, end_sample:]), dim=1)
         return images, waveform
 
@@ -286,23 +254,25 @@ class GAPMotionTextFX:
         if text:
             start_frame = max(0, min(int(text_start_frame), images.shape[0] - 1))
             end_frame = images.shape[0] if int(text_end_frame) <= 0 else max(start_frame + 1, min(int(text_end_frame), images.shape[0]))
-            for frame_index in range(start_frame, end_frame):
-                images[frame_index] = self._overlay_text(
-                    images[frame_index],
-                    text,
-                    int(font_size),
-                    position,
-                    int(margin_x),
-                    int(margin_y),
-                    text_color,
-                    box_color,
-                    float(box_opacity),
-                    stroke_color,
-                    int(stroke_width),
-                )
+            overlay = self._render_text_overlay(
+                (images.shape[2], images.shape[1]),
+                text,
+                int(font_size),
+                position,
+                int(margin_x),
+                int(margin_y),
+                text_color,
+                box_color,
+                float(box_opacity),
+                stroke_color,
+                int(stroke_width),
+            )
+            overlay = torch.from_numpy(overlay).to(images.device, images.dtype)
+            alpha = overlay[..., 3:]
+            images[start_frame:end_frame].mul_(1.0 - alpha).add_(overlay[..., :3] * alpha)
 
         duration_seconds = float(images.shape[0] / float(frame_rate))
         target_samples = max(1, int(round(duration_seconds * sample_rate)))
-        waveform = _fit_audio_samples(waveform, target_samples).contiguous()
+        waveform = stretch_waveform(waveform, target_samples).contiguous()
         audio_output = {"waveform": waveform.unsqueeze(0), "sample_rate": sample_rate}
         return images.contiguous(), audio_output, duration_seconds, int(images.shape[0])

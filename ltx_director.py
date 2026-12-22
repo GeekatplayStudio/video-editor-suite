@@ -677,7 +677,17 @@ class GAPDirector(io.ComfyNode):
             for idx, seg in enumerate(img_segs):
                 if not (seg.get("imageFile") or seg.get("imageB64")) or int(seg["start"]) >= duration_frames:
                     continue
-                tensor = _load_image_tensor(seg)
+                try:
+                    tensor = _load_image_tensor(seg)
+                except FileNotFoundError as missing_err:
+                    log.warning(
+                        "[SmartTimeline] Skipping missing guide image on segment %d (%s); "
+                        "continuing with text-only guidance for that beat. Place the file in ComfyUI/input "
+                        "or pick an uploaded image in the planner to lock that beat visually.",
+                        idx,
+                        missing_err,
+                    )
+                    continue
 
                 # Apply resize
                 src_h, src_w = tensor.shape[1], tensor.shape[2]

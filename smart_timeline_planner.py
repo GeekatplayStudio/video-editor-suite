@@ -20,8 +20,8 @@ SAMPLE_TIMELINE = json.dumps(
             },
             {
                 "mode": "i2v",
-                "prompt": "camera pushes into the storefront",
-                "image": "reference_storefront.png",
+                "prompt": "camera pushes into the coastal lighthouse at dusk",
+                "image": "geekatplay_example/lighthouse-close.jpg",
                 "duration_seconds": 2.0,
                 "guide_strength": 0.9,
             },
@@ -33,9 +33,9 @@ SAMPLE_TIMELINE = json.dumps(
             },
             {
                 "mode": "fflf",
-                "prompt": "sunrise over the canyon",
-                "first_frame": "canyon_start.png",
-                "last_frame": "canyon_end.png",
+                "prompt": "camera sweeps from wide coastal cliffs into the lighthouse beacon",
+                "first_frame": "geekatplay_example/lighthouse-wide.jpg",
+                "last_frame": "geekatplay_example/lighthouse-close.jpg",
                 "duration_seconds": 2.0,
             },
         ],
@@ -110,8 +110,8 @@ def contiguous_segment_lengths(segments, duration_frames):
 
 
 DIRECTOR_WORKFLOW_HINTS = [
-    "Geekatplay Video Editor Suite - LTX 2.3 Director Lab.json",
-    "LTX Director Example Workflow (Fixed).json",
+    "Geekatplay Video Editor Suite - LTX 2.5 Director Lab.json",
+    "Geekatplay Video Editor Suite - LTX 2.5 Director (Subgraphs).json",
 ]
 
 GUIDE_VIDEO_WORKFLOW_HINTS = [

@@ -35,6 +35,8 @@ node --test tests/timeline_core.test.mjs
 
 The editing and export nodes were smoke-tested with synthetic `IMAGE` and `AUDIO` tensors under ComfyUI 0.49.0. The export test produced a valid MP4 with one video stream and one audio stream.
 
+Under ComfyUI 0.50.0 all 34 workflows pass ComfyUI's prompt validation with `ComfyUI-LipSync-GAP` installed. Running Local Model Templates fills each Model Check without rendering. LipSync GAP Bridge ran on CPU through model loading and audio/video preparation, then stopped at the add-on's face detection, which needs a GPU; a GPU render was not run.
+
 ## Documentation Sources
 
 - `WORKFLOW_CATALOG.md` mirrors `catalog/catalog.json`. Nothing generates it; edit both by hand when a workflow, title or model list changes.

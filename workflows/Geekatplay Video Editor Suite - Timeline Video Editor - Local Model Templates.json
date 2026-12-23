@@ -1,8 +1,8 @@
 {
   "id": "521bfe26-3708-48f9-b425-2d7295107785",
   "revision": 0,
-  "last_node_id": 125,
-  "last_link_id": 13,
+  "last_node_id": 138,
+  "last_link_id": 26,
   "nodes": [
     {
       "id": 1,
@@ -23,10 +23,10 @@
       "outputs": [],
       "title": "LTX-2.5 22B distilled · Files & Notes",
       "widgets_values": [
-        "## LTX-2.5 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `models/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `models/vae/ltx-2.5-video-vae-bf16.safetensors`\n- `models/vae/ltx-2.5-audio-vae-bf16.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), *Where Are You?* in the rainy neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## LTX-2.5 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `models/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `models/vae/ltx-2.5-video-vae-bf16.safetensors`\n- `models/vae/ltx-2.5-audio-vae-bf16.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render the example, *Where Are You?* in the rainy neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## LTX-2.5 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `models/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `models/vae/ltx-2.5-video-vae-bf16.safetensors`\n- `models/vae/ltx-2.5-audio-vae-bf16.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render the example, *Where Are You?* in the rainy neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## LTX-2.5 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`\n- `models/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`\n- `models/vae/ltx-2.5-video-vae-bf16.safetensors`\n- `models/vae/ltx-2.5-audio-vae-bf16.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render the example, *Where Are You?* in the rainy neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -73,7 +73,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            14
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -119,10 +121,10 @@
       "outputs": [],
       "title": "LTX-2.3 22B distilled · Files & Notes",
       "widgets_values": [
-        "## LTX-2.3 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/ltx-2.3-22b-distilled-fp8.safetensors`\n- `models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), *The Little Dragon's First Flight* over the valley, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## LTX-2.3 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/ltx-2.3-22b-distilled-fp8.safetensors`\n- `models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render the example, *The Little Dragon's First Flight* over the valley, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## LTX-2.3 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/ltx-2.3-22b-distilled-fp8.safetensors`\n- `models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render the example, *The Little Dragon's First Flight* over the valley, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## LTX-2.3 22B distilled\n\nText to video, First frame, First and last frame, with sound. Runs at the project frame rate, 9 to 257 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/ltx-2.3-22b-distilled-fp8.safetensors`\n- `models/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-2)\n\nPress **Generate** in this editor to render the example, *The Little Dragon's First Flight* over the valley, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -169,7 +171,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            18
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -215,10 +219,10 @@
       "outputs": [],
       "title": "Wan 2.2 14B, 4-step · Files & Notes",
       "widgets_values": [
-        "## Wan 2.2 14B, 4-step\n\nText to video, First frame, First and last frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nRendered and checked with this suite: text to video. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors` (first frame, first and last frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), *The Garden Party Trick*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## Wan 2.2 14B, 4-step\n\nText to video, First frame, First and last frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nRendered and checked with this suite: text to video. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors` (first frame, first and last frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render the example, *The Garden Party Trick*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## Wan 2.2 14B, 4-step\n\nText to video, First frame, First and last frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nRendered and checked with this suite: text to video. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors` (first frame, first and last frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render the example, *The Garden Party Trick*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## Wan 2.2 14B, 4-step\n\nText to video, First frame, First and last frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nRendered and checked with this suite: text to video. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors` (text to video)\n- `models/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors` (text to video)\n- `models/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors` (first frame, first and last frame)\n- `models/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors` (first frame, first and last frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render the example, *The Garden Party Trick*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -265,7 +269,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            16
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -297,7 +303,7 @@
       "type": "MarkdownNote",
       "pos": [
         40,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -311,10 +317,10 @@
       "outputs": [],
       "title": "Wan 2.2 TI2V 5B · Files & Notes",
       "widgets_values": [
-        "## Wan 2.2 TI2V 5B\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan2.2_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), the cast's *Influencer meetup*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## Wan 2.2 TI2V 5B\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan2.2_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render the example, the cast's *Influencer meetup*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## Wan 2.2 TI2V 5B\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan2.2_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render the example, the cast's *Influencer meetup*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## Wan 2.2 TI2V 5B\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan2.2_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.2)\n\nPress **Generate** in this editor to render the example, the cast's *Influencer meetup*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -324,7 +330,7 @@
       "type": "GAPVideoTimelineEditor",
       "pos": [
         40,
-        1920
+        2180
       ],
       "size": [
         1180,
@@ -361,7 +367,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            19
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -393,7 +401,7 @@
       "type": "MarkdownNote",
       "pos": [
         1360,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -407,10 +415,10 @@
       "outputs": [],
       "title": "Wan 2.1 T2V / I2V · Files & Notes",
       "widgets_values": [
-        "## Wan 2.1 T2V / I2V\n\nText to video, First frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors` (text to video)\n- `models/diffusion_models/wan2.1_i2v_480p_14B_fp16.safetensors` (first frame)\n- `models/clip_vision/clip_vision_h.safetensors` (first frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.1)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), the steampunk airship at night, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## Wan 2.1 T2V / I2V\n\nText to video, First frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors` (text to video)\n- `models/diffusion_models/wan2.1_i2v_480p_14B_fp16.safetensors` (first frame)\n- `models/clip_vision/clip_vision_h.safetensors` (first frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.1)\n\nPress **Generate** in this editor to render the example, the steampunk airship at night, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## Wan 2.1 T2V / I2V\n\nText to video, First frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors` (text to video)\n- `models/diffusion_models/wan2.1_i2v_480p_14B_fp16.safetensors` (first frame)\n- `models/clip_vision/clip_vision_h.safetensors` (first frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.1)\n\nPress **Generate** in this editor to render the example, the steampunk airship at night, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## Wan 2.1 T2V / I2V\n\nText to video, First frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors` (text to video)\n- `models/diffusion_models/wan2.1_i2v_480p_14B_fp16.safetensors` (first frame)\n- `models/clip_vision/clip_vision_h.safetensors` (first frame)\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/Wan-Video/Wan2.1)\n\nPress **Generate** in this editor to render the example, the steampunk airship at night, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -420,7 +428,7 @@
       "type": "GAPVideoTimelineEditor",
       "pos": [
         1360,
-        1920
+        2180
       ],
       "size": [
         1180,
@@ -457,7 +465,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            20
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -503,10 +513,10 @@
       "outputs": [],
       "title": "MiniMax H3 Base · Files & Notes",
       "widgets_values": [
-        "## MiniMax H3 Base\n\nText to video, First frame, First and last frame, Reference images, with sound. Runs at 24 fps, 124 to 362 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` (text to video, first frame, first and last frame)\n- `models/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors` (text to video, first frame, first and last frame)\n- `models/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors` (reference images)\n- `models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `models/vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `models/vae/minimax_h3_audio_vae_fp32.safetensors`\n\n[Model card](https://huggingface.co/MiniMaxAI/MiniMax-H3)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), the moon warrior in the neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## MiniMax H3 Base\n\nText to video, First frame, First and last frame, Reference images, with sound. Runs at 24 fps, 124 to 362 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` (text to video, first frame, first and last frame)\n- `models/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors` (text to video, first frame, first and last frame)\n- `models/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors` (reference images)\n- `models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `models/vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `models/vae/minimax_h3_audio_vae_fp32.safetensors`\n\n[Model card](https://huggingface.co/MiniMaxAI/MiniMax-H3)\n\nPress **Generate** in this editor to render the example, the moon warrior in the neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## MiniMax H3 Base\n\nText to video, First frame, First and last frame, Reference images, with sound. Runs at 24 fps, 124 to 362 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` (text to video, first frame, first and last frame)\n- `models/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors` (text to video, first frame, first and last frame)\n- `models/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors` (reference images)\n- `models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `models/vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `models/vae/minimax_h3_audio_vae_fp32.safetensors`\n\n[Model card](https://huggingface.co/MiniMaxAI/MiniMax-H3)\n\nPress **Generate** in this editor to render the example, the moon warrior in the neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## MiniMax H3 Base\n\nText to video, First frame, First and last frame, Reference images, with sound. Runs at 24 fps, 124 to 362 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` (text to video, first frame, first and last frame)\n- `models/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors` (text to video, first frame, first and last frame)\n- `models/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors` (reference images)\n- `models/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`\n- `models/vae/minimax_h3_video_vae_int8_convrot.safetensors`\n- `models/vae/minimax_h3_audio_vae_fp32.safetensors`\n\n[Model card](https://huggingface.co/MiniMaxAI/MiniMax-H3)\n\nPress **Generate** in this editor to render the example, the moon warrior in the neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -553,7 +563,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            15
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -585,7 +597,7 @@
       "type": "MarkdownNote",
       "pos": [
         2680,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -599,10 +611,10 @@
       "outputs": [],
       "title": "HunyuanVideo 1.5 720p · Files & Notes",
       "widgets_values": [
-        "## HunyuanVideo 1.5 720p\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuanvideo1.5_720p_t2v_fp16.safetensors` (text to video)\n- `models/diffusion_models/hunyuanvideo1.5_720p_i2v_fp16.safetensors` (first frame)\n- `models/clip_vision/sigclip_vision_patch14_384.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/byt5_small_glyphxl_fp16.safetensors`\n- `models/vae/hunyuanvideo15_vae_fp16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), the koi garden from *The Little Dragon's First Flight*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## HunyuanVideo 1.5 720p\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuanvideo1.5_720p_t2v_fp16.safetensors` (text to video)\n- `models/diffusion_models/hunyuanvideo1.5_720p_i2v_fp16.safetensors` (first frame)\n- `models/clip_vision/sigclip_vision_patch14_384.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/byt5_small_glyphxl_fp16.safetensors`\n- `models/vae/hunyuanvideo15_vae_fp16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5)\n\nPress **Generate** in this editor to render the example, the koi garden from *The Little Dragon's First Flight*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## HunyuanVideo 1.5 720p\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuanvideo1.5_720p_t2v_fp16.safetensors` (text to video)\n- `models/diffusion_models/hunyuanvideo1.5_720p_i2v_fp16.safetensors` (first frame)\n- `models/clip_vision/sigclip_vision_patch14_384.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/byt5_small_glyphxl_fp16.safetensors`\n- `models/vae/hunyuanvideo15_vae_fp16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5)\n\nPress **Generate** in this editor to render the example, the koi garden from *The Little Dragon's First Flight*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## HunyuanVideo 1.5 720p\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuanvideo1.5_720p_t2v_fp16.safetensors` (text to video)\n- `models/diffusion_models/hunyuanvideo1.5_720p_i2v_fp16.safetensors` (first frame)\n- `models/clip_vision/sigclip_vision_patch14_384.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/byt5_small_glyphxl_fp16.safetensors`\n- `models/vae/hunyuanvideo15_vae_fp16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5)\n\nPress **Generate** in this editor to render the example, the koi garden from *The Little Dragon's First Flight*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -612,7 +624,7 @@
       "type": "GAPVideoTimelineEditor",
       "pos": [
         2680,
-        1920
+        2180
       ],
       "size": [
         1180,
@@ -649,7 +661,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            21
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -681,7 +695,7 @@
       "type": "MarkdownNote",
       "pos": [
         4000,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -695,10 +709,10 @@
       "outputs": [],
       "title": "HunyuanVideo (original) 720p · Files & Notes",
       "widgets_values": [
-        "## HunyuanVideo (original) 720p\n\nText to video. Runs at 24 fps, 5 to 129 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuan_video_t2v_720p_bf16.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/text_encoders/llava_llama3_fp8_scaled.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), *Where Are You?*, in two text shots."
+        "## HunyuanVideo (original) 720p\n\nText to video. Runs at 24 fps, 5 to 129 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuan_video_t2v_720p_bf16.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/text_encoders/llava_llama3_fp8_scaled.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo)\n\nPress **Generate** in this editor to render the example, *Where Are You?*, in two text shots.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## HunyuanVideo (original) 720p\n\nText to video. Runs at 24 fps, 5 to 129 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuan_video_t2v_720p_bf16.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/text_encoders/llava_llama3_fp8_scaled.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo)\n\nPress **Generate** in this editor to render the example, *Where Are You?*, in two text shots."
+        "text": "## HunyuanVideo (original) 720p\n\nText to video. Runs at 24 fps, 5 to 129 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/hunyuan_video_t2v_720p_bf16.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/text_encoders/llava_llama3_fp8_scaled.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/Tencent-Hunyuan/HunyuanVideo)\n\nPress **Generate** in this editor to render the example, *Where Are You?*, in two text shots.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -708,7 +722,7 @@
       "type": "GAPVideoTimelineEditor",
       "pos": [
         4000,
-        1920
+        2180
       ],
       "size": [
         1180,
@@ -745,7 +759,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            22
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -777,7 +793,7 @@
       "type": "MarkdownNote",
       "pos": [
         5320,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -791,10 +807,10 @@
       "outputs": [],
       "title": "CogVideoX 1.5 5B · Files & Notes",
       "widgets_values": [
-        "## CogVideoX 1.5 5B\n\nText to video. Runs at 16 fps, 17 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cogvideox1.5_5b_t2v_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/cogvideox_vae_bf16.safetensors`\n\n[Model card](https://github.com/zai-org/CogVideo)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), *The Garden Party Trick*, in two text shots."
+        "## CogVideoX 1.5 5B\n\nText to video. Runs at 16 fps, 17 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cogvideox1.5_5b_t2v_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/cogvideox_vae_bf16.safetensors`\n\n[Model card](https://github.com/zai-org/CogVideo)\n\nPress **Generate** in this editor to render the example, *The Garden Party Trick*, in two text shots.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## CogVideoX 1.5 5B\n\nText to video. Runs at 16 fps, 17 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cogvideox1.5_5b_t2v_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/cogvideox_vae_bf16.safetensors`\n\n[Model card](https://github.com/zai-org/CogVideo)\n\nPress **Generate** in this editor to render the example, *The Garden Party Trick*, in two text shots."
+        "text": "## CogVideoX 1.5 5B\n\nText to video. Runs at 16 fps, 17 to 81 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cogvideox1.5_5b_t2v_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/cogvideox_vae_bf16.safetensors`\n\n[Model card](https://github.com/zai-org/CogVideo)\n\nPress **Generate** in this editor to render the example, *The Garden Party Trick*, in two text shots.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -804,7 +820,7 @@
       "type": "GAPVideoTimelineEditor",
       "pos": [
         5320,
-        1920
+        2180
       ],
       "size": [
         1180,
@@ -841,7 +857,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            23
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -873,7 +891,7 @@
       "type": "MarkdownNote",
       "pos": [
         40,
-        4790
+        5310
       ],
       "size": [
         560,
@@ -887,10 +905,10 @@
       "outputs": [],
       "title": "Mochi 1 Preview · Files & Notes",
       "widgets_values": [
-        "## Mochi 1 Preview\n\nText to video. Runs at 24 fps, 7 to 163 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/mochi_preview_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp16.safetensors`\n- `models/vae/mochi_vae.safetensors`\n\n[Model card](https://huggingface.co/genmo/mochi-1-preview)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), a fluffy yellow chick, in two text shots."
+        "## Mochi 1 Preview\n\nText to video. Runs at 24 fps, 7 to 163 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/mochi_preview_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp16.safetensors`\n- `models/vae/mochi_vae.safetensors`\n\n[Model card](https://huggingface.co/genmo/mochi-1-preview)\n\nPress **Generate** in this editor to render the example, a fluffy yellow chick, in two text shots.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## Mochi 1 Preview\n\nText to video. Runs at 24 fps, 7 to 163 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/mochi_preview_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp16.safetensors`\n- `models/vae/mochi_vae.safetensors`\n\n[Model card](https://huggingface.co/genmo/mochi-1-preview)\n\nPress **Generate** in this editor to render the example, a fluffy yellow chick, in two text shots."
+        "text": "## Mochi 1 Preview\n\nText to video. Runs at 24 fps, 7 to 163 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/mochi_preview_bf16.safetensors`\n- `models/text_encoders/t5xxl_fp16.safetensors`\n- `models/vae/mochi_vae.safetensors`\n\n[Model card](https://huggingface.co/genmo/mochi-1-preview)\n\nPress **Generate** in this editor to render the example, a fluffy yellow chick, in two text shots.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -900,7 +918,7 @@
       "type": "GAPVideoTimelineEditor",
       "pos": [
         40,
-        3750
+        4270
       ],
       "size": [
         1180,
@@ -937,7 +955,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            24
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -969,7 +989,7 @@
       "type": "MarkdownNote",
       "pos": [
         1360,
-        4790
+        5310
       ],
       "size": [
         560,
@@ -983,10 +1003,10 @@
       "outputs": [],
       "title": "Cosmos Predict2 2B Video2World · Files & Notes",
       "widgets_values": [
-        "## Cosmos Predict2 2B Video2World\n\nFirst frame, First and last frame. Runs at 16 fps, 5 to 93 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cosmos_predict2_2B_video2world_480p_16fps.safetensors`\n- `models/text_encoders/oldt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/nvidia-cosmos/cosmos-predict2)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), the stormy lighthouse, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## Cosmos Predict2 2B Video2World\n\nFirst frame, First and last frame. Runs at 16 fps, 5 to 93 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cosmos_predict2_2B_video2world_480p_16fps.safetensors`\n- `models/text_encoders/oldt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/nvidia-cosmos/cosmos-predict2)\n\nPress **Generate** in this editor to render the example, the stormy lighthouse, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## Cosmos Predict2 2B Video2World\n\nFirst frame, First and last frame. Runs at 16 fps, 5 to 93 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cosmos_predict2_2B_video2world_480p_16fps.safetensors`\n- `models/text_encoders/oldt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/nvidia-cosmos/cosmos-predict2)\n\nPress **Generate** in this editor to render the example, the stormy lighthouse, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## Cosmos Predict2 2B Video2World\n\nFirst frame, First and last frame. Runs at 16 fps, 5 to 93 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/diffusion_models/cosmos_predict2_2B_video2world_480p_16fps.safetensors`\n- `models/text_encoders/oldt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/nvidia-cosmos/cosmos-predict2)\n\nPress **Generate** in this editor to render the example, the stormy lighthouse, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -996,7 +1016,7 @@
       "type": "GAPVideoTimelineEditor",
       "pos": [
         1360,
-        3750
+        4270
       ],
       "size": [
         1180,
@@ -1033,7 +1053,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            25
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -1079,10 +1101,10 @@
       "outputs": [],
       "title": "Kandinsky 5 Lite 5s · Files & Notes",
       "widgets_values": [
-        "## Kandinsky 5 Lite 5s\n\nText to video, First frame. Runs at 24 fps, 25 to 121 frames per clip.\n\nRendered and checked with this suite: first frame. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/kandinsky5lite_t2v_sft_5s.safetensors` (text to video)\n- `models/diffusion_models/kandinsky5lite_i2v_5s.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/kandinskylab/kandinsky-5)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), a cast member's character card, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## Kandinsky 5 Lite 5s\n\nText to video, First frame. Runs at 24 fps, 25 to 121 frames per clip.\n\nRendered and checked with this suite: first frame. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/kandinsky5lite_t2v_sft_5s.safetensors` (text to video)\n- `models/diffusion_models/kandinsky5lite_i2v_5s.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/kandinskylab/kandinsky-5)\n\nPress **Generate** in this editor to render the example, a cast member's character card, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## Kandinsky 5 Lite 5s\n\nText to video, First frame. Runs at 24 fps, 25 to 121 frames per clip.\n\nRendered and checked with this suite: first frame. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/kandinsky5lite_t2v_sft_5s.safetensors` (text to video)\n- `models/diffusion_models/kandinsky5lite_i2v_5s.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/kandinskylab/kandinsky-5)\n\nPress **Generate** in this editor to render the example, a cast member's character card, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## Kandinsky 5 Lite 5s\n\nText to video, First frame. Runs at 24 fps, 25 to 121 frames per clip.\n\nRendered and checked with this suite: first frame. **Other modes have not been rendered here.**\n\n### Files\n- `models/diffusion_models/kandinsky5lite_t2v_sft_5s.safetensors` (text to video)\n- `models/diffusion_models/kandinsky5lite_i2v_5s.safetensors` (first frame)\n- `models/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors`\n- `models/text_encoders/clip_l.safetensors`\n- `models/vae/hunyuan_video_vae_bf16.safetensors`\n\n[Model card](https://github.com/kandinskylab/kandinsky-5)\n\nPress **Generate** in this editor to render the example, a cast member's character card, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -1129,7 +1151,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            17
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -1161,7 +1185,7 @@
       "type": "MarkdownNote",
       "pos": [
         2680,
-        4790
+        5310
       ],
       "size": [
         560,
@@ -1175,10 +1199,10 @@
       "outputs": [],
       "title": "SVD-XT (image animation) · Files & Notes",
       "widgets_values": [
-        "## SVD-XT (image animation)\n\nFirst frame. Runs at 6 fps, 14 to 25 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/svd_xt.safetensors`\n\n[Model card](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt)\n\nPress **Generate** in this editor to render the example (ComfyUI's **Run** button has nothing to render in this workflow), the flower hills, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "## SVD-XT (image animation)\n\nFirst frame. Runs at 6 fps, 14 to 25 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/svd_xt.safetensors`\n\n[Model card](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt)\n\nPress **Generate** in this editor to render the example, the flower hills, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       ],
       "widgets_values_named": {
-        "text": "## SVD-XT (image animation)\n\nFirst frame. Runs at 6 fps, 14 to 25 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/svd_xt.safetensors`\n\n[Model card](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt)\n\nPress **Generate** in this editor to render the example, the flower hills, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts."
+        "text": "## SVD-XT (image animation)\n\nFirst frame. Runs at 6 fps, 14 to 25 frames per clip.\n\nBuilt from ComfyUI's reference workflow. **Not yet rendered with this suite.**\n\n### Files\n- `models/checkpoints/svd_xt.safetensors`\n\n[Model card](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt)\n\nPress **Generate** in this editor to render the example, the flower hills, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
       },
       "color": "#163742",
       "bgcolor": "#1F4C5B"
@@ -1188,7 +1212,7 @@
       "type": "GAPVideoTimelineEditor",
       "pos": [
         2680,
-        3750
+        4270
       ],
       "size": [
         1180,
@@ -1225,7 +1249,9 @@
           "localized_name": "summary",
           "name": "summary",
           "type": "STRING",
-          "links": null
+          "links": [
+            26
+          ]
         },
         {
           "localized_name": "total_frames",
@@ -1537,7 +1563,7 @@
       "type": "GAPTimelineResult",
       "pos": [
         660,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -1593,7 +1619,7 @@
       "type": "GAPTimelineResult",
       "pos": [
         1980,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -1649,7 +1675,7 @@
       "type": "GAPTimelineResult",
       "pos": [
         3300,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -1705,7 +1731,7 @@
       "type": "GAPTimelineResult",
       "pos": [
         4620,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -1761,7 +1787,7 @@
       "type": "GAPTimelineResult",
       "pos": [
         5940,
-        2960
+        3220
       ],
       "size": [
         560,
@@ -1817,7 +1843,7 @@
       "type": "GAPTimelineResult",
       "pos": [
         660,
-        4790
+        5310
       ],
       "size": [
         560,
@@ -1873,7 +1899,7 @@
       "type": "GAPTimelineResult",
       "pos": [
         1980,
-        4790
+        5310
       ],
       "size": [
         560,
@@ -1929,7 +1955,7 @@
       "type": "GAPTimelineResult",
       "pos": [
         3300,
-        4790
+        5310
       ],
       "size": [
         560,
@@ -1979,6 +2005,513 @@
       "color": "#1A3E57",
       "bgcolor": "#235375",
       "title": "SVD-XT (image animation) · Finished Film"
+    },
+    {
+      "id": 126,
+      "type": "PreviewAny",
+      "pos": [
+        40,
+        1810
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 39,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "LTX-2.5 22B distilled · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 127,
+      "type": "PreviewAny",
+      "pos": [
+        1360,
+        1810
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 40,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "MiniMax H3 Base · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 128,
+      "type": "PreviewAny",
+      "pos": [
+        2680,
+        1810
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 41,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Wan 2.2 14B, 4-step · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 129,
+      "type": "PreviewAny",
+      "pos": [
+        4000,
+        1810
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 42,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Kandinsky 5 Lite 5s · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 130,
+      "type": "PreviewAny",
+      "pos": [
+        5320,
+        1810
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 43,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "LTX-2.3 22B distilled · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 131,
+      "type": "PreviewAny",
+      "pos": [
+        40,
+        3900
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 44,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Wan 2.2 TI2V 5B · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 132,
+      "type": "PreviewAny",
+      "pos": [
+        1360,
+        3900
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 45,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Wan 2.1 T2V / I2V · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 133,
+      "type": "PreviewAny",
+      "pos": [
+        2680,
+        3900
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 46,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "HunyuanVideo 1.5 720p · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 134,
+      "type": "PreviewAny",
+      "pos": [
+        4000,
+        3900
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 47,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "HunyuanVideo (original) 720p · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 135,
+      "type": "PreviewAny",
+      "pos": [
+        5320,
+        3900
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 48,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "CogVideoX 1.5 5B · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 136,
+      "type": "PreviewAny",
+      "pos": [
+        40,
+        5990
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 49,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 24
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Mochi 1 Preview · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 137,
+      "type": "PreviewAny",
+      "pos": [
+        1360,
+        5990
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 50,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Cosmos Predict2 2B Video2World · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 138,
+      "type": "PreviewAny",
+      "pos": [
+        2680,
+        5990
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 51,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 26
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "SVD-XT (image animation) · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
     }
   ],
   "links": [
@@ -2085,6 +2618,110 @@
       125,
       0,
       "STRING"
+    ],
+    [
+      14,
+      2,
+      1,
+      126,
+      0,
+      "STRING"
+    ],
+    [
+      15,
+      12,
+      1,
+      127,
+      0,
+      "STRING"
+    ],
+    [
+      16,
+      6,
+      1,
+      128,
+      0,
+      "STRING"
+    ],
+    [
+      17,
+      24,
+      1,
+      129,
+      0,
+      "STRING"
+    ],
+    [
+      18,
+      4,
+      1,
+      130,
+      0,
+      "STRING"
+    ],
+    [
+      19,
+      8,
+      1,
+      131,
+      0,
+      "STRING"
+    ],
+    [
+      20,
+      10,
+      1,
+      132,
+      0,
+      "STRING"
+    ],
+    [
+      21,
+      14,
+      1,
+      133,
+      0,
+      "STRING"
+    ],
+    [
+      22,
+      16,
+      1,
+      134,
+      0,
+      "STRING"
+    ],
+    [
+      23,
+      18,
+      1,
+      135,
+      0,
+      "STRING"
+    ],
+    [
+      24,
+      20,
+      1,
+      136,
+      0,
+      "STRING"
+    ],
+    [
+      25,
+      22,
+      1,
+      137,
+      0,
+      "STRING"
+    ],
+    [
+      26,
+      26,
+      1,
+      138,
+      0,
+      "STRING"
     ]
   ],
   "groups": [
@@ -2095,7 +2732,7 @@
         0,
         0,
         1260,
-        1770
+        2030
       ],
       "color": "#184D3D",
       "font_size": 24,
@@ -2108,7 +2745,7 @@
         1320,
         0,
         1260,
-        1770
+        2030
       ],
       "color": "#184D3D",
       "font_size": 24,
@@ -2121,7 +2758,7 @@
         2640,
         0,
         1260,
-        1770
+        2030
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -2134,7 +2771,7 @@
         3960,
         0,
         1260,
-        1770
+        2030
       ],
       "color": "#1D4B5A",
       "font_size": 24,
@@ -2147,7 +2784,7 @@
         5280,
         0,
         1260,
-        1770
+        2030
       ],
       "color": "#1F4A66",
       "font_size": 24,
@@ -2158,9 +2795,9 @@
       "title": "Wan 2.2 TI2V 5B · Not Render-Tested Yet",
       "bounding": [
         0,
-        1830,
+        2090,
         1260,
-        1770
+        2030
       ],
       "color": "#1F4A66",
       "font_size": 24,
@@ -2171,9 +2808,9 @@
       "title": "Wan 2.1 T2V / I2V · Not Render-Tested Yet",
       "bounding": [
         1320,
-        1830,
+        2090,
         1260,
-        1770
+        2030
       ],
       "color": "#1F4A66",
       "font_size": 24,
@@ -2184,9 +2821,9 @@
       "title": "HunyuanVideo 1.5 720p · Not Render-Tested Yet",
       "bounding": [
         2640,
-        1830,
+        2090,
         1260,
-        1770
+        2030
       ],
       "color": "#1F4A66",
       "font_size": 24,
@@ -2197,9 +2834,9 @@
       "title": "HunyuanVideo (original) 720p · Not Render-Tested Yet",
       "bounding": [
         3960,
-        1830,
+        2090,
         1260,
-        1770
+        2030
       ],
       "color": "#1F4A66",
       "font_size": 24,
@@ -2210,9 +2847,9 @@
       "title": "CogVideoX 1.5 5B · Not Render-Tested Yet",
       "bounding": [
         5280,
-        1830,
+        2090,
         1260,
-        1770
+        2030
       ],
       "color": "#1F4A66",
       "font_size": 24,
@@ -2223,9 +2860,9 @@
       "title": "Mochi 1 Preview · Not Render-Tested Yet",
       "bounding": [
         0,
-        3660,
+        4180,
         1260,
-        1770
+        2030
       ],
       "color": "#1F4A66",
       "font_size": 24,
@@ -2236,9 +2873,9 @@
       "title": "Cosmos Predict2 2B Video2World · Not Render-Tested Yet",
       "bounding": [
         1320,
-        3660,
+        4180,
         1260,
-        1770
+        2030
       ],
       "color": "#1F4A66",
       "font_size": 24,
@@ -2249,9 +2886,9 @@
       "title": "SVD-XT (image animation) · Not Render-Tested Yet",
       "bounding": [
         2640,
-        3660,
+        4180,
         1260,
-        1770
+        2030
       ],
       "color": "#1F4A66",
       "font_size": 24,

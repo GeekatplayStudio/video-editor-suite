@@ -28,7 +28,7 @@ You must get these yourself. Each workflow's note lists the exact folder.
 - Workflow `09`: `fastvideo_fasth3_8step_v2_pruned_int8_convrot`.
 - Workflow `10`: the Wan 2.2 14B high-noise and low-noise fp8 models, the two LightX2V 4-step LoRAs, `umt5_xxl_fp8_e4m3fn_scaled` and `wan_2.1_vae`.
 - Workflows `06` and `09`: a bypassed, optional LoRA loader. No file is needed unless you enable it.
-- LipSync GAP Bridge: the models of the separate `ComfyUI-LipSync-GAP` add-on.
+- LipSync GAP Bridge: `models/latentsync/latentsync_unet.pt` from `ByteDance/LatentSync-1.6` and the SD VAE `models/vae/vae-ft-mse-840000-ema-pruned.safetensors`, plus the separate `ComfyUI-LipSync-GAP` add-on.
 
 ## LTX-2.3 Files, ffmpeg And ComfyUI-KJNodes With `install.bat`
 

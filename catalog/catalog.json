@@ -333,7 +333,7 @@
       ],
       "best_for": "Comparing local models side by side, including Wan 2.2 (Apache 2.0)",
       "when_to_use": "Use to test which local video models are installed and ready on your workstation.",
-      "key_tips": "Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Wan 2.2 14B 4-step (t2v), Kandinsky 5 Lite (i2v). The other templates follow ComfyUI reference workflows and were not rendered here. ComfyUI's Run button has nothing to render in this workflow; press Generate in each editor."
+      "key_tips": "Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Wan 2.2 14B 4-step (t2v), Kandinsky 5 Lite (i2v). The other templates follow ComfyUI reference workflows and were not rendered here. ComfyUI's Run button renders nothing here; it fills each template's Model Check with the files or nodes it is missing. Press Generate in an editor to render."
     },
     {
       "id": "tve_music_timing",
@@ -467,7 +467,8 @@
       "low_vram_friendly": true,
       "description": "Optional post-generation mouth-sync pipeline pairing GAPLoadVideoUI + GAPLoadAudioUI with ComfyUI-LipSync-GAP for strict phoneme lip-sync.",
       "models_required": [
-        "Optional add-on: ComfyUI-LipSync-GAP (LatentSync UNet + Whisper + MediaPipe)"
+        "Optional add-on: ComfyUI-LipSync-GAP (LatentSync 1.6 UNet + Whisper + MediaPipe)",
+        "vae/vae-ft-mse-840000-ema-pruned.safetensors"
       ],
       "best_for": "Exact phoneme lip-sync on talking-head shots after generation",
       "when_to_use": "Use when you need tighter mouth matching than native audio-video generation provides.",

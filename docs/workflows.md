@@ -6,7 +6,7 @@
 
 The numbered workflows (`00`-`12`) follow one layout: color-coded groups from left to right, with **1. START HERE** and a note that lists the model files and folders first. Each has a `GeekatplayResourceMonitor` node. Workflows `01`-`12` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player and saves to the output folder. `GAPVideoExporter` writes `output/Geekatplay/VideoEditorSuite/...` and shows its own preview on the node.
 
-The other workflows end differently: the LTX Director, LTX I2V First/Last and most Smart Timeline render workflows use `SaveVideo` only; Full Edit Chain uses both; the other editorial workflows, Smart Timeline Planner and LipSync GAP Bridge use `GAPVideoExporter` only; the Timeline Video Editor workflows use `GAPTimelineResult`. Timeline Video Editor - Local Model Templates has no output node, so **Run** renders nothing there: press **Generate** in each editor.
+The other workflows end differently: the LTX Director, LTX I2V First/Last and most Smart Timeline render workflows use `SaveVideo` only; Full Edit Chain uses both; the other editorial workflows, Smart Timeline Planner and LipSync GAP Bridge use `GAPVideoExporter` only; the Timeline Video Editor workflows use `GAPTimelineResult`. In Timeline Video Editor - Local Model Templates, **Run** renders nothing: it fills each template's **Model Check** with the model files or nodes that template is missing. Press **Generate** in an editor to render.
 
 ### Flagship workflows (`00`-`12`)
 
@@ -249,6 +249,7 @@ Use this workflow when:
 Requirements:
 - Install `GeekatplayStudio/ComfyUI-LipSync-GAP` separately under `ComfyUI/custom_nodes`.
 - Run the LipSync GAP `install.bat` so the `GapLipSyncModelLoader` and `GapLipSyncSampler` nodes load and the `latentsync` model assets are present.
+- The bridge loads `models/latentsync/latentsync_unet.pt` from `ByteDance/LatentSync-1.6` and the SD VAE `models/vae/vae-ft-mse-840000-ema-pruned.safetensors`. The add-on runs at 512 px, which matches LatentSync 1.6; its installer downloads the older UNet, so replace it with the 1.6 file.
 - `GAPLoadAudioUI` now accepts linked `audio_input`, `start_time_input`, `end_time_input`, and `duration_input` overrides, so the bridge can drive the speech file path and segment-aligned trim window directly instead of making you reselect it manually.
 
 ## LTX Workflow Models

@@ -94,7 +94,7 @@ You must get these yourself and put them in the folders the workflow note shows:
 | `09` FastH3 8-Step Cinema | `diffusion_models/fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors` |
 | `10` Wan 2.2 4-Step MoE | `diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors`, `diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors`, `loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors`, `loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors`, `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `vae/wan_2.1_vae.safetensors` |
 | `06`, `09` | Each holds a bypassed, optional LoRA loader. Its file name is on the node; no file is needed unless you enable it. |
-| LipSync GAP Bridge | Models of the separate `ComfyUI-LipSync-GAP` add-on (see below). |
+| LipSync GAP Bridge | `models/latentsync/latentsync_unet.pt` from `ByteDance/LatentSync-1.6` and the SD VAE `models/vae/vae-ft-mse-840000-ema-pruned.safetensors`, plus the separate `ComfyUI-LipSync-GAP` add-on (see below). |
 
 ---
 
@@ -200,7 +200,7 @@ Every workflow opens with example images, music or video already loaded. They li
 
 ## Optional Lip-Sync Add-On
 
-For strict mouth sync on talking-head shots, install [GeekatplayStudio/ComfyUI-LipSync-GAP](https://github.com/GeekatplayStudio/ComfyUI-LipSync-GAP) under `ComfyUI/custom_nodes/ComfyUI-LipSync-GAP`, run its `install.bat`, and open `workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`.
+For strict mouth sync on talking-head shots, install [GeekatplayStudio/ComfyUI-LipSync-GAP](https://github.com/GeekatplayStudio/ComfyUI-LipSync-GAP) under `ComfyUI/custom_nodes/ComfyUI-LipSync-GAP`, run its `install.bat`, and open `workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`. The bridge loads `models/latentsync/latentsync_unet.pt` from `ByteDance/LatentSync-1.6` and the SD VAE `models/vae/vae-ft-mse-840000-ema-pruned.safetensors`; the add-on's installer downloads the older UNet, so replace it with the 1.6 file.
 
 ---
 

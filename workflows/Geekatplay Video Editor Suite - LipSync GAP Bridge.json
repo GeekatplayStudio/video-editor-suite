@@ -25,37 +25,27 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Geekatplay Studio · Lip-Sync\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nUse it after you have a clip with a visible face.\n\n## You only need three steps\n1. **Upload the video** on the left.\n2. **Upload the voice** on the right. Trim it only to sync part of the clip.\n3. **Run.** The synced clip is saved. Keep `frame_rate` the same as the source clip.\n\n**Example loaded:** the pilot close-up from `video/steampunk-airship-takeoff.mp4` (0–6 s) and 0:30–0:36 of `music/song-by.mp3`. The add-on redraws the mouth to follow the loaded audio and saves the clip with that audio; music without vocals gives little mouth movement, so use a voice recording for real dialogue.\n\n## Needs an add-on\n- Install `GeekatplayStudio/ComfyUI-LipSync-GAP` into `ComfyUI/custom_nodes` and run its `install.bat`. It adds `models/latentsync/latentsync_unet.pt`, the Whisper model and `latentsync/weights/face_landmarker.task`. Without it, two nodes here show as missing.\n- **Checkpoint VAE** (`models/checkpoints/`): defaults to `v2-1_768-ema-pruned.safetensors` (any SD 1.5 / SD 2.1 checkpoint works — only its VAE is used).\n- **Lip-Sync UNet** (`models/latentsync/`): `unet/latentsync_unet.pt` (installed by `ComfyUI-LipSync-GAP`).\n\n## From a Smart Timeline\nConnect `speech_audio_path` to `audio_input`, `speech_trim_start_seconds` to `start_time_input` and `target_duration_seconds` to `duration_input`.\n"
+        "# Geekatplay Studio · Lip-Sync\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com) · [@geekatplay](https://www.youtube.com/@geekatplay)**\n\nUse it after you have a clip with a visible face.\n\n## You only need three steps\n1. **Upload the video** on the left.\n2. **Upload the voice** on the right. Trim it only to sync part of the clip.\n3. **Run.** The synced clip is saved. Keep `frame_rate` the same as the source clip.\n\n**Example loaded:** the pilot close-up from `video/steampunk-airship-takeoff.mp4` (0–6 s) and 0:30–0:36 of `music/song-by.mp3`. The add-on redraws the mouth to follow the loaded audio and saves the clip with that audio; music without vocals gives little mouth movement, so use a voice recording for real dialogue.\n\n## Needs an add-on\n- Install `GeekatplayStudio/ComfyUI-LipSync-GAP` into `ComfyUI/custom_nodes` and run its `install.bat`. It adds `models/latentsync/latentsync_unet.pt`, the Whisper model and `latentsync/weights/face_landmarker.task`. Without it, two nodes here show as missing.\n- **SD VAE** (`models/vae/`): `vae-ft-mse-840000-ema-pruned.safetensors` from `stabilityai/sd-vae-ft-mse-original` (MIT), the VAE LatentSync was trained with.\n- **Lip-Sync UNet** (`models/latentsync/`): `latentsync_unet.pt` from `ByteDance/LatentSync-1.6` (the add-on uses its 512 px config).\n\n## From a Smart Timeline\nConnect `speech_audio_path` to `audio_input`, `speech_trim_start_seconds` to `start_time_input` and `target_duration_seconds` to `duration_input`.\n"
       ],
       "color": "#163742",
       "bgcolor": "#1F4C5B"
     },
     {
       "id": 2,
-      "type": "CheckpointLoaderSimple",
+      "type": "VAELoader",
       "pos": [
         1320,
         90
       ],
       "size": [
         315,
-        98
+        58
       ],
       "flags": {},
       "order": 1,
       "mode": 0,
       "inputs": [],
       "outputs": [
-        {
-          "name": "MODEL",
-          "type": "MODEL",
-          "links": null
-        },
-        {
-          "name": "CLIP",
-          "type": "CLIP",
-          "links": null
-        },
         {
           "name": "VAE",
           "type": "VAE",
@@ -67,14 +57,14 @@
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.19.3",
-        "Node name for S&R": "CheckpointLoaderSimple"
+        "Node name for S&R": "VAELoader"
       },
       "widgets_values": [
-        "v2-1_768-ema-pruned.safetensors"
+        "vae-ft-mse-840000-ema-pruned.safetensors"
       ],
       "color": "#302647",
       "bgcolor": "#423561",
-      "title": "SD 1.5 Checkpoint (VAE Only)"
+      "title": "SD VAE (Lip-Sync)"
     },
     {
       "id": 3,
@@ -110,7 +100,7 @@
         "Node name for S&R": "GapLipSyncModelLoader"
       },
       "widgets_values": [
-        "unet\\latentsync_unet.pt",
+        "latentsync_unet.pt",
         "tiny",
         "fp16"
       ],
@@ -306,6 +296,7 @@
       },
       "widgets_values": [
         1247,
+        "fixed",
         20,
         1.5,
         24,
@@ -382,7 +373,7 @@
     [
       1,
       2,
-      2,
+      0,
       3,
       0,
       "VAE"
@@ -500,5 +491,6 @@
       "package": "ComfyUI-Geekatplay-VideoEditorSuite"
     },
     "workflowRendererVersion": "LG"
-  }
+  },
+  "version": 0.4
 }

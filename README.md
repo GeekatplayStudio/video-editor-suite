@@ -4,7 +4,7 @@
 
 A local AI video production and editing pack for ComfyUI: 40 custom nodes, 34 workflows, a workflow browser, an all-local short-film workflow, a live GPU/VRAM/RAM monitor, a multi-shot Timeline Video Editor, and a set of editorial finishing nodes that need no AI models.
 
-Tested with ComfyUI 0.49.0 and frontend 1.62.3. `pyproject.toml` declares `requires-comfyui = ">=0.35.0"`; the editorial nodes are the part that should work on older versions, and versions between 0.35.0 and 0.49.0 were not tested.
+Tested with ComfyUI 0.49.0 and 0.50.0, frontend 1.62.3. `pyproject.toml` declares `requires-comfyui = ">=0.35.0"`; the editorial nodes are the part that should work on older versions, and versions between 0.35.0 and 0.49.0 were not tested.
 
 ---
 
@@ -213,7 +213,7 @@ For strict mouth sync on talking-head shots, install [GeekatplayStudio/ComfyUI-L
 - **[Development & Validation](docs/development-and-validation.md)**
 
 **Compatibility & security:**
-- Tested with ComfyUI 0.49.0 and frontend 1.62.3 (see the top of this file).
+- Tested with ComfyUI 0.49.0 and 0.50.0, frontend 1.62.3 (see the top of this file).
 - Media, catalog, preview and manifest file paths are confined to ComfyUI's `input`, `output` and `temp` folders or the pack's own folders. No credentials, tokens or API keys are stored in the code, docs or workflows.
 - Run the unit tests from the pack folder with `python -m unittest discover tests -v`.
 

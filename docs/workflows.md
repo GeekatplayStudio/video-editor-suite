@@ -250,6 +250,7 @@ Requirements:
 - Install `GeekatplayStudio/ComfyUI-LipSync-GAP` separately under `ComfyUI/custom_nodes`.
 - Run the LipSync GAP `install.bat` so the `GapLipSyncModelLoader` and `GapLipSyncSampler` nodes load and the `latentsync` model assets are present.
 - The bridge loads `models/latentsync/latentsync_unet.pt` from `ByteDance/LatentSync-1.6` and the SD VAE `models/vae/vae-ft-mse-840000-ema-pruned.safetensors`. The add-on runs at 512 px, which matches LatentSync 1.6; its installer downloads the older UNet, so replace it with the 1.6 file.
+- Needs a CUDA GPU: the add-on's face detection does not run on CPU.
 - `GAPLoadAudioUI` now accepts linked `audio_input`, `start_time_input`, `end_time_input`, and `duration_input` overrides, so the bridge can drive the speech file path and segment-aligned trim window directly instead of making you reselect it manually.
 
 ## LTX Workflow Models

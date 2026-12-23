@@ -200,7 +200,7 @@ Every workflow opens with example images, music or video already loaded. They li
 
 ## Optional Lip-Sync Add-On
 
-For strict mouth sync on talking-head shots, install [GeekatplayStudio/ComfyUI-LipSync-GAP](https://github.com/GeekatplayStudio/ComfyUI-LipSync-GAP) under `ComfyUI/custom_nodes/ComfyUI-LipSync-GAP`, run its `install.bat`, and open `workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`. The bridge loads `models/latentsync/latentsync_unet.pt` from `ByteDance/LatentSync-1.6` and the SD VAE `models/vae/vae-ft-mse-840000-ema-pruned.safetensors`; the add-on's installer downloads the older UNet, so replace it with the 1.6 file.
+For strict mouth sync on talking-head shots, install [GeekatplayStudio/ComfyUI-LipSync-GAP](https://github.com/GeekatplayStudio/ComfyUI-LipSync-GAP) under `ComfyUI/custom_nodes/ComfyUI-LipSync-GAP`, run its `install.bat`, and open `workflows/Geekatplay Video Editor Suite - LipSync GAP Bridge.json`. The bridge loads `models/latentsync/latentsync_unet.pt` from `ByteDance/LatentSync-1.6` and the SD VAE `models/vae/vae-ft-mse-840000-ema-pruned.safetensors`; the add-on's installer downloads the older UNet, so replace it with the 1.6 file. The add-on needs a CUDA GPU for face detection.
 
 ---
 

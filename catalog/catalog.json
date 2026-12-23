@@ -1,7 +1,7 @@
 {
   "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
   "version": "0.1.0",
-  "license_notice": "MiniMax H3 open weights carry non-commercial / geographic restrictions under the MiniMax H3 Community License; verify official terms before commercial use. Wan 2.2 is released under Apache 2.0. The editorial workflows load no AI weights. Kandinsky 6 weights are MIT; the MMAudio audio VAE its node pack loads is CC BY-NC 4.0 (non-commercial).",
+  "license_notice": "MiniMax H3 open weights carry non-commercial / geographic restrictions under the MiniMax H3 Community License; verify official terms before commercial use. Wan 2.2 is released under Apache 2.0. The editorial workflows load no AI weights.",
   "categories": [
     "All",
     "8GB Low VRAM",
@@ -298,29 +298,6 @@
       "best_for": "One-prompt vertical 9:16 comedy shorts, Reels/Shorts/TikTok story films, and all-local script-to-final-edit pipelines",
       "when_to_use": "Use when you want to go from a single idea to a fully edited, scored, captioned, character-consistent multi-shot movie in one local ComfyUI queue.",
       "key_tips": "Keyframe 1 locks the actor and set via <Picture 1> into Keyframes 2-4; paste timeline_project_json into GAPVideoTimelineEditor to tweak single beats. The Qwen 3.5 LLM, H3 Image and Music 3 files are not downloaded by any installer."
-    },
-    {
-      "id": "kandinsky6_lite_video_sound",
-      "title": "Kandinsky 6 Lite Video + Sound (T2V / I2V)",
-      "filename": "13 - Geekatplay Video Editor Suite - Kandinsky 6 Lite Video + Sound.json",
-      "path": "workflows/13 - Geekatplay Video Editor Suite - Kandinsky 6 Lite Video + Sound.json",
-      "thumbnail": "catalog/previews/kandinsky6_lite_video_sound.png",
-      "vram_min": "16GB",
-      "speed_tier": "Distilled (10-Step)",
-      "category": "Tools & Existing",
-      "low_vram_friendly": false,
-      "description": "Kandinsky 6.0 Lite Distill (3B) renders a 5 s, 864x480, 24 fps clip with synchronized 44 kHz sound and lip-synced speech from one picture caption and one sound caption. Optional first frame for image-to-video.",
-      "models_required": [
-        "diffusion_models/Kandinsky-6.0-Lite-distill-5s-Diffusers/transformer/diffusion_pytorch_model.safetensors",
-        "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
-        "text_encoders/clip_l.safetensors",
-        "vae/hunyuan_video_vae_bf16.safetensors",
-        "audio_vae/v1-44.pth",
-        "audio_vae/bigvgan_vocoder/bigvgan_generator.pt"
-      ],
-      "best_for": "Short talking or ambient shots with sound from a small, fast model",
-      "when_to_use": "Use when you want picture and sound in one pass on a 16-24GB card. Needs the separate Kandinsky 6 node pack (kandinsky6).",
-      "key_tips": "Put spoken words between <S> and <E> in the picture caption. Bypass group 3 (Ctrl+B) for text-to-video. Kandinsky 6 weights are MIT, but the MMAudio v1-44.pth audio VAE is CC BY-NC 4.0 (non-commercial)."
     },
     {
       "id": "tve_unified_local_generate",

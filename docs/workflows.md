@@ -1,14 +1,14 @@
 # Workflows
 
-> **Complete 35-workflow table:** see **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)**. It mirrors `catalog/catalog.json`, which feeds the **Templates** browser in ComfyUI; both are edited by hand.
+> **Complete 34-workflow table:** see **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)**. It mirrors `catalog/catalog.json`, which feeds the **Templates** browser in ComfyUI; both are edited by hand.
 
 ## Included Workflows (`workflows/`)
 
-The numbered workflows (`00`-`13`) follow one layout: color-coded groups from left to right, with **1. START HERE** and a note that lists the model files and folders first. Each has a `GeekatplayResourceMonitor` node. Workflows `01`-`13` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player and saves to the output folder. `GAPVideoExporter` writes `output/Geekatplay/VideoEditorSuite/...` and shows its own preview on the node.
+The numbered workflows (`00`-`12`) follow one layout: color-coded groups from left to right, with **1. START HERE** and a note that lists the model files and folders first. Each has a `GeekatplayResourceMonitor` node. Workflows `01`-`12` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player and saves to the output folder. `GAPVideoExporter` writes `output/Geekatplay/VideoEditorSuite/...` and shows its own preview on the node.
 
 The other workflows end differently: the LTX Director, LTX I2V First/Last and most Smart Timeline render workflows use `SaveVideo` only; Full Edit Chain uses both; the other editorial workflows, Smart Timeline Planner and LipSync GAP Bridge use `GAPVideoExporter` only; the Timeline Video Editor workflows use `GAPTimelineResult`. Timeline Video Editor - Local Model Templates has no output node, so **Run** renders nothing there: press **Generate** in each editor.
 
-### Flagship workflows (`00`-`13`)
+### Flagship workflows (`00`-`12`)
 
 | Workflow (`workflows/...`) | Min VRAM | Highlights |
 | --- | --- | --- |
@@ -25,7 +25,6 @@ The other workflows end differently: the LTX Director, LTX I2V First/Last and mo
 | `10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json` | 12GB | Wan 2.2 14B high-noise and low-noise experts with LightX2V 4-step LoRAs |
 | `11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json` | 24GB | One prompt through MiniMax H3, then LTX-2.5, joined into a labeled comparison clip |
 | `12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json` | 16-24GB | One idea -> local Qwen 3.5 9B screenplay -> MiniMax H3 Image keyframes -> Music 3 score -> 4 MiniMax H3 8-step shots -> cuts, titles, music ducking, MP4 |
-| `13 - Geekatplay Video Editor Suite - Kandinsky 6 Lite Video + Sound.json` | 16GB | Kandinsky 6.0 Lite Distill (3B): 5 s at 864x480 / 24 fps with 44 kHz sound and lip-synced speech, optional first frame. Needs the separate Kandinsky 6 node pack (`kandinsky6`) |
 
 The nine LTX Director, LTX I2V First/Last and Smart Timeline render workflows use LTX-2.5 22B Distilled (`int8_convrot`) and `GAPIntAffine` or core math nodes instead of an external math node pack.
 
@@ -39,7 +38,6 @@ The nine LTX Director, LTX I2V First/Last and Smart Timeline render workflows us
 | MiniMax Music 3 (`07`, `12`), `qwen3.5_9b_w4a8_gptq`, `minimax_h3_image_pruned_int8_convrot` and `minimax_h3_image_vae_fp16` (`12`) | Not downloaded by any installer. Get the files yourself |
 | `fastvideo_fasth3_8step_v2_pruned_int8_convrot` (`09`) | Not downloaded by any installer |
 | Wan 2.2 high/low-noise fp8 models, LightX2V 4-step LoRAs, `umt5_xxl_fp8_e4m3fn_scaled`, `wan_2.1_vae` (`10`) | Not downloaded by any installer |
-| Kandinsky 6 Lite Distill transformer, MMAudio `v1-44.pth`, BigVGAN v2 44 kHz (`13`) | Not downloaded by any installer. The Kandinsky 6 node pack's **Download models** button fetches the Pro set, not the Lite transformer |
 | Optional LoRA loaders in `06` and `09` (bypassed) | Not downloaded by any installer; no file is needed unless you enable the node |
 
 ### Timeline Video Editor workflows

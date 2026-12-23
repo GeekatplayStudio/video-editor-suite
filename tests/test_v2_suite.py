@@ -349,7 +349,7 @@ class VideoSuiteV2Test(unittest.TestCase):
 
     def test_v2_workflows_have_valid_links_and_groups(self):
         v2_files = sorted(p for p in (ROOT / "workflows").glob("*.json") if p.name[:2].isdigit())
-        self.assertEqual(len(v2_files), 14)
+        self.assertEqual(len(v2_files), 13)
         for path in v2_files:
             with self.subTest(filename=path.name):
                 data = json.loads(path.read_text(encoding="utf-8"))

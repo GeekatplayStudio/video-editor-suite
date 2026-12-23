@@ -35,13 +35,11 @@ node --test tests/timeline_core.test.mjs
 
 The editing and export nodes were smoke-tested with synthetic `IMAGE` and `AUDIO` tensors under ComfyUI 0.49.0. The export test produced a valid MP4 with one video stream and one audio stream.
 
-Workflow `13` (Kandinsky 6 Lite) was run end to end under ComfyUI 0.50.0 with the `kandinsky6` node pack on CPU at 448x256: image-to-video (9 and 25 frames, 10 steps) and text-to-video with group 3 bypassed. Both gave MP4 files with mono 44.1 kHz sound. The default 864x480 / 121-frame render on a GPU was not run.
-
 ## Documentation Sources
 
 - `WORKFLOW_CATALOG.md` mirrors `catalog/catalog.json`. Nothing generates it; edit both by hand when a workflow, title or model list changes.
 - The version in `pyproject.toml` (`0.1.0`) is the only version of the pack. `catalog.json` carries the same value.
-- Node counts in the README come from `NODE_CLASS_MAPPINGS` in `__init__.py` (40 nodes); workflow counts come from the files in `workflows/` (35).
+- Node counts in the README come from `NODE_CLASS_MAPPINGS` in `__init__.py` (40 nodes); workflow counts come from the files in `workflows/` (34).
 
 ## Timeline Video Editor Layout
 

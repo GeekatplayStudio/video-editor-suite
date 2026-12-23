@@ -13,7 +13,7 @@
    - `--download-all`: Python packages, then download every missing MiniMax H3 and LTX-2.5 file.
    - `--models-root PATH`, `--python PATH`, `--no-pause`: use another models folder or Python, or exit without waiting for a key.
 3. Install **ComfyUI-KJNodes** if you will open the LTX Director, LTX I2V First/Last or Smart Timeline render workflows (9 workflows). `install.bat` clones it; `install_or_update.bat` does not.
-4. Restart ComfyUI and click **Templates** in the action bar (or use **Geekatplay > Geekatplay Templates** in the top menu, or open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`) to browse all **34 workflows** with VRAM badges, category filters and one-click loading.
+4. Restart ComfyUI and click **Templates** in the action bar (or use **Geekatplay > Geekatplay Templates** in the top menu, or open `workflows/00 - Geekatplay Video Editor Suite - Master Workflow Catalog.json`) to browse all **35 workflows** with VRAM badges, category filters and one-click loading.
 
 Tested with ComfyUI 0.49.0 and 0.50.0, frontend 1.62.3. `pyproject.toml` declares `requires-comfyui = ">=0.35.0"`; other versions were not tested.
 

@@ -54,6 +54,16 @@ PROFILES = [
         },
     },
     {
+        "id": "ltxv-2b-distilled", "version": 1, "group": "LTX", "name": "LTX-Video 2B distilled", "adapter": "ltxv", "verified": ["t2v", "i2v"],
+        "source": "https://github.com/Lightricks/LTX-Video", "fps": 24, "grid": (8, 1), "frames": (9, 257), "multiple": 32, "size": (768, 512),
+        "modes": {"t2v": T2V, "i2v": I2V}, "endpoint": None, "bridge": False, "negative": False, "audio": False, "settings": {},
+        "nodes": ["CheckpointLoaderSimple", "CLIPLoader", "CLIPTextEncode", "LTXVConditioning", "EmptyLTXVLatentVideo", "LTXVImgToVideo", "ManualSigmas", "VAEDecode"],
+        "files": {
+            "model": _file("checkpoints", "ltxv-2b-0.9.8-distilled-fp8.safetensors", "ltxv-2b-0.9.8-distilled.safetensors"),
+            "text_encoder": _file("text_encoders", "t5xxl_fp8_e4m3fn_scaled.safetensors", "t5xxl_fp16.safetensors", "t5xxl_fp8_e4m3fn.safetensors"),
+        },
+    },
+    {
         "id": "wan-2.2-14b-lightning", "version": 1, "group": "Wan 2.2", "name": "Wan 2.2 14B, 4-step", "adapter": "wan22_moe", "verified": ["t2v"],
         "source": "https://github.com/Wan-Video/Wan2.2", "fps": 16, "grid": (4, 1), "frames": (5, 81), "multiple": 16, "size": (832, 480),
         "modes": {"t2v": T2V, "i2v": I2V, "flf2v": FLF}, "endpoint": "final", "bridge": True, "negative": False, "audio": False,
@@ -75,9 +85,20 @@ PROFILES = [
         "id": "wan-2.2-5b", "version": 1, "group": "Wan 2.2", "name": "Wan 2.2 TI2V 5B", "adapter": "wan22_5b", "verified": [],
         "source": "https://github.com/Wan-Video/Wan2.2", "fps": 24, "grid": (4, 1), "frames": (5, 121), "multiple": 32, "size": (1280, 704),
         "modes": {"t2v": T2V, "i2v": I2V}, "endpoint": None, "bridge": False, "negative": True, "audio": False, "default_negative": WAN_NEGATIVE,
-        "settings": {"steps": 20, "cfg": 5.0, "shift": 8.0}, "nodes": WAN_NODES + ["KSampler", "Wan22ImageToVideoLatent"],
+        "settings": {"steps": 20, "cfg": 5.0, "shift": 8.0}, "nodes": WAN_NODES + ["KSampler", "Wan22ImageToVideoLatent", "VAEDecodeTiled"],
         "files": {
             "model": _file("diffusion_models", "wan2.2_ti2v_5B_fp16.safetensors"),
+            "text_encoder": WAN_TEXT, "vae": _file("vae", "wan2.2_vae.safetensors"),
+        },
+    },
+    {
+        "id": "wan-2.2-5b-fastwan", "version": 1, "group": "Wan 2.2", "name": "Wan 2.2 TI2V 5B, 4-step", "adapter": "wan22_5b", "verified": ["t2v", "i2v"],
+        "source": "https://github.com/hao-ai-lab/FastVideo", "fps": 24, "grid": (4, 1), "frames": (5, 121), "multiple": 32, "size": (1280, 704),
+        "modes": {"t2v": T2V, "i2v": I2V}, "endpoint": None, "bridge": False, "negative": True, "audio": False, "default_negative": NEGATIVE,
+        "settings": {"steps": 4, "cfg": 1.0, "shift": 5.0}, "nodes": WAN_NODES + ["KSampler", "Wan22ImageToVideoLatent", "LoraLoaderModelOnly", "VAEDecodeTiled"],
+        "files": {
+            "model": _file("diffusion_models", "wan2.2_ti2v_5B_fp16.safetensors"),
+            "lora": _file("loras", "Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors"),
             "text_encoder": WAN_TEXT, "vae": _file("vae", "wan2.2_vae.safetensors"),
         },
     },
@@ -93,6 +114,13 @@ PROFILES = [
             "clip_vision": _file("clip_vision", "clip_vision_h.safetensors", modes=("i2v",)),
             "text_encoder": WAN_TEXT, "vae": WAN_VAE,
         },
+    },
+    {
+        "id": "causal-forcing-1.3b", "version": 1, "group": "Wan 2.1", "name": "Causal Forcing 1.3B, 4-step", "adapter": "causal_forcing", "verified": ["t2v", "i2v"],
+        "source": "https://github.com/thu-ml/Causal-Forcing", "fps": 16, "grid": (4, 1), "frames": (5, 81), "multiple": 16, "size": (832, 480),
+        "modes": {"t2v": T2V, "i2v": I2V}, "endpoint": None, "bridge": False, "negative": False, "audio": False,
+        "settings": {"steps": 4}, "nodes": ["UNETLoader", "CLIPLoader", "VAELoader", "CLIPTextEncode", "VAEDecode", "EmptyARVideoLatent", "ARVideoI2V", "SamplerARVideo"],
+        "files": {"model": _file("diffusion_models", "causal_forcing-framewise.safetensors"), "text_encoder": WAN_TEXT, "vae": WAN_VAE},
     },
     {
         "id": "minimax-h3", "version": 1, "group": "MiniMax H3", "name": "MiniMax H3 Base", "adapter": "minimax", "verified": ["t2v", "i2v", "flf2v", "ref2v"],

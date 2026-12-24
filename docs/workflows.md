@@ -1,14 +1,14 @@
 # Workflows
 
-> **Complete 34-workflow table:** see **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)**. It mirrors `catalog/catalog.json`, which feeds the **Templates** browser in ComfyUI; both are edited by hand.
+> **Complete 37-workflow table:** see **[WORKFLOW_CATALOG.md](../WORKFLOW_CATALOG.md)**. It mirrors `catalog/catalog.json`, which feeds the **Templates** browser in ComfyUI; both are edited by hand.
 
 ## Included Workflows (`workflows/`)
 
-The numbered workflows (`00`-`12`) follow one layout: color-coded groups from left to right, with **1. START HERE** and a note that lists the model files and folders first. Each has a `GeekatplayResourceMonitor` node. Workflows `01`-`12` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player and saves to the output folder. `GAPVideoExporter` writes `output/Geekatplay/VideoEditorSuite/...` and shows its own preview on the node.
+The numbered workflows (`00`-`15`) follow one layout: color-coded groups from left to right, with **1. START HERE** and a note that lists the model files and folders first. Each has a `GeekatplayResourceMonitor` node. Workflows `01`-`15` end in `CreateVideo -> SaveVideo` plus `GAPVideoExporter`. `SaveVideo` shows ComfyUI's player and saves to the output folder. `GAPVideoExporter` writes `output/Geekatplay/VideoEditorSuite/...` and shows its own preview on the node.
 
 The other workflows end differently: the LTX Director, LTX I2V First/Last and most Smart Timeline render workflows use `SaveVideo` only; Full Edit Chain uses both; the other editorial workflows, Smart Timeline Planner and LipSync GAP Bridge use `GAPVideoExporter` only; the Timeline Video Editor workflows use `GAPTimelineResult`. In Timeline Video Editor - Local Model Templates, **Run** renders nothing: it fills each template's **Model Check** with the model files or nodes that template is missing. Press **Generate** in an editor to render.
 
-### Flagship workflows (`00`-`12`)
+### Flagship workflows (`00`-`15`)
 
 | Workflow (`workflows/...`) | Min VRAM | Highlights |
 | --- | --- | --- |
@@ -25,6 +25,9 @@ The other workflows end differently: the LTX Director, LTX I2V First/Last and mo
 | `10 - Geekatplay Video Editor Suite - Wan 2.2 Commercial 4-Step MoE Turbo (Apache 2.0).json` | 12GB | Wan 2.2 14B high-noise and low-noise experts with LightX2V 4-step LoRAs |
 | `11 - Geekatplay Video Editor Suite - Side-by-Side Model Showdown (MiniMax H3 vs LTX-2.5).json` | 24GB | One prompt through MiniMax H3, then LTX-2.5, joined into a labeled comparison clip |
 | `12 - Geekatplay Video Editor Suite - One-Idea AI Short Film Studio (All-Local).json` | 16-24GB | One idea -> local Qwen 3.5 9B screenplay -> MiniMax H3 Image keyframes -> Music 3 score -> 4 MiniMax H3 8-step shots -> cuts, titles, music ducking, MP4 |
+| `13 - Geekatplay Video Editor Suite - Causal Forcing 1.3B 4-Step Image-to-Video (6GB).json` | 6GB | 1.3B Wan 2.1 model distilled to 4 steps; animates a start image at 832x480, 16 fps, up to 81 frames |
+| `14 - Geekatplay Video Editor Suite - LTX-Video 2B Distilled 8-Step (6GB).json` | 6GB | 2B FP8 checkpoint in 8 steps, 768x512 at 24 fps; start image or text only |
+| `15 - Geekatplay Video Editor Suite - Wan 2.2 5B FastWan 4-Step 720p (8GB).json` | 8GB | Wan 2.2 TI2V 5B with the FastWan LoRA: 1280x704 at 24 fps in 4 steps, tiled decode; start image or text only |
 
 The nine LTX Director, LTX I2V First/Last and Smart Timeline render workflows use LTX-2.5 22B Distilled (`int8_convrot`) and `GAPIntAffine` or core math nodes instead of an external math node pack.
 
@@ -38,6 +41,9 @@ The nine LTX Director, LTX I2V First/Last and Smart Timeline render workflows us
 | MiniMax Music 3 (`07`, `12`), `qwen3.5_9b_w4a8_gptq`, `minimax_h3_image_pruned_int8_convrot` and `minimax_h3_image_vae_fp16` (`12`) | Not downloaded by any installer. Get the files yourself |
 | `fastvideo_fasth3_8step_v2_pruned_int8_convrot` (`09`) | Not downloaded by any installer |
 | Wan 2.2 high/low-noise fp8 models, LightX2V 4-step LoRAs, `umt5_xxl_fp8_e4m3fn_scaled`, `wan_2.1_vae` (`10`) | Not downloaded by any installer |
+| `causal_forcing-framewise` (`TalmajM/causal_forcing_framewise_ComfyUI_repackaged`), `umt5_xxl_fp8_e4m3fn_scaled` and `wan_2.1_vae` (`13`) | Not downloaded by any installer; the workflow note links the files |
+| `ltxv-2b-0.9.8-distilled-fp8` (`Lightricks/LTX-Video`) and `t5xxl_fp8_e4m3fn_scaled` (`14`) | Not downloaded by any installer; the workflow note links the files |
+| `wan2.2_ti2v_5B_fp16`, `wan2.2_vae`, `Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16` (`Kijai/WanVideo_comfy`) and `umt5_xxl_fp8_e4m3fn_scaled` (`15`) | Not downloaded by any installer; the workflow note links the files |
 | Optional LoRA loaders in `06` and `09` (bypassed) | Not downloaded by any installer; no file is needed unless you enable the node |
 
 ### Timeline Video Editor workflows
@@ -54,7 +60,7 @@ Five workflows share the same `GAPVideoTimelineEditor` node. Each has a note on 
 
 Each one has a **Finished Film** player (`GAPTimelineResult`) that shows the film and every shot as soon as a render finishes.
 
-The editor has templates for 13 model profiles. Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Wan 2.2 14B 4-step (t2v) and Kandinsky 5 Lite (i2v). The other templates follow ComfyUI's reference workflows and were not rendered here.
+The editor has templates for 16 model profiles. Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Causal Forcing 1.3B (t2v, i2v), LTX-Video 2B distilled (t2v, i2v), Wan 2.2 5B 4-step (t2v, i2v), Wan 2.2 14B 4-step (t2v) and Kandinsky 5 Lite (i2v). The other templates follow ComfyUI's reference workflows and were not rendered here.
 
 Example media: ComfyUI copies `example_media/` to `ComfyUI/input/geekatplay_example/` when it starts, and never overwrites a file already there. The media belongs to Geekatplay Studio and is for trying the workflows only, not for commercial use; see `example_media/LICENSE.md`.
 

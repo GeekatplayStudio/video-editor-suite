@@ -27,6 +27,9 @@ You must get these yourself. Each workflow's note lists the exact folder.
 - Workflow `12`: `qwen3.5_9b_w4a8_gptq`, `minimax_h3_image_pruned_int8_convrot`, `minimax_h3_image_vae_fp16`.
 - Workflow `09`: `fastvideo_fasth3_8step_v2_pruned_int8_convrot`.
 - Workflow `10`: the Wan 2.2 14B high-noise and low-noise fp8 models, the two LightX2V 4-step LoRAs, `umt5_xxl_fp8_e4m3fn_scaled` and `wan_2.1_vae`.
+- Workflow `13`: `causal_forcing-framewise` (`TalmajM/causal_forcing_framewise_ComfyUI_repackaged`), `umt5_xxl_fp8_e4m3fn_scaled` and `wan_2.1_vae`.
+- Workflow `14`: `ltxv-2b-0.9.8-distilled-fp8` (`Lightricks/LTX-Video`) and `t5xxl_fp8_e4m3fn_scaled`.
+- Workflow `15`: `wan2.2_ti2v_5B_fp16`, `wan2.2_vae`, `Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16` (`Kijai/WanVideo_comfy`) and `umt5_xxl_fp8_e4m3fn_scaled`.
 - Workflows `06` and `09`: a bypassed, optional LoRA loader. No file is needed unless you enable it.
 - LipSync GAP Bridge: `models/latentsync/latentsync_unet.pt` from `ByteDance/LatentSync-1.6` and the SD VAE `models/vae/vae-ft-mse-840000-ema-pruned.safetensors`, plus the separate `ComfyUI-LipSync-GAP` add-on.
 

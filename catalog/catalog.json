@@ -300,6 +300,66 @@
       "key_tips": "Keyframe 1 locks the actor and set via <Picture 1> into Keyframes 2-4; paste timeline_project_json into GAPVideoTimelineEditor to tweak single beats. The Qwen 3.5 LLM, H3 Image and Music 3 files are not downloaded by any installer."
     },
     {
+      "id": "lowvram_causal_forcing_4step",
+      "title": "Causal Forcing 1.3B 4-Step Image-to-Video (6GB)",
+      "filename": "13 - Geekatplay Video Editor Suite - Causal Forcing 1.3B 4-Step Image-to-Video (6GB).json",
+      "path": "workflows/13 - Geekatplay Video Editor Suite - Causal Forcing 1.3B 4-Step Image-to-Video (6GB).json",
+      "thumbnail": "catalog/previews/lowvram_causal_forcing_4step.png",
+      "vram_min": "6GB",
+      "speed_tier": "Turbo (4-Step)",
+      "category": "Tools & Existing",
+      "low_vram_friendly": true,
+      "description": "Animates a start image with Causal Forcing, a 1.3B Wan 2.1 model distilled to 4 steps. 832x480 at 16 fps, up to 81 frames (about 5 s).",
+      "models_required": [
+        "diffusion_models/causal_forcing-framewise.safetensors",
+        "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae/wan_2.1_vae.safetensors"
+      ],
+      "best_for": "Image-to-video on 6-8GB cards with a 2.7 GB model",
+      "when_to_use": "Use when you have a start image and little VRAM. For text to video with this model, use its template in Timeline Video Editor - Local Model Templates.",
+      "key_tips": "No negative prompt and no CFG: 4 steps only. No installer downloads these files; the workflow note links them."
+    },
+    {
+      "id": "lowvram_ltxv_2b_distilled",
+      "title": "LTX-Video 2B Distilled 8-Step (6GB)",
+      "filename": "14 - Geekatplay Video Editor Suite - LTX-Video 2B Distilled 8-Step (6GB).json",
+      "path": "workflows/14 - Geekatplay Video Editor Suite - LTX-Video 2B Distilled 8-Step (6GB).json",
+      "thumbnail": "catalog/previews/lowvram_ltxv_2b_distilled.png",
+      "vram_min": "6GB",
+      "speed_tier": "Turbo (8-Step)",
+      "category": "Tools & Existing",
+      "low_vram_friendly": true,
+      "description": "LTX-Video 2B distilled FP8 checkpoint in 8 steps at CFG 1. 768x512 at 24 fps, 97 frames (about 4 s), from a start image or text only.",
+      "models_required": [
+        "checkpoints/ltxv-2b-0.9.8-distilled-fp8.safetensors",
+        "text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors"
+      ],
+      "best_for": "The fastest clips on 6-8GB cards",
+      "when_to_use": "Use for quick drafts and motion tests on small GPUs. Write long, detailed prompts.",
+      "key_tips": "Turn on bypass in Use Start Image for text to video. No installer downloads these files; the workflow note links them."
+    },
+    {
+      "id": "lowvram_wan22_5b_fastwan_4step",
+      "title": "Wan 2.2 5B FastWan 4-Step 720p (8GB)",
+      "filename": "15 - Geekatplay Video Editor Suite - Wan 2.2 5B FastWan 4-Step 720p (8GB).json",
+      "path": "workflows/15 - Geekatplay Video Editor Suite - Wan 2.2 5B FastWan 4-Step 720p (8GB).json",
+      "thumbnail": "catalog/previews/lowvram_wan22_5b_fastwan_4step.png",
+      "vram_min": "8GB",
+      "speed_tier": "Turbo (4-Step)",
+      "category": "Tools & Existing",
+      "low_vram_friendly": true,
+      "description": "Wan 2.2 TI2V 5B with the FastWan LoRA: 1280x704 at 24 fps in 4 steps at CFG 1, up to 121 frames (about 5 s), with a tiled VAE decode.",
+      "models_required": [
+        "diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+        "loras/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors",
+        "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae/wan2.2_vae.safetensors"
+      ],
+      "best_for": "720p video on 8-12GB cards",
+      "when_to_use": "Use when you want 720p from a small GPU and can wait a few minutes for the decode.",
+      "key_tips": "Bypass the Start Image node for text to video. Lower tile_size in Tiled Decode to 256 if the decode is slow. No installer downloads these files; the workflow note links them."
+    },
+    {
       "id": "tve_unified_local_generate",
       "title": "Timeline Video Editor · Unified Local Generate",
       "filename": "Geekatplay Video Editor Suite - Timeline Video Editor - Unified Local Generate.json",
@@ -309,7 +369,7 @@
       "speed_tier": "Multi-Model",
       "category": "LTX-2.5",
       "low_vram_friendly": false,
-      "description": "All-in-one multi-shot Timeline Video Editor canvas set to LTX-2.5, with one-click Generate and a Finished Film player. The editor lists 13 model profiles; pick one in its Video model list.",
+      "description": "All-in-one multi-shot Timeline Video Editor canvas set to LTX-2.5, with one-click Generate and a Finished Film player. The editor lists 16 model profiles; pick one in its Video model list.",
       "models_required": [
         "Any installed model profile (defaults to LTX-2.5 22B distilled)"
       ],
@@ -327,13 +387,13 @@
       "speed_tier": "Reference Hub",
       "category": "LTX-2.5",
       "low_vram_friendly": true,
-      "description": "Pre-configured Timeline Video Editor projects: one template per model profile (13 profiles, including LTX-2.5, MiniMax H3, Wan 2.2, HunyuanVideo, Kandinsky 5, Cosmos, SVD).",
+      "description": "Pre-configured Timeline Video Editor projects: one template per model profile (16 profiles, including LTX-2.5, MiniMax H3, Wan 2.2, Causal Forcing, LTX-Video 2B, HunyuanVideo, Kandinsky 5, Cosmos, SVD).",
       "models_required": [
         "Per-model files listed on canvas beside each template"
       ],
       "best_for": "Comparing local models side by side, including Wan 2.2 (Apache 2.0)",
       "when_to_use": "Use to test which local video models are installed and ready on your workstation.",
-      "key_tips": "Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Wan 2.2 14B 4-step (t2v), Kandinsky 5 Lite (i2v). The other templates follow ComfyUI reference workflows and were not rendered here. ComfyUI's Run button renders nothing here; it fills each template's Model Check with the files or nodes it is missing. Press Generate in an editor to render."
+      "key_tips": "Render-tested modes: LTX-2.5 (t2v, i2v, flf2v), MiniMax H3 (t2v, i2v, flf2v, ref2v), Causal Forcing 1.3B (t2v, i2v), LTX-Video 2B distilled (t2v, i2v), Wan 2.2 5B 4-step (t2v, i2v), Wan 2.2 14B 4-step (t2v), Kandinsky 5 Lite (i2v). The other templates follow ComfyUI reference workflows and were not rendered here. ComfyUI's Run button renders nothing here; it fills each template's Model Check with the files or nodes it is missing. Press Generate in an editor to render."
     },
     {
       "id": "tve_music_timing",

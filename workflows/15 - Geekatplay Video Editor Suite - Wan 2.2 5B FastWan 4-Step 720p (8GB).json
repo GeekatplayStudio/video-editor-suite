@@ -1,0 +1,904 @@
+{
+  "id": "75080222-af1e-5ce0-b443-84522c895af6",
+  "revision": 0,
+  "last_node_id": 16,
+  "last_link_id": 15,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        90
+      ],
+      "size": [
+        520,
+        440
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "# Geekatplay Studio · Wan 2.2 5B FastWan 4-Step 720p (8GB)\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Write your prompt** in **Your Prompt**.\n2. Set the size and length in **Video Size & Length** (`1280×704`, up to 121 frames at 24 fps, about 5 s).\n3. **Run.** The **Start Image** begins the video. For text to video, bypass the **Start Image** node (select it, Ctrl+B).\n\n**Example loaded:** `garden/wide-dog-leaps.jpg`. Wan 2.2 makes no sound.\n\n**Low VRAM:** the 5B model with the FastWan LoRA renders 720p in 4 steps at CFG 1. The video is decoded in tiles, because a full-frame decode of this VAE needs about 10 GB at 1280×704. On 8 GB cards lower **tile_size** in **Tiled Decode** to 256 if the decode is slow.\n\n## Models (`ComfyUI/models/`)\n- `diffusion_models/wan2.2_ti2v_5B_fp16.safetensors` and `vae/wan2.2_vae.safetensors` from [Comfy-Org/Wan_2.2_ComfyUI_Repackaged](https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged)\n- `loras/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors` from [Kijai/WanVideo_comfy](https://huggingface.co/Kijai/WanVideo_comfy/tree/main/FastWan)\n- `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` from [Comfy-Org/Wan_2.1_ComfyUI_repackaged](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged)\n\n**License:** Wan 2.2 is Apache 2.0.\n"
+      ],
+      "title": "How It Works · Wan 2.2 5B FastWan",
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 2,
+      "type": "GeekatplayResourceMonitor",
+      "pos": [
+        40,
+        570
+      ],
+      "size": [
+        520,
+        452
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "links": null
+        },
+        {
+          "name": "telemetry_report",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "vram_used_gb",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "ram_used_gb",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayResourceMonitor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "widgets_values": [
+        "Wan 2.2 5B Live Monitor",
+        true
+      ],
+      "title": "Live GPU / VRAM / RAM Monitor",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
+    },
+    {
+      "id": 3,
+      "type": "UNETLoader",
+      "pos": [
+        1200,
+        90
+      ],
+      "size": [
+        380,
+        90
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "wan2.2_ti2v_5B_fp16.safetensors",
+        "default"
+      ],
+      "title": "Wan 2.2 TI2V 5B",
+      "color": "#302647",
+      "bgcolor": "#423561"
+    },
+    {
+      "id": 4,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        1200,
+        260
+      ],
+      "size": [
+        380,
+        90
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly"
+      },
+      "widgets_values": [
+        "Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors",
+        1.0
+      ],
+      "title": "FastWan 4-Step LoRA",
+      "color": "#302647",
+      "bgcolor": "#423561"
+    },
+    {
+      "id": 5,
+      "type": "ModelSamplingSD3",
+      "pos": [
+        1200,
+        430
+      ],
+      "size": [
+        380,
+        80
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ModelSamplingSD3"
+      },
+      "widgets_values": [
+        5.0
+      ],
+      "title": "Shift 5.0",
+      "color": "#302647",
+      "bgcolor": "#423561"
+    },
+    {
+      "id": 6,
+      "type": "CLIPLoader",
+      "pos": [
+        1640,
+        90
+      ],
+      "size": [
+        360,
+        110
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            3,
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "wan",
+        "default"
+      ],
+      "title": "UMT5-XXL FP8 (Wan)",
+      "color": "#302647",
+      "bgcolor": "#423561"
+    },
+    {
+      "id": 7,
+      "type": "VAELoader",
+      "pos": [
+        1640,
+        280
+      ],
+      "size": [
+        360,
+        80
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            4,
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "wan2.2_vae.safetensors"
+      ],
+      "title": "Wan 2.2 VAE",
+      "color": "#302647",
+      "bgcolor": "#423561"
+    },
+    {
+      "id": 8,
+      "type": "CLIPTextEncode",
+      "pos": [
+        620,
+        90
+      ],
+      "size": [
+        440,
+        170
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "On the garden steps the black-and-white dog leaps up to catch a treat from the hand of the lady in the pale gown, she laughs, roses sway in the breeze, warm afternoon light, the camera holds steady."
+      ],
+      "title": "Your Prompt",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
+    },
+    {
+      "id": 9,
+      "type": "LoadImage",
+      "pos": [
+        620,
+        340
+      ],
+      "size": [
+        440,
+        340
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "geekatplay_example/garden/wide-dog-leaps.jpg",
+        "image"
+      ],
+      "title": "Start Image (bypass for text to video)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
+    },
+    {
+      "id": 10,
+      "type": "Wan22ImageToVideoLatent",
+      "pos": [
+        620,
+        760
+      ],
+      "size": [
+        440,
+        170
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 4
+        },
+        {
+          "name": "start_image",
+          "type": "IMAGE",
+          "link": 5,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Wan22ImageToVideoLatent"
+      },
+      "widgets_values": [
+        1280,
+        704,
+        121,
+        1
+      ],
+      "title": "Video Size & Length (1280x704, 121f @ 24fps)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
+    },
+    {
+      "id": 11,
+      "type": "CLIPTextEncode",
+      "pos": [
+        40,
+        1202
+      ],
+      "size": [
+        300,
+        100
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "title": "Negative (not used at CFG 1)",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 12,
+      "type": "KSampler",
+      "pos": [
+        400,
+        1202
+      ],
+      "size": [
+        300,
+        280
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 7
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 8
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 9
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        1024,
+        "randomize",
+        4,
+        1.0,
+        "euler",
+        "simple",
+        1.0
+      ],
+      "title": "4-Step Render",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 13,
+      "type": "VAEDecodeTiled",
+      "pos": [
+        760,
+        1202
+      ],
+      "size": [
+        300,
+        170
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 11
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            13,
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeTiled"
+      },
+      "widgets_values": [
+        512,
+        64,
+        64,
+        8
+      ],
+      "title": "Tiled Decode",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 14,
+      "type": "CreateVideo",
+      "pos": [
+        2140,
+        90
+      ],
+      "size": [
+        680,
+        230
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 13
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        24.0
+      ],
+      "title": "Join Picture & Sound",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
+    },
+    {
+      "id": 15,
+      "type": "GAPVideoExporter",
+      "pos": [
+        2140,
+        400
+      ],
+      "size": [
+        680,
+        350
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 14
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "relative_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GAPVideoExporter",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "widgets_values": [
+        24,
+        "Geekatplay/VideoEditorSuite/Wan22_5B_FastWan_4Step",
+        "mp4",
+        "auto",
+        "auto",
+        "medium",
+        18,
+        "",
+        "auto",
+        "192k",
+        true
+      ],
+      "title": "Export File (Format & Quality)",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
+    },
+    {
+      "id": 16,
+      "type": "SaveVideo",
+      "pos": [
+        2880,
+        90
+      ],
+      "size": [
+        680,
+        520
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 15
+        },
+        {
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "link": null
+        },
+        {
+          "name": "codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "Geekatplay/VideoEditorSuite/Wan22_5B_FastWan_4Step",
+        "auto",
+        "auto"
+      ],
+      "title": "Finished Video · Preview & Save",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      4,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      4,
+      0,
+      5,
+      0,
+      "MODEL"
+    ],
+    [
+      3,
+      6,
+      0,
+      8,
+      0,
+      "CLIP"
+    ],
+    [
+      4,
+      7,
+      0,
+      10,
+      0,
+      "VAE"
+    ],
+    [
+      5,
+      9,
+      0,
+      10,
+      1,
+      "IMAGE"
+    ],
+    [
+      6,
+      6,
+      0,
+      11,
+      0,
+      "CLIP"
+    ],
+    [
+      7,
+      5,
+      0,
+      12,
+      0,
+      "MODEL"
+    ],
+    [
+      8,
+      8,
+      0,
+      12,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      9,
+      11,
+      0,
+      12,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      10,
+      10,
+      0,
+      12,
+      3,
+      "LATENT"
+    ],
+    [
+      11,
+      12,
+      0,
+      13,
+      0,
+      "LATENT"
+    ],
+    [
+      12,
+      7,
+      0,
+      13,
+      1,
+      "VAE"
+    ],
+    [
+      13,
+      13,
+      0,
+      14,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      13,
+      0,
+      15,
+      0,
+      "IMAGE"
+    ],
+    [
+      15,
+      14,
+      0,
+      16,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Write Your Prompt",
+      "bounding": [
+        0,
+        0,
+        1100,
+        1052
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. MODELS · Wan 2.2 5B + FastWan LoRA",
+      "bounding": [
+        1160,
+        0,
+        880,
+        1052
+      ],
+      "color": "#3F335E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "4. RESULT · Finished Video",
+      "bounding": [
+        2100,
+        0,
+        1500,
+        1052
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "3. RENDER · 4 Steps & Tiled Decode (nothing to set here)",
+      "bounding": [
+        0,
+        1112,
+        1580,
+        480
+      ],
+      "color": "#224F38",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5,
+      "offset": [
+        60,
+        100
+      ]
+    },
+    "ue_links": [],
+    "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
+    "suite_version": "2.1.0"
+  },
+  "version": 0.4
+}

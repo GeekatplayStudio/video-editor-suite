@@ -93,6 +93,21 @@ def ltx23(g, request, files):
     return _ltx(g, request, clip, checkpoint.out(2), audio_vae, lambda positive, negative: g.node("CFGGuider", "guider", model=checkpoint.out(0), positive=positive, negative=negative, cfg=1.0).out(0))
 
 
+def ltxv(g, request, files):
+    checkpoint = g.node("CheckpointLoaderSimple", "checkpoint", ckpt_name=files["model"])
+    model, vae = checkpoint.out(0), checkpoint.out(2)
+    positive, negative = _prompts(g, _clip(g, files["text_encoder"], "ltxv"), request)
+    if request["first"] is None:
+        latent = g.node("EmptyLTXVLatentVideo", "latent", **_size(request)).out(0)
+    else:
+        node = g.node("LTXVImgToVideo", "latent", positive=positive, negative=negative, vae=vae, image=request["first"], strength=1.0, **_size(request))
+        positive, negative, latent = node.out(0), node.out(1), node.out(2)
+    conditioning = g.node("LTXVConditioning", "conditioning", positive=positive, negative=negative, frame_rate=float(request["fps"]))
+    guider = g.node("CFGGuider", "guider", model=model, positive=conditioning.out(0), negative=conditioning.out(1), cfg=1.0).out(0)
+    sigmas = g.node("ManualSigmas", "sigmas", sigmas=DISTILLED_SIGMAS).out(0)
+    return _decode(g, _custom_sample(g, request, guider, sigmas, latent, _sampler(g, "euler_ancestral")).out(0), vae), None
+
+
 def wan22_moe(g, request, files):
     settings = request["settings"]
     family = "t2v" if request["mode"] == "t2v" else "i2v"
@@ -122,8 +137,12 @@ def wan22_5b(g, request, files):
     positive, negative = _prompts(g, clip, request)
     start = {} if request["first"] is None else {"start_image": request["first"]}
     latent = g.node("Wan22ImageToVideoLatent", "latent", vae=vae, **_size(request), **start).out(0)
-    model = _shift(g, _unet(g, files["model"]), request["settings"]["shift"])
-    return _decode(g, _ksampler(g, model, positive, negative, latent, request, "uni_pc", "simple"), vae), None
+    model, sampler = _unet(g, files["model"]), "uni_pc"
+    if "lora" in files:
+        model, sampler = g.node("LoraLoaderModelOnly", "lora", model=model, lora_name=files["lora"], strength_model=1.0).out(0), "euler"
+    samples = _ksampler(g, _shift(g, model, request["settings"]["shift"]), positive, negative, latent, request, sampler, "simple")
+    # A full-frame decode of this VAE needs about 10 GB at 1280x704.
+    return g.node("VAEDecodeTiled", "decode", samples=samples, vae=vae, tile_size=512, overlap=64, temporal_size=64, temporal_overlap=8).out(0), None
 
 
 def wan21(g, request, files):
@@ -140,6 +159,19 @@ def wan21(g, request, files):
         positive, negative, latent = node.out(0), node.out(1), node.out(2)
     model = _shift(g, model, request["settings"]["shift"])
     return _decode(g, _ksampler(g, model, positive, negative, latent, request, "uni_pc", "simple"), vae), None
+
+
+def causal_forcing(g, request, files):
+    clip, vae, model = _clip(g, files["text_encoder"], "wan"), _vae(g, files["vae"]), _unet(g, files["model"])
+    positive = g.node("CLIPTextEncode", "positive", clip=clip, text=request["prompt"]).out(0)
+    if request["first"] is None:
+        latent = g.node("EmptyARVideoLatent", "latent", **_size(request)).out(0)
+    else:
+        node = g.node("ARVideoI2V", "latent", model=model, vae=vae, start_image=request["first"], **_size(request))
+        model, latent = node.out(0), node.out(1)
+    guider = g.node("BasicGuider", "guider", model=model, conditioning=positive).out(0)
+    sampler = g.node("SamplerARVideo", "sampler", num_frame_per_block=1).out(0)
+    return _decode(g, _custom_sample(g, request, guider, _simple_sigmas(g, model, request["settings"]["steps"]), latent, sampler).out(0), vae), None
 
 
 def minimax(g, request, files):
@@ -236,4 +268,4 @@ def svd(g, request, files):
     return _decode(g, _ksampler(g, model, node.out(0), node.out(1), node.out(2), request, "euler", "karras"), checkpoint.out(2)), None
 
 
-ADAPTERS = {adapter.__name__: adapter for adapter in (ltx25, ltx23, wan22_moe, wan22_5b, wan21, minimax, hunyuan15, hunyuan, cogvideox, mochi, cosmos2, kandinsky5, svd)}
+ADAPTERS = {adapter.__name__: adapter for adapter in (ltx25, ltx23, ltxv, wan22_moe, wan22_5b, wan21, causal_forcing, minimax, hunyuan15, hunyuan, cogvideox, mochi, cosmos2, kandinsky5, svd)}

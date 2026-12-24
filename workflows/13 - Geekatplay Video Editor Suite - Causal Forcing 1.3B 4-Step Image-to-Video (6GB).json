@@ -1,0 +1,961 @@
+{
+  "id": "df24b529-7edd-5b6a-aac5-526872a3e8e9",
+  "revision": 0,
+  "last_node_id": 17,
+  "last_link_id": 17,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        90
+      ],
+      "size": [
+        520,
+        440
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "# Geekatplay Studio · Causal Forcing 1.3B 4-Step (6GB)\n**Created by Vladimir Chopine · [geekatplay.com](https://geekatplay.com)**\n\n## You only need three steps\n1. **Pick your image** in **Start Image**. The video begins on it.\n2. **Write what happens** in **Your Prompt**, and set the size and length in **Video Size & Length** (`832×480`, up to 81 frames at 16 fps, about 5 s).\n3. **Run.** Four steps, no negative prompt.\n\n**Example loaded:** `dragon/04-dragon-at-cave.jpg` from *The Little Dragon's First Flight*. Causal Forcing makes no sound.\n\n**Low VRAM:** a 1.3B Wan 2.1 model distilled to 4 steps; the model itself is 2.7 GB in memory. Measured here at 832×480, 81 frames with about 4 GB of VRAM free. For text to video, use the **Causal Forcing** template in *Timeline Video Editor - Local Model Templates*.\n\n## Models (`ComfyUI/models/`)\n- `diffusion_models/causal_forcing-framewise.safetensors` from [TalmajM/causal_forcing_framewise_ComfyUI_repackaged](https://huggingface.co/TalmajM/causal_forcing_framewise_ComfyUI_repackaged)\n- `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` and `vae/wan_2.1_vae.safetensors` from [Comfy-Org/Wan_2.1_ComfyUI_repackaged](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged)\n"
+      ],
+      "title": "How It Works · Causal Forcing 4-Step",
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 2,
+      "type": "GeekatplayResourceMonitor",
+      "pos": [
+        40,
+        570
+      ],
+      "size": [
+        520,
+        452
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "passthrough",
+          "type": "*",
+          "links": null
+        },
+        {
+          "name": "telemetry_report",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "vram_used_gb",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "ram_used_gb",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayResourceMonitor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "widgets_values": [
+        "Causal Forcing Live Monitor",
+        true
+      ],
+      "title": "Live GPU / VRAM / RAM Monitor",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
+    },
+    {
+      "id": 3,
+      "type": "UNETLoader",
+      "pos": [
+        1200,
+        90
+      ],
+      "size": [
+        360,
+        90
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "causal_forcing-framewise.safetensors",
+        "default"
+      ],
+      "title": "Causal Forcing 1.3B (4-Step)",
+      "color": "#302647",
+      "bgcolor": "#423561"
+    },
+    {
+      "id": 4,
+      "type": "CLIPLoader",
+      "pos": [
+        1200,
+        260
+      ],
+      "size": [
+        360,
+        110
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "wan",
+        "default"
+      ],
+      "title": "UMT5-XXL FP8 (Wan)",
+      "color": "#302647",
+      "bgcolor": "#423561"
+    },
+    {
+      "id": 5,
+      "type": "VAELoader",
+      "pos": [
+        1200,
+        450
+      ],
+      "size": [
+        360,
+        80
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            3,
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "wan_2.1_vae.safetensors"
+      ],
+      "title": "Wan 2.1 VAE",
+      "color": "#302647",
+      "bgcolor": "#423561"
+    },
+    {
+      "id": 6,
+      "type": "CLIPTextEncode",
+      "pos": [
+        620,
+        90
+      ],
+      "size": [
+        440,
+        170
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "The little red dragon with golden horns steps out of the cave, stretches its wings and looks up at the sky, soft morning light, hand-painted storybook style, the camera slowly pushes in."
+      ],
+      "title": "Your Prompt",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
+    },
+    {
+      "id": 7,
+      "type": "LoadImage",
+      "pos": [
+        620,
+        340
+      ],
+      "size": [
+        440,
+        340
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "geekatplay_example/dragon/04-dragon-at-cave.jpg",
+        "image"
+      ],
+      "title": "Start Image",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
+    },
+    {
+      "id": 8,
+      "type": "ARVideoI2V",
+      "pos": [
+        620,
+        760
+      ],
+      "size": [
+        440,
+        190
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 2
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 3
+        },
+        {
+          "name": "start_image",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            5,
+            7
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ARVideoI2V"
+      },
+      "widgets_values": [
+        832,
+        480,
+        81,
+        1
+      ],
+      "title": "Video Size & Length (832x480, 81f @ 16fps)",
+      "color": "#1A4552",
+      "bgcolor": "#235B6B"
+    },
+    {
+      "id": 9,
+      "type": "RandomNoise",
+      "pos": [
+        40,
+        1202
+      ],
+      "size": [
+        260,
+        90
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        1024,
+        "randomize"
+      ],
+      "title": "Seed",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 10,
+      "type": "BasicGuider",
+      "pos": [
+        40,
+        1372
+      ],
+      "size": [
+        260,
+        80
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 5
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider"
+      },
+      "widgets_values": [],
+      "title": "Guider",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 11,
+      "type": "BasicScheduler",
+      "pos": [
+        360,
+        1202
+      ],
+      "size": [
+        260,
+        120
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicScheduler"
+      },
+      "widgets_values": [
+        "simple",
+        4,
+        1.0
+      ],
+      "title": "Steps",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 12,
+      "type": "SamplerARVideo",
+      "pos": [
+        360,
+        1402
+      ],
+      "size": [
+        260,
+        70
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerARVideo"
+      },
+      "widgets_values": [
+        1
+      ],
+      "title": "Frame-by-Frame Sampler",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 13,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        680,
+        1202
+      ],
+      "size": [
+        290,
+        180
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 8
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 9
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 10
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 11
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            13
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": [],
+      "title": "4-Step Render",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 14,
+      "type": "VAEDecode",
+      "pos": [
+        1030,
+        1202
+      ],
+      "size": [
+        240,
+        80
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 13
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            15,
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": [],
+      "title": "Decode Video",
+      "color": "#1C422E",
+      "bgcolor": "#26593E"
+    },
+    {
+      "id": 15,
+      "type": "CreateVideo",
+      "pos": [
+        1700,
+        90
+      ],
+      "size": [
+        680,
+        230
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 15
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        16.0
+      ],
+      "title": "Join Picture & Sound",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
+    },
+    {
+      "id": 16,
+      "type": "GAPVideoExporter",
+      "pos": [
+        1700,
+        400
+      ],
+      "size": [
+        680,
+        350
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 16
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "relative_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GAPVideoExporter",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "widgets_values": [
+        16,
+        "Geekatplay/VideoEditorSuite/CausalForcing_4Step",
+        "mp4",
+        "auto",
+        "auto",
+        "medium",
+        18,
+        "",
+        "auto",
+        "192k",
+        true
+      ],
+      "title": "Export File (Format & Quality)",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
+    },
+    {
+      "id": 17,
+      "type": "SaveVideo",
+      "pos": [
+        2440,
+        90
+      ],
+      "size": [
+        680,
+        520
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 17
+        },
+        {
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "link": null
+        },
+        {
+          "name": "codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "Geekatplay/VideoEditorSuite/CausalForcing_4Step",
+        "auto",
+        "auto"
+      ],
+      "title": "Finished Video · Preview & Save",
+      "color": "#154234",
+      "bgcolor": "#1E5E4A"
+    }
+  ],
+  "links": [
+    [
+      1,
+      4,
+      0,
+      6,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      3,
+      0,
+      8,
+      0,
+      "MODEL"
+    ],
+    [
+      3,
+      5,
+      0,
+      8,
+      1,
+      "VAE"
+    ],
+    [
+      4,
+      7,
+      0,
+      8,
+      2,
+      "IMAGE"
+    ],
+    [
+      5,
+      8,
+      0,
+      10,
+      0,
+      "MODEL"
+    ],
+    [
+      6,
+      6,
+      0,
+      10,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      8,
+      0,
+      11,
+      0,
+      "MODEL"
+    ],
+    [
+      8,
+      9,
+      0,
+      13,
+      0,
+      "NOISE"
+    ],
+    [
+      9,
+      10,
+      0,
+      13,
+      1,
+      "GUIDER"
+    ],
+    [
+      10,
+      12,
+      0,
+      13,
+      2,
+      "SAMPLER"
+    ],
+    [
+      11,
+      11,
+      0,
+      13,
+      3,
+      "SIGMAS"
+    ],
+    [
+      12,
+      8,
+      1,
+      13,
+      4,
+      "LATENT"
+    ],
+    [
+      13,
+      13,
+      0,
+      14,
+      0,
+      "LATENT"
+    ],
+    [
+      14,
+      5,
+      0,
+      14,
+      1,
+      "VAE"
+    ],
+    [
+      15,
+      14,
+      0,
+      15,
+      0,
+      "IMAGE"
+    ],
+    [
+      16,
+      14,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
+      15,
+      0,
+      17,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. START HERE · Pick a Start Image & Write Your Prompt",
+      "bounding": [
+        0,
+        0,
+        1100,
+        1052
+      ],
+      "color": "#1D4B5A",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. MODELS · Causal Forcing 1.3B",
+      "bounding": [
+        1160,
+        0,
+        440,
+        1052
+      ],
+      "color": "#3F335E",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "4. RESULT · Finished Video",
+      "bounding": [
+        1660,
+        0,
+        1500,
+        1052
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "3. RENDER · 4 Steps (nothing to set here)",
+      "bounding": [
+        0,
+        1112,
+        1580,
+        480
+      ],
+      "color": "#224F38",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5,
+      "offset": [
+        60,
+        100
+      ]
+    },
+    "ue_links": [],
+    "suite": "ComfyUI-Geekatplay-VideoEditorSuite",
+    "suite_version": "2.1.0"
+  },
+  "version": 0.4
+}

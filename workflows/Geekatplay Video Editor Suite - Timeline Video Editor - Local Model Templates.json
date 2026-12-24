@@ -1,8 +1,8 @@
 {
   "id": "521bfe26-3708-48f9-b425-2d7295107785",
   "revision": 0,
-  "last_node_id": 138,
-  "last_link_id": 26,
+  "last_node_id": 150,
+  "last_link_id": 32,
   "nodes": [
     {
       "id": 1,
@@ -106,8 +106,8 @@
       "id": 3,
       "type": "MarkdownNote",
       "pos": [
-        5320,
-        1130
+        2680,
+        3220
       ],
       "size": [
         560,
@@ -133,8 +133,8 @@
       "id": 4,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        5320,
-        90
+        2680,
+        2180
       ],
       "size": [
         1180,
@@ -204,8 +204,8 @@
       "id": 5,
       "type": "MarkdownNote",
       "pos": [
-        2680,
-        1130
+        40,
+        3220
       ],
       "size": [
         560,
@@ -231,8 +231,8 @@
       "id": 6,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        2680,
-        90
+        40,
+        2180
       ],
       "size": [
         1180,
@@ -302,7 +302,7 @@
       "id": 7,
       "type": "MarkdownNote",
       "pos": [
-        40,
+        4000,
         3220
       ],
       "size": [
@@ -329,7 +329,7 @@
       "id": 8,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        40,
+        4000,
         2180
       ],
       "size": [
@@ -400,7 +400,7 @@
       "id": 9,
       "type": "MarkdownNote",
       "pos": [
-        1360,
+        5320,
         3220
       ],
       "size": [
@@ -427,7 +427,7 @@
       "id": 10,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        1360,
+        5320,
         2180
       ],
       "size": [
@@ -596,8 +596,8 @@
       "id": 13,
       "type": "MarkdownNote",
       "pos": [
-        2680,
-        3220
+        40,
+        5310
       ],
       "size": [
         560,
@@ -623,8 +623,8 @@
       "id": 14,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        2680,
-        2180
+        40,
+        4270
       ],
       "size": [
         1180,
@@ -694,8 +694,8 @@
       "id": 15,
       "type": "MarkdownNote",
       "pos": [
-        4000,
-        3220
+        1360,
+        5310
       ],
       "size": [
         560,
@@ -721,8 +721,8 @@
       "id": 16,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        4000,
-        2180
+        1360,
+        4270
       ],
       "size": [
         1180,
@@ -792,8 +792,8 @@
       "id": 17,
       "type": "MarkdownNote",
       "pos": [
-        5320,
-        3220
+        2680,
+        5310
       ],
       "size": [
         560,
@@ -819,8 +819,8 @@
       "id": 18,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        5320,
-        2180
+        2680,
+        4270
       ],
       "size": [
         1180,
@@ -890,7 +890,7 @@
       "id": 19,
       "type": "MarkdownNote",
       "pos": [
-        40,
+        4000,
         5310
       ],
       "size": [
@@ -917,7 +917,7 @@
       "id": 20,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        40,
+        4000,
         4270
       ],
       "size": [
@@ -988,7 +988,7 @@
       "id": 21,
       "type": "MarkdownNote",
       "pos": [
-        1360,
+        5320,
         5310
       ],
       "size": [
@@ -1015,7 +1015,7 @@
       "id": 22,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        1360,
+        5320,
         4270
       ],
       "size": [
@@ -1086,8 +1086,8 @@
       "id": 23,
       "type": "MarkdownNote",
       "pos": [
-        4000,
-        1130
+        1360,
+        3220
       ],
       "size": [
         560,
@@ -1113,8 +1113,8 @@
       "id": 24,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        4000,
-        90
+        1360,
+        2180
       ],
       "size": [
         1180,
@@ -1184,8 +1184,8 @@
       "id": 25,
       "type": "MarkdownNote",
       "pos": [
-        2680,
-        5310
+        40,
+        7400
       ],
       "size": [
         560,
@@ -1211,8 +1211,8 @@
       "id": 26,
       "type": "GAPVideoTimelineEditor",
       "pos": [
-        2680,
-        4270
+        40,
+        6360
       ],
       "size": [
         1180,
@@ -1394,8 +1394,8 @@
       "id": 105,
       "type": "GAPTimelineResult",
       "pos": [
-        3300,
-        1130
+        660,
+        3220
       ],
       "size": [
         560,
@@ -1450,8 +1450,8 @@
       "id": 123,
       "type": "GAPTimelineResult",
       "pos": [
-        4620,
-        1130
+        1980,
+        3220
       ],
       "size": [
         560,
@@ -1506,8 +1506,8 @@
       "id": 103,
       "type": "GAPTimelineResult",
       "pos": [
-        5940,
-        1130
+        3300,
+        3220
       ],
       "size": [
         560,
@@ -1562,7 +1562,7 @@
       "id": 107,
       "type": "GAPTimelineResult",
       "pos": [
-        660,
+        4620,
         3220
       ],
       "size": [
@@ -1618,7 +1618,7 @@
       "id": 109,
       "type": "GAPTimelineResult",
       "pos": [
-        1980,
+        5940,
         3220
       ],
       "size": [
@@ -1674,8 +1674,8 @@
       "id": 113,
       "type": "GAPTimelineResult",
       "pos": [
-        3300,
-        3220
+        660,
+        5310
       ],
       "size": [
         560,
@@ -1730,8 +1730,8 @@
       "id": 115,
       "type": "GAPTimelineResult",
       "pos": [
-        4620,
-        3220
+        1980,
+        5310
       ],
       "size": [
         560,
@@ -1786,8 +1786,8 @@
       "id": 117,
       "type": "GAPTimelineResult",
       "pos": [
-        5940,
-        3220
+        3300,
+        5310
       ],
       "size": [
         560,
@@ -1842,7 +1842,7 @@
       "id": 119,
       "type": "GAPTimelineResult",
       "pos": [
-        660,
+        4620,
         5310
       ],
       "size": [
@@ -1898,7 +1898,7 @@
       "id": 121,
       "type": "GAPTimelineResult",
       "pos": [
-        1980,
+        5940,
         5310
       ],
       "size": [
@@ -1954,8 +1954,8 @@
       "id": 125,
       "type": "GAPTimelineResult",
       "pos": [
-        3300,
-        5310
+        660,
+        7400
       ],
       "size": [
         560,
@@ -2088,8 +2088,8 @@
       "id": 128,
       "type": "PreviewAny",
       "pos": [
-        2680,
-        1810
+        40,
+        3900
       ],
       "size": [
         1180,
@@ -2127,8 +2127,8 @@
       "id": 129,
       "type": "PreviewAny",
       "pos": [
-        4000,
-        1810
+        1360,
+        3900
       ],
       "size": [
         1180,
@@ -2166,8 +2166,8 @@
       "id": 130,
       "type": "PreviewAny",
       "pos": [
-        5320,
-        1810
+        2680,
+        3900
       ],
       "size": [
         1180,
@@ -2205,7 +2205,7 @@
       "id": 131,
       "type": "PreviewAny",
       "pos": [
-        40,
+        4000,
         3900
       ],
       "size": [
@@ -2244,7 +2244,7 @@
       "id": 132,
       "type": "PreviewAny",
       "pos": [
-        1360,
+        5320,
         3900
       ],
       "size": [
@@ -2283,8 +2283,8 @@
       "id": 133,
       "type": "PreviewAny",
       "pos": [
-        2680,
-        3900
+        40,
+        5990
       ],
       "size": [
         1180,
@@ -2322,8 +2322,8 @@
       "id": 134,
       "type": "PreviewAny",
       "pos": [
-        4000,
-        3900
+        1360,
+        5990
       ],
       "size": [
         1180,
@@ -2361,8 +2361,8 @@
       "id": 135,
       "type": "PreviewAny",
       "pos": [
-        5320,
-        3900
+        2680,
+        5990
       ],
       "size": [
         1180,
@@ -2400,7 +2400,7 @@
       "id": 136,
       "type": "PreviewAny",
       "pos": [
-        40,
+        4000,
         5990
       ],
       "size": [
@@ -2439,7 +2439,7 @@
       "id": 137,
       "type": "PreviewAny",
       "pos": [
-        1360,
+        5320,
         5990
       ],
       "size": [
@@ -2478,8 +2478,8 @@
       "id": 138,
       "type": "PreviewAny",
       "pos": [
-        2680,
-        5990
+        40,
+        8080
       ],
       "size": [
         1180,
@@ -2508,6 +2508,585 @@
         }
       ],
       "title": "SVD-XT (image animation) · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 139,
+      "type": "MarkdownNote",
+      "pos": [
+        2680,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 52,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Causal Forcing 1.3B, 4-step · Files & Notes",
+      "widgets_values": [
+        "## Causal Forcing 1.3B, 4-step\n\nText to video, First frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/causal_forcing-framewise.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/thu-ml/Causal-Forcing)\n\nPress **Generate** in this editor to render the example, the little dragon at its cave, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
+      ],
+      "widgets_values_named": {
+        "text": "## Causal Forcing 1.3B, 4-step\n\nText to video, First frame. Runs at 16 fps, 5 to 81 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/causal_forcing-framewise.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan_2.1_vae.safetensors`\n\n[Model card](https://github.com/thu-ml/Causal-Forcing)\n\nPress **Generate** in this editor to render the example, the little dragon at its cave, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 140,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        2680,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 53,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            27
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": [
+            28
+          ]
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Causal Forcing 1.3B, 4-step\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":832,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"causal-forcing-1.3b\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"cave\",\"kind\":\"image\",\"label\":\"04-dragon-at-cave.jpg\",\"file\":{\"name\":\"04-dragon-at-cave.jpg\",\"subfolder\":\"geekatplay_example/dragon\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Lift-off\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A little red cartoon dragon with golden horns flaps its wings and lifts off from a mossy rock, hand-painted storybook landscape, soft morning light, the camera follows.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"Out of the cave\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The little red dragon in @image1 steps out of the cave, stretches its wings and looks up at the sky, the camera slowly pushes in.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"cave\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Causal Forcing 1.3B, 4-step\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":832,\"height\":480,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"causal-forcing-1.3b\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"cave\",\"kind\":\"image\",\"label\":\"04-dragon-at-cave.jpg\",\"file\":{\"name\":\"04-dragon-at-cave.jpg\",\"subfolder\":\"geekatplay_example/dragon\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Lift-off\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A little red cartoon dragon with golden horns flaps its wings and lifts off from a mossy rock, hand-painted storybook landscape, soft morning light, the camera follows.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"Out of the cave\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The little red dragon in @image1 steps out of the cave, stretches its wings and looks up at the sky, the camera slowly pushes in.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"cave\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Causal Forcing 1.3B, 4-step · Timeline"
+    },
+    {
+      "id": 141,
+      "type": "GAPTimelineResult",
+      "pos": [
+        3300,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 54,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Causal Forcing 1.3B, 4-step · Finished Film"
+    },
+    {
+      "id": 142,
+      "type": "PreviewAny",
+      "pos": [
+        2680,
+        1810
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 55,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 28
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Causal Forcing 1.3B, 4-step · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 143,
+      "type": "MarkdownNote",
+      "pos": [
+        4000,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 56,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "LTX-Video 2B distilled · Files & Notes",
+      "widgets_values": [
+        "## LTX-Video 2B distilled\n\nText to video, First frame. Runs at 24 fps, 9 to 257 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/checkpoints/ltxv-2b-0.9.8-distilled-fp8.safetensors`\n- `models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-Video)\n\nPress **Generate** in this editor to render the example, the back alley of the rainy neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
+      ],
+      "widgets_values_named": {
+        "text": "## LTX-Video 2B distilled\n\nText to video, First frame. Runs at 24 fps, 9 to 257 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/checkpoints/ltxv-2b-0.9.8-distilled-fp8.safetensors`\n- `models/text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors`\n\n[Model card](https://github.com/Lightricks/LTX-Video)\n\nPress **Generate** in this editor to render the example, the back alley of the rainy neon city, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 144,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        4000,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 57,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            29
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": [
+            30
+          ]
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"LTX-Video 2B distilled\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":768,\"height\":512,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"ltxv-2b-distilled\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"alley\",\"kind\":\"image\",\"label\":\"12-back-alley-walker.jpg\",\"file\":{\"name\":\"12-back-alley-walker.jpg\",\"subfolder\":\"geekatplay_example/neon-city\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Skyline\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A wide aerial view drifts slowly over a rainy neon city at night, towers with glowing purple and teal signs, mist between the buildings, light trails from traffic far below, rain streaking past the camera, cinematic and moody.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"Back alley\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The hooded figure in @image1 walks slowly away from the camera down the narrow back alley, rain falling steadily, neon signs glowing on wet brick walls, puddles rippling and reflecting the lights, the camera follows low behind.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"alley\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"LTX-Video 2B distilled\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":768,\"height\":512,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"ltxv-2b-distilled\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"alley\",\"kind\":\"image\",\"label\":\"12-back-alley-walker.jpg\",\"file\":{\"name\":\"12-back-alley-walker.jpg\",\"subfolder\":\"geekatplay_example/neon-city\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Skyline\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A wide aerial view drifts slowly over a rainy neon city at night, towers with glowing purple and teal signs, mist between the buildings, light trails from traffic far below, rain streaking past the camera, cinematic and moody.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"Back alley\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"The hooded figure in @image1 walks slowly away from the camera down the narrow back alley, rain falling steadily, neon signs glowing on wet brick walls, puddles rippling and reflecting the lights, the camera follows low behind.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"alley\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "LTX-Video 2B distilled · Timeline"
+    },
+    {
+      "id": 145,
+      "type": "GAPTimelineResult",
+      "pos": [
+        4620,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 58,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "LTX-Video 2B distilled · Finished Film"
+    },
+    {
+      "id": 146,
+      "type": "PreviewAny",
+      "pos": [
+        4000,
+        1810
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 59,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 30
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "LTX-Video 2B distilled · Model Check",
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#1A3E57",
+      "bgcolor": "#235375"
+    },
+    {
+      "id": 147,
+      "type": "MarkdownNote",
+      "pos": [
+        5320,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 60,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Wan 2.2 TI2V 5B, 4-step · Files & Notes",
+      "widgets_values": [
+        "## Wan 2.2 TI2V 5B, 4-step\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`\n- `models/loras/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan2.2_vae.safetensors`\n\n[Model card](https://github.com/hao-ai-lab/FastVideo)\n\nPress **Generate** in this editor to render the example, the dog's leap from *The Garden Party Trick*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
+      ],
+      "widgets_values_named": {
+        "text": "## Wan 2.2 TI2V 5B, 4-step\n\nText to video, First frame. Runs at 24 fps, 5 to 121 frames per clip.\n\nEvery mode was rendered and checked with this suite.\n\n### Files\n- `models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors`\n- `models/loras/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors`\n- `models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`\n- `models/vae/wan2.2_vae.safetensors`\n\n[Model card](https://github.com/hao-ai-lab/FastVideo)\n\nPress **Generate** in this editor to render the example, the dog's leap from *The Garden Party Trick*, one shot per mode. Its files are copied to `ComfyUI/input/geekatplay_example` when ComfyUI starts.\n\nComfyUI's **Run** button renders nothing here. It fills **Model Check** below with this template's summary; an `error` line names a missing model file or node."
+      },
+      "color": "#163742",
+      "bgcolor": "#1F4C5B"
+    },
+    {
+      "id": 148,
+      "type": "GAPVideoTimelineEditor",
+      "pos": [
+        5320,
+        90
+      ],
+      "size": [
+        1180,
+        960
+      ],
+      "flags": {},
+      "order": 61,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPVideoTimelineEditor",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project_json",
+          "name": "project_json",
+          "type": "STRING",
+          "widget": {
+            "name": "project_json"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "links": [
+            31
+          ]
+        },
+        {
+          "localized_name": "summary",
+          "name": "summary",
+          "type": "STRING",
+          "links": [
+            32
+          ]
+        },
+        {
+          "localized_name": "total_frames",
+          "name": "total_frames",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "localized_name": "duration_seconds",
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "{\"schema_version\":1,\"name\":\"Wan 2.2 TI2V 5B, 4-step\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":704,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"wan-2.2-5b-fastwan\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"leap\",\"kind\":\"image\",\"label\":\"wide-dog-leaps.jpg\",\"file\":{\"name\":\"wide-dog-leaps.jpg\",\"subfolder\":\"geekatplay_example/garden\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Garden\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A sunny rose garden in front of a grand country house, a black-and-white dog runs across the lawn toward the camera, ears flying, warm afternoon light.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"The leap\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"On the garden steps in @image1 the black-and-white dog leaps up to catch a treat from the lady's hand, she laughs, roses sway in the breeze.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"leap\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        ""
+      ],
+      "widgets_values_named": {
+        "project_json": "{\"schema_version\":1,\"name\":\"Wan 2.2 TI2V 5B, 4-step\",\"revision\":0,\"fps\":{\"numerator\":24,\"denominator\":1},\"output\":{\"width\":1280,\"height\":704,\"container\":\"mp4\"},\"model\":{\"profile_id\":\"wan-2.2-5b-fastwan\",\"profile_version\":1,\"components\":{},\"settings\":{}},\"seed\":42,\"negative_prompt\":\"\",\"options\":{\"chain_end_frames\":false,\"enhance_before_generate\":false,\"include_music_in_segments\":false,\"transition_timing\":\"preserve\",\"generated_audio\":\"mix\",\"generated_audio_gain_db\":0},\"enhancer\":{\"text_encoder\":\"\",\"seed\":0},\"assets\":[{\"asset_id\":\"leap\",\"kind\":\"image\",\"label\":\"wide-dog-leaps.jpg\",\"file\":{\"name\":\"wide-dog-leaps.jpg\",\"subfolder\":\"geekatplay_example/garden\",\"type\":\"input\"},\"duration\":0}],\"shots\":[{\"id\":\"shot-t2v\",\"name\":\"Garden\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"A sunny rose garden in front of a grand country house, a black-and-white dog runs across the lawn toward the camera, ears flying, warm afternoon light.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[]},{\"id\":\"shot-i2v\",\"name\":\"The leap\",\"enabled\":true,\"mode\":\"auto\",\"editorial_frames\":24,\"prompt_original\":\"On the garden steps in @image1 the black-and-white dog leaps up to catch a treat from the lady's hand, she laughs, roses sway in the breeze.\",\"prompt_enhanced\":null,\"active_prompt\":\"original\",\"enhancement\":null,\"negative_prompt\":\"\",\"seed\":null,\"references\":[{\"binding_id\":\"ref-1\",\"asset_id\":\"leap\",\"tag\":\"@image1\",\"role\":\"first_frame\"}]}],\"transitions\":[],\"music_tracks\":[],\"markers\":[],\"editor_state\":{}}",
+        "timeline_editor": ""
+      },
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Wan 2.2 TI2V 5B, 4-step · Timeline"
+    },
+    {
+      "id": 149,
+      "type": "GAPTimelineResult",
+      "pos": [
+        5940,
+        1130
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 62,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GAPTimelineResult",
+        "cnr_id": "comfyui-geekatplay-video-editor-suite"
+      },
+      "inputs": [
+        {
+          "localized_name": "project",
+          "name": "project",
+          "type": "STRING",
+          "link": 31
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "video_path",
+          "name": "video_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "segments",
+          "name": "segments",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "manifest",
+          "name": "manifest",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "color": "#154234",
+      "bgcolor": "#1E5E4A",
+      "title": "Wan 2.2 TI2V 5B, 4-step · Finished Film"
+    },
+    {
+      "id": 150,
+      "type": "PreviewAny",
+      "pos": [
+        5320,
+        1810
+      ],
+      "size": [
+        1180,
+        180
+      ],
+      "flags": {},
+      "order": 63,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 32
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Wan 2.2 TI2V 5B, 4-step · Model Check",
       "widgets_values": [],
       "widgets_values_named": {},
       "color": "#1A3E57",
@@ -2722,6 +3301,54 @@
       138,
       0,
       "STRING"
+    ],
+    [
+      27,
+      140,
+      0,
+      141,
+      0,
+      "STRING"
+    ],
+    [
+      28,
+      140,
+      1,
+      142,
+      0,
+      "STRING"
+    ],
+    [
+      29,
+      144,
+      0,
+      145,
+      0,
+      "STRING"
+    ],
+    [
+      30,
+      144,
+      1,
+      146,
+      0,
+      "STRING"
+    ],
+    [
+      31,
+      148,
+      0,
+      149,
+      0,
+      "STRING"
+    ],
+    [
+      32,
+      148,
+      1,
+      150,
+      0,
+      "STRING"
     ]
   ],
   "groups": [
@@ -2752,11 +3379,50 @@
       "flags": {}
     },
     {
-      "id": 3,
-      "title": "Wan 2.2 14B, 4-step · Partly Render-Tested",
+      "id": 14,
+      "title": "Causal Forcing 1.3B, 4-step · Rendered & Checked",
       "bounding": [
         2640,
         0,
+        1260,
+        2030
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 15,
+      "title": "LTX-Video 2B distilled · Rendered & Checked",
+      "bounding": [
+        3960,
+        0,
+        1260,
+        2030
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 16,
+      "title": "Wan 2.2 TI2V 5B, 4-step · Rendered & Checked",
+      "bounding": [
+        5280,
+        0,
+        1260,
+        2030
+      ],
+      "color": "#184D3D",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Wan 2.2 14B, 4-step · Partly Render-Tested",
+      "bounding": [
+        0,
+        2090,
         1260,
         2030
       ],
@@ -2768,8 +3434,8 @@
       "id": 4,
       "title": "Kandinsky 5 Lite 5s · Partly Render-Tested",
       "bounding": [
-        3960,
-        0,
+        1320,
+        2090,
         1260,
         2030
       ],
@@ -2781,8 +3447,8 @@
       "id": 5,
       "title": "LTX-2.3 22B distilled · Not Render-Tested Yet",
       "bounding": [
-        5280,
-        0,
+        2640,
+        2090,
         1260,
         2030
       ],
@@ -2794,7 +3460,7 @@
       "id": 6,
       "title": "Wan 2.2 TI2V 5B · Not Render-Tested Yet",
       "bounding": [
-        0,
+        3960,
         2090,
         1260,
         2030
@@ -2807,7 +3473,7 @@
       "id": 7,
       "title": "Wan 2.1 T2V / I2V · Not Render-Tested Yet",
       "bounding": [
-        1320,
+        5280,
         2090,
         1260,
         2030
@@ -2820,8 +3486,8 @@
       "id": 8,
       "title": "HunyuanVideo 1.5 720p · Not Render-Tested Yet",
       "bounding": [
-        2640,
-        2090,
+        0,
+        4180,
         1260,
         2030
       ],
@@ -2833,8 +3499,8 @@
       "id": 9,
       "title": "HunyuanVideo (original) 720p · Not Render-Tested Yet",
       "bounding": [
-        3960,
-        2090,
+        1320,
+        4180,
         1260,
         2030
       ],
@@ -2846,8 +3512,8 @@
       "id": 10,
       "title": "CogVideoX 1.5 5B · Not Render-Tested Yet",
       "bounding": [
-        5280,
-        2090,
+        2640,
+        4180,
         1260,
         2030
       ],
@@ -2859,7 +3525,7 @@
       "id": 11,
       "title": "Mochi 1 Preview · Not Render-Tested Yet",
       "bounding": [
-        0,
+        3960,
         4180,
         1260,
         2030
@@ -2872,7 +3538,7 @@
       "id": 12,
       "title": "Cosmos Predict2 2B Video2World · Not Render-Tested Yet",
       "bounding": [
-        1320,
+        5280,
         4180,
         1260,
         2030
@@ -2885,8 +3551,8 @@
       "id": 13,
       "title": "SVD-XT (image animation) · Not Render-Tested Yet",
       "bounding": [
-        2640,
-        4180,
+        0,
+        6270,
         1260,
         2030
       ],
